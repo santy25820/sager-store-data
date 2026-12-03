@@ -992,41 +992,36 @@ function actualizarResumenTotal(costoEnvio) {
         } else {
           unidades.sort(function (a, b) { return b - a; });
 
+          // First Fit Decreasing: cada set se coloca en el primer grupo
+          // donde cabe, sin superar $1.500. Así se aprovecha mejor la capacidad
+          // de cada grupo y se evita generar grupos adicionales innecesarios.
           var grupos = [];
-          var grupoActual = [];
-          var subtotalGrupoActual = 0;
 
           unidades.forEach(function (precioCentavos) {
             // Los sets individuales superiores a $1.500 forman grupos propios.
             if (precioCentavos > 150000) {
-              if (grupoActual.length) {
-                grupos.push(grupoActual);
-                grupoActual = [];
-                subtotalGrupoActual = 0;
-              }
               grupos.push(precioCentavos);
               return;
             }
 
-            // Se completa cada grupo en orden, sin superar $1.500.
-            if (subtotalGrupoActual + precioCentavos > 150000) {
-              if (grupoActual.length) grupos.push(grupoActual);
-              grupoActual = [];
-              subtotalGrupoActual = 0;
-            }
+            var indiceGrupo = grupos.findIndex(function (subtotalGrupo) {
+              return subtotalGrupo <= 150000 &&
+                subtotalGrupo + precioCentavos <= 150000;
+            });
 
-            grupoActual.push(precioCentavos);
-            subtotalGrupoActual += precioCentavos;
+            if (indiceGrupo === -1) {
+              grupos.push(precioCentavos);
+            } else {
+              grupos[indiceGrupo] += precioCentavos;
+            }
           });
 
-          if (grupoActual.length) grupos.push(grupoActual);
-
-          base = grupos.reduce(function (total, grupo) {
-            var subtotalGrupoCentavos = Array.isArray(grupo)
-              ? grupo.reduce(function (suma, precio) { return suma + precio; }, 0)
-              : grupo;
-
-            return total + tarifaPorValor(subtotalGrupoCentavos / 100, prov, can);
+          base = grupos.reduce(function (total, subtotalGrupoCentavos) {
+            return total + tarifaPorValor(
+              subtotalGrupoCentavos / 100,
+              prov,
+              can
+            );
           }, 0);
         }
       }
@@ -2187,7 +2182,14 @@ const totalBase = window.sagerTotalPedido;
       ? obtenerCampo("sager-agency-province")
       : obtenerCampo("sager-province");
 
-    if (!isFinite(subtotal) || subtotal <= 100 || provinciaDestino !== "Galápagos") {
+    // El aviso de cotización solo corresponde a envíos a domicilio
+    // o a agencia; el retiro gratuito en La Fornace no requiere envío.
+    if (
+      modalidad === "latacunga" ||
+      !isFinite(subtotal) ||
+      subtotal <= 100 ||
+      provinciaDestino !== "Galápagos"
+    ) {
       aviso.style.display = "none";
       return;
     }
