@@ -1052,7 +1052,6 @@ function actualizarResumenTotal(costoEnvio) {
         el.required =
           value === "domicilio" &&
           el.id !== "sager-address-reference" &&
-          el.id !== "sager-locality" &&
           !(esLatacungaUrbana && el.id === "sager-home-carrier");
       });
 
@@ -1064,7 +1063,7 @@ function actualizarResumenTotal(costoEnvio) {
       agencia.querySelectorAll("select, input").forEach(function (el) {
         el.required =
           value === "agencia" &&
-          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(el.id);
+          !["sager-agency-name", "sager-agency-address"].includes(el.id);
       });
 
       var costoEnvio = null;
