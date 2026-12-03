@@ -985,9 +985,13 @@ function actualizarResumenTotal(costoEnvio) {
           }
         });
 
-        unidades.sort(function (a, b) { return b - a; });
+        // Si el detalle del carrito no contiene precios válidos, usar el subtotal general.
+        if (!unidades.length) {
+          base = tarifaPorValor(subtotalPedido, prov, can);
+        } else {
+          unidades.sort(function (a, b) { return b - a; });
 
-        var grupos = [];
+          var grupos = [];
 
         unidades.forEach(function (precioCentavos) {
           // Un set que supera $1.500 debe permanecer en su propio grupo.
@@ -1010,13 +1014,14 @@ function actualizarResumenTotal(costoEnvio) {
           }
         });
 
-        base = grupos.reduce(function (total, grupo) {
-          var subtotalGrupoCentavos = Array.isArray(grupo)
-            ? grupo.reduce(function (suma, precio) { return suma + precio; }, 0)
-            : grupo;
+          base = grupos.reduce(function (total, grupo) {
+            var subtotalGrupoCentavos = Array.isArray(grupo)
+              ? grupo.reduce(function (suma, precio) { return suma + precio; }, 0)
+              : grupo;
 
-          return total + tarifaPorValor(subtotalGrupoCentavos / 100, prov, can);
-        }, 0);
+            return total + tarifaPorValor(subtotalGrupoCentavos / 100, prov, can);
+          }, 0);
+        }
       }
 
       // Servientrega agrega $1 una sola vez por pedido, no por grupo.
