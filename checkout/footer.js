@@ -1554,7 +1554,7 @@ const totalBase = window.sagerTotalPedido;
     section.dataset.sagerFixReady = "true";
 
     // Identificar los campos opcionales de retiro en agencia.
-    ["sager-agency-name", "sager-agency-address"].forEach(function (id) {
+    ["sager-agency-name", "sager-agency-address", "sager-locality", "sager-agency-locality"].forEach(function (id) {
       var campo = section.querySelector("#" + id);
 
       if (campo) {
