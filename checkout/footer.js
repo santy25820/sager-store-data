@@ -43,7 +43,59 @@
   }
 
 })();
-
+  
+// ==========================================
+// 1B. BOTÓN DE INFORMACIÓN
+// ==========================================
+(function () {
+  "use strict";
+  function instalarInformacion() {
+    if (document.getElementById("sager-info-float")) return;
+    var boton = document.createElement("button");
+    boton.id = "sager-info-float";
+    boton.className = "sager-info-float";
+    boton.type = "button";
+    boton.textContent = "Información";
+    boton.setAttribute("aria-haspopup", "dialog");
+    boton.setAttribute("aria-controls", "sager-info-modal");
+    var modal = document.createElement("div");
+    modal.id = "sager-info-modal";
+    modal.className = "sager-info-modal";
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="sager-info-backdrop" data-sager-info-close></div>
+      <section class="sager-info-dialog" role="dialog" aria-modal="true" aria-labelledby="sager-info-title">
+        <button type="button" class="sager-info-close" aria-label="Cerrar información" data-sager-info-close>×</button>
+        <h2 id="sager-info-title">Información de compra</h2>
+        <h3>Compra e importación</h3>
+        <p>Todos nuestros sets LEGO son importados. El plazo estimado de importación es de <strong>7 a 15 días</strong>.</p>
+        <p>Cuando un producto aparece como «En stock» o disponible, significa que puedes realizar tu pedido; no necesariamente que ya se encuentre físicamente en Ecuador.</p>
+        <h3>Tiempo de entrega</h3>
+        <p>Una vez despachado el paquete dentro de Ecuador, la entrega suele tomar <strong>24 a 48 horas laborables</strong>. En determinadas situaciones puede extenderse hasta 72 horas.</p>
+        <h3>Envíos y retiro</h3>
+        <p>El costo de envío indicado incluye flete, embalaje y seguro del paquete. También puedes elegir el retiro gratuito en nuestro punto de La Fornace, en Latacunga. Te coordinaremos por WhatsApp cuando tu pedido esté disponible para retirar.</p>
+        <h3>Formas de pago</h3>
+        <p>Puedes pagar mediante transferencia bancaria o con tarjeta a través de PayPhone. El pago con tarjeta tiene un recargo del <strong>5,75 %</strong> sobre el subtotal más el envío.</p>
+        <h3>Consultas sobre tu pedido</h3>
+        <p>Si necesitas ayuda o deseas consultar el estado de tu pedido, escríbenos por WhatsApp.</p>
+      </section>`;
+    function cerrar() { modal.hidden = true; boton.focus(); }
+    boton.addEventListener("click", function () {
+      modal.hidden = false;
+      var closeButton = modal.querySelector(".sager-info-close");
+      if (closeButton) closeButton.focus();
+    });
+    modal.addEventListener("click", function (event) {
+      if (event.target && event.target.hasAttribute("data-sager-info-close")) cerrar();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !modal.hidden) cerrar();
+    });
+    document.body.append(boton, modal);
+  }
+  if (document.body) instalarInformacion();
+  else document.addEventListener("DOMContentLoaded", instalarInformacion);
+})();
 
 // ==========================================
 // 2. BOTÓN PERSONALIZADO DEL CARRITO
@@ -874,16 +926,49 @@ function actualizarResumenTotal(costoEnvio) {
       "Zamora Chinchipe": "Zamora"
     };
 
-    function obtenerTarifa(prov, can, transportistaSeleccionado) {
+    function tarifaPorValor(valor, prov, can) {
       if (prov === "Galápagos") return 15;
+      var esCapital = capitales[prov] === can;
+      var tabla = [
+        { desde: 0, principal: 7, secundaria: 8 },
+        { desde: 50, principal: 8, secundaria: 9 },
+        { desde: 100, principal: 9, secundaria: 10 },
+        { desde: 200, principal: 14, secundaria: 15 },
+        { desde: 300, principal: 16, secundaria: 17 },
+        { desde: 400, principal: 17, secundaria: 18 },
+        { desde: 500, principal: 18, secundaria: 19 },
+        { desde: 600, principal: 19, secundaria: 20 },
+        { desde: 700, principal: 20, secundaria: 21 },
+        { desde: 800, principal: 22, secundaria: 23 },
+        { desde: 1000, principal: 30, secundaria: 31 },
+        { desde: 1200, principal: 35, secundaria: 38 },
+        { desde: 1400, principal: 36, secundaria: 40 },
+        { desde: 1500, principal: 40, secundaria: 45 }
+      ];
+      var tramo = tabla[0];
+      tabla.forEach(function (item) { if (valor >= item.desde) tramo = item; });
+      return esCapital ? tramo.principal : tramo.secundaria;
+    }
 
-      var base = capitales[prov] === can ? 7 : 8;
-
-      if (transportistaSeleccionado === "Servientrega") {
-        base += 1;
+    function obtenerTarifa(prov, can, transportistaSeleccionado) {
+      if (prov === "Galápagos" && subtotalPedido > 100) return null;
+      if (prov === "Galápagos") return 15;
+      var base;
+      if (subtotalPedido >= 700) {
+        var articulos = window.LS && window.LS.cart && Array.isArray(window.LS.cart.items)
+          ? window.LS.cart.items : [];
+        base = articulos.reduce(function (acumulado, producto) {
+          var precioUnitario = Number(producto.unit_price || 0) / 100;
+          var cantidad = Number(producto.quantity || 0);
+          if (!Number.isFinite(precioUnitario) || !Number.isFinite(cantidad) || cantidad <= 0) return acumulado;
+          return acumulado + tarifaPorValor(precioUnitario, prov, can) * cantidad;
+        }, 0);
+        if (!articulos.length) base = tarifaPorValor(subtotalPedido, prov, can);
+      } else {
+        base = tarifaPorValor(subtotalPedido, prov, can);
       }
-
-      return base;
+      if (transportistaSeleccionado === "Servientrega") base += 1;
+      return Number(base.toFixed(2));
     }
 
     function actualizar() {
@@ -908,6 +993,7 @@ function actualizarResumenTotal(costoEnvio) {
         el.required =
           value === "domicilio" &&
           el.id !== "sager-address-reference" &&
+          el.id !== "sager-locality" &&
           !(esLatacungaUrbana && el.id === "sager-home-carrier");
       });
 
@@ -919,7 +1005,7 @@ function actualizarResumenTotal(costoEnvio) {
       agencia.querySelectorAll("select, input").forEach(function (el) {
         el.required =
           value === "agencia" &&
-          !["sager-agency-name", "sager-agency-address"].includes(el.id);
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(el.id);
       });
 
       var costoEnvio = null;
@@ -933,30 +1019,32 @@ function actualizarResumenTotal(costoEnvio) {
         precioValor.textContent = "$2,00";
 
       } else if (value === "domicilio" && provincia.value && canton.value) {
-        if (localidad.value && transportistaDomicilio.value) {
+        if (transportistaDomicilio.value) {
           costoEnvio = obtenerTarifa(
             provincia.value,
             canton.value,
             transportistaDomicilio.value
           );
 
-          precioValor.textContent =
-            "$" + costoEnvio.toFixed(2).replace(".", ",");
+          precioValor.textContent = costoEnvio === null
+            ? "Cotización por WhatsApp"
+            : "$" + costoEnvio.toFixed(2).replace(".", ",");
 
         } else {
           precioValor.textContent = "Selecciona tu destino y transportista";
         }
 
       } else if (value === "agencia" && provinciaAgencia.value && cantonAgencia.value) {
-        if (localidadAgencia.value && transportista.value) {
+        if (transportista.value) {
           costoEnvio = obtenerTarifa(
             provinciaAgencia.value,
             cantonAgencia.value,
             transportista.value
           );
 
-          precioValor.textContent =
-            "$" + costoEnvio.toFixed(2).replace(".", ",");
+          precioValor.textContent = costoEnvio === null
+            ? "Cotización por WhatsApp"
+            : "$" + costoEnvio.toFixed(2).replace(".", ",");
 
         } else {
           precioValor.textContent = "Selecciona tu destino y transportista";
@@ -1504,6 +1592,7 @@ const totalBase = window.sagerTotalPedido;
         campo.required =
           modalidad === "domicilio" &&
           campo.id !== "sager-address-reference" &&
+          campo.id !== "sager-locality" &&
           !(campo.id === "sager-home-carrier" && campo.parentElement.hidden);
       });
 
@@ -1512,7 +1601,7 @@ const totalBase = window.sagerTotalPedido;
       agencia.querySelectorAll("select, input").forEach(function (campo) {
         campo.required =
           modalidad === "agencia" &&
-          !["sager-agency-name", "sager-agency-address"].includes(campo.id);
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(campo.id);
       });
 
       nota.hidden = modalidad === "latacunga";
@@ -1766,7 +1855,7 @@ const totalBase = window.sagerTotalPedido;
         const direccionEntrega = campos.map(id => {
           const e = $(id);
 
-          return e
+          return e && e.value.trim()
             ? e.previousElementSibling?.textContent?.trim() +
                 ": " +
                 e.value.trim()
@@ -1968,7 +2057,7 @@ const totalBase = window.sagerTotalPedido;
     aviso.replaceChildren();
 
     var titulo = document.createElement("h2");
-    titulo.textContent = "Importante: pedidos superiores a $100";
+    titulo.textContent = "Importante: envíos a Galápagos";
 
     var parrafoTarifa = document.createElement("p");
     parrafoTarifa.textContent =
@@ -2026,8 +2115,14 @@ const totalBase = window.sagerTotalPedido;
     }
 
     var subtotal = Number(window.sagerSubtotalPedido);
+    var modalidad = document.querySelector(
+      'input[name="sager-delivery-method"]:checked'
+    )?.value || "domicilio";
+    var provinciaDestino = modalidad === "agencia"
+      ? obtenerCampo("sager-agency-province")
+      : obtenerCampo("sager-province");
 
-    if (!isFinite(subtotal) || subtotal <= 100) {
+    if (!isFinite(subtotal) || subtotal <= 100 || provinciaDestino !== "Galápagos") {
       aviso.style.display = "none";
       return;
     }
