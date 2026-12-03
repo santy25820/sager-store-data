@@ -1613,7 +1613,7 @@ const totalBase = window.sagerTotalPedido;
     section.dataset.sagerFixReady = "true";
 
     // Identificar los campos opcionales de retiro en agencia.
-    ["sager-agency-name", "sager-agency-address", "sager-locality", "sager-agency-locality"].forEach(function (id) {
+    ["sager-agency-name", "sager-agency-address"].forEach(function (id) {
       var campo = section.querySelector("#" + id);
 
       if (campo) {
@@ -1651,7 +1651,6 @@ const totalBase = window.sagerTotalPedido;
         campo.required =
           modalidad === "domicilio" &&
           campo.id !== "sager-address-reference" &&
-          campo.id !== "sager-locality" &&
           !(campo.id === "sager-home-carrier" && campo.parentElement.hidden);
       });
 
@@ -1660,7 +1659,7 @@ const totalBase = window.sagerTotalPedido;
       agencia.querySelectorAll("select, input").forEach(function (campo) {
         campo.required =
           modalidad === "agencia" &&
-          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(campo.id);
+          !["sager-agency-name", "sager-agency-address"].includes(campo.id);
       });
 
       nota.hidden = modalidad === "latacunga";
