@@ -957,14 +957,31 @@ function actualizarResumenTotal(costoEnvio) {
       if (subtotalPedido >= 700) {
         var articulos = window.LS && window.LS.cart && Array.isArray(window.LS.cart.items)
           ? window.LS.cart.items : [];
-        base = articulos.reduce(function (acumulado, producto) {
+        var subtotalSetsPequenos = 0;
+        base = 0;
+
+        articulos.forEach(function (producto) {
           var precioUnitario = Number(producto.unit_price || 0) / 100;
           var cantidad = Number(producto.quantity || 0);
-          if (!Number.isFinite(precioUnitario) || !Number.isFinite(cantidad) || cantidad <= 0) return acumulado;
-          return acumulado + tarifaPorValor(precioUnitario, prov, can) * cantidad;
-        }, 0);
+          if (!Number.isFinite(precioUnitario) || !Number.isFinite(cantidad) || cantidad <= 0) return;
+
+          if (precioUnitario >= 700) {
+            // Cada set de $700 o más conserva su propia tarifa.
+            base += tarifaPorValor(precioUnitario, prov, can) * cantidad;
+          } else {
+            // Todos los sets menores de $700 se agrupan en un único subtotal.
+            subtotalSetsPequenos += precioUnitario * cantidad;
+          }
+        });
+
+        if (subtotalSetsPequenos > 0) {
+          base += tarifaPorValor(subtotalSetsPequenos, prov, can);
+        }
+
+        // Respaldo por si no se pueden recuperar los artículos del carrito.
         if (!articulos.length) base = tarifaPorValor(subtotalPedido, prov, can);
       } else {
+        // Por debajo de $700, todo el carrito paga una sola tarifa según su subtotal.
         base = tarifaPorValor(subtotalPedido, prov, can);
       }
       if (transportistaSeleccionado === "Servientrega") base += 1;
