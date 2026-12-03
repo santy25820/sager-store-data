@@ -945,8 +945,14 @@ function actualizarResumenTotal(costoEnvio) {
         { desde: 1400, principal: 36, secundaria: 40 },
         { desde: 1500, principal: 40, secundaria: 45 }
       ];
+      // Se cobra según el siguiente tramo que cubra el valor:
+      // por ejemplo, $530 utiliza la tarifa correspondiente a $600.
       var tramo = tabla[0];
-      tabla.forEach(function (item) { if (valor >= item.desde) tramo = item; });
+      if (valor >= 50) {
+        tramo = tabla.slice(1).find(function (item) {
+          return valor <= item.desde;
+        }) || tabla[tabla.length - 1];
+      }
       return esCapital ? tramo.principal : tramo.secundaria;
     }
 
