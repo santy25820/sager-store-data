@@ -949,7 +949,7 @@ function actualizarResumenTotal(costoEnvio) {
       // Se cobra según el siguiente tramo que cubra el valor:
       // por ejemplo, $530 utiliza la tarifa correspondiente a $600.
       var tramo = tabla[0];
-      if (valor >= 50) {
+      if (valor > 50) {
         tramo = tabla.slice(1).find(function (item) {
           return valor <= item.desde;
         }) || tabla[tabla.length - 1];
