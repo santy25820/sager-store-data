@@ -1052,6 +1052,7 @@ function actualizarResumenTotal(costoEnvio) {
         el.required =
           value === "domicilio" &&
           el.id !== "sager-address-reference" &&
+          el.id !== "sager-locality" &&
           !(esLatacungaUrbana && el.id === "sager-home-carrier");
       });
 
@@ -1063,7 +1064,7 @@ function actualizarResumenTotal(costoEnvio) {
       agencia.querySelectorAll("select, input").forEach(function (el) {
         el.required =
           value === "agencia" &&
-          !["sager-agency-name", "sager-agency-address"].includes(el.id);
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(el.id);
       });
 
       var costoEnvio = null;
@@ -1612,7 +1613,7 @@ const totalBase = window.sagerTotalPedido;
     section.dataset.sagerFixReady = "true";
 
     // Identificar los campos opcionales de retiro en agencia.
-    ["sager-agency-name", "sager-agency-address"].forEach(function (id) {
+    ["sager-agency-name", "sager-agency-address", "sager-locality", "sager-agency-locality"].forEach(function (id) {
       var campo = section.querySelector("#" + id);
 
       if (campo) {
@@ -1650,6 +1651,7 @@ const totalBase = window.sagerTotalPedido;
         campo.required =
           modalidad === "domicilio" &&
           campo.id !== "sager-address-reference" &&
+          campo.id !== "sager-locality" &&
           !(campo.id === "sager-home-carrier" && campo.parentElement.hidden);
       });
 
@@ -1658,7 +1660,7 @@ const totalBase = window.sagerTotalPedido;
       agencia.querySelectorAll("select, input").forEach(function (campo) {
         campo.required =
           modalidad === "agencia" &&
-          !["sager-agency-name", "sager-agency-address"].includes(campo.id);
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(campo.id);
       });
 
       nota.hidden = modalidad === "latacunga";
