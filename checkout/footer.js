@@ -992,27 +992,33 @@ function actualizarResumenTotal(costoEnvio) {
           unidades.sort(function (a, b) { return b - a; });
 
           var grupos = [];
+          var grupoActual = [];
+          var subtotalGrupoActual = 0;
 
-        unidades.forEach(function (precioCentavos) {
-          // Un set que supera $1.500 debe permanecer en su propio grupo.
-          if (precioCentavos > 150000) {
-            grupos.push(precioCentavos);
-            return;
-          }
+          unidades.forEach(function (precioCentavos) {
+            // Los sets individuales superiores a $1.500 forman grupos propios.
+            if (precioCentavos > 150000) {
+              if (grupoActual.length) {
+                grupos.push(grupoActual);
+                grupoActual = [];
+                subtotalGrupoActual = 0;
+              }
+              grupos.push(precioCentavos);
+              return;
+            }
 
-          // Colocar el set en el primer grupo donde quepa.
-          var grupoEncontrado = grupos.find(function (grupo, indice) {
-            return Array.isArray(grupo) &&
-              grupo.reduce(function (suma, precio) { return suma + precio; }, 0) +
-                precioCentavos <= 150000;
+            // Se completa cada grupo en orden, sin superar $1.500.
+            if (subtotalGrupoActual + precioCentavos > 150000) {
+              if (grupoActual.length) grupos.push(grupoActual);
+              grupoActual = [];
+              subtotalGrupoActual = 0;
+            }
+
+            grupoActual.push(precioCentavos);
+            subtotalGrupoActual += precioCentavos;
           });
 
-          if (grupoEncontrado) {
-            grupoEncontrado.push(precioCentavos);
-          } else {
-            grupos.push([precioCentavos]);
-          }
-        });
+          if (grupoActual.length) grupos.push(grupoActual);
 
           base = grupos.reduce(function (total, grupo) {
             var subtotalGrupoCentavos = Array.isArray(grupo)
