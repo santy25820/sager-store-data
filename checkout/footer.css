@@ -616,6 +616,22 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+/* Botón y ventana de información */
+.sager-info-float { position: fixed; right: 245px; bottom: 20px; z-index: 99999; padding: 12px 18px; border: 0; border-radius: 30px; background: #171717; color: #fff; font: 700 14px Arial, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.sager-info-modal[hidden] { display: none !important; }
+.sager-info-modal { position: fixed; inset: 0; z-index: 100001; display: grid; place-items: center; padding: 18px; }
+.sager-info-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.65); }
+.sager-info-dialog { position: relative; width: min(100%,560px); max-height: min(82vh,760px); overflow-y: auto; padding: 28px; border-radius: 14px; background: #fff; color: #222; box-shadow: 0 12px 45px rgba(0,0,0,.3); font-family: inherit; }
+.sager-info-dialog h2 { margin: 0 38px 20px 0; font-size: 23px; }
+.sager-info-dialog h3 { margin: 20px 0 7px; font-size: 16px; }
+.sager-info-dialog p { margin: 0 0 10px; color: #555; font-size: 14px; line-height: 1.6; }
+.sager-info-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f0f0f0; color: #222; font-size: 25px; cursor: pointer; }
+@media (max-width: 600px) {
+  .sager-whatsapp-float { right: 12px; bottom: 14px; padding: 10px 12px; gap: 7px; font-size: 13px; }
+  .sager-info-float { right: 178px; bottom: 14px; padding: 10px 12px; font-size: 13px; }
+  .sager-info-dialog { padding: 22px 18px; }
+}
+
 
 /* Segundo resumen del pedido */
 #sager-order-summary-bottom {
