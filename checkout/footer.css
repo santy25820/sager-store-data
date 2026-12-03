@@ -617,7 +617,8 @@
 }
 
 /* Botón y ventana de información */
-.sager-info-float { position: fixed; right: 245px; bottom: 20px; z-index: 99999; padding: 12px 18px; border: 0; border-radius: 30px; background: #171717; color: #fff; font: 700 14px Arial, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.sager-info-float { position: fixed; right: 245px; bottom: 20px; z-index: 99999; padding: 12px 18px; border: 1px solid #505050; border-radius: 30px; background: #383838; color: #fff; font: 700 14px Arial, sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.28); transition: background .2s ease, border-color .2s ease; }
+.sager-info-float:hover { background: #484848; border-color: #626262; }
 .sager-info-modal[hidden] { display: none !important; }
 .sager-info-modal { position: fixed; inset: 0; z-index: 100001; display: grid; place-items: center; padding: 18px; }
 .sager-info-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.65); }
