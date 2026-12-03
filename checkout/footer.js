@@ -1973,7 +1973,7 @@ const totalBase = window.sagerTotalPedido;
 
 
 // ==========================================
-// 10. AVISO Y COTIZACIÓN PARA PEDIDOS SUPERIORES A $100
+// 10. AVISO Y COTIZACIÓN PARA ENVÍOS A GALÁPAGOS
 // ==========================================
 
 (function () {
@@ -2061,15 +2061,15 @@ const totalBase = window.sagerTotalPedido;
 
     var parrafoTarifa = document.createElement("p");
     parrafoTarifa.textContent =
-      "El costo de envío mostrado corresponde a una tarifa base y puede variar según el peso del paquete, el valor asegurado y la cobertura de la empresa transportista.";
+      "Para pedidos con destino a Galápagos y un subtotal superior a $100, el costo de envío se confirma mediante una cotización individual.";
 
     var parrafoPago = document.createElement("p");
     parrafoPago.textContent =
-      "Puedes continuar con tu pedido y pagar el valor mostrado. Si existe alguna diferencia, te avisaremos antes de realizar el envío nacional.";
+      "Antes de finalizar tu pedido, contáctanos por WhatsApp para confirmar el costo de envío aplicable a tu destino.";
 
     var parrafoCotizacion = document.createElement("p");
     parrafoCotizacion.textContent =
-      "Si prefieres conocer el costo definitivo antes de pagar, puedes solicitar una cotización por WhatsApp. El mensaje incluirá los productos y sus cantidades, con un espacio para que indiques la ciudad de destino. No necesitas completar el formulario para solicitar la cotización.";
+      "El mensaje incluirá los productos y sus cantidades. Solo tendrás que indicar tu ciudad de destino para que podamos revisar el envío.";
 
     var parrafoIncluye = document.createElement("p");
     parrafoIncluye.textContent =
@@ -2131,6 +2131,16 @@ const totalBase = window.sagerTotalPedido;
   }
 
   document.addEventListener("sager:subtotal-actualizado", actualizar);
+  document.addEventListener("change", function (event) {
+    if (
+      event.target &&
+      (event.target.id === "sager-province" ||
+       event.target.id === "sager-agency-province" ||
+       event.target.name === "sager-delivery-method")
+    ) {
+      actualizar();
+    }
+  });
 
   var observador = new MutationObserver(function () {
     if (document.getElementById("sager-customer-section")) {
