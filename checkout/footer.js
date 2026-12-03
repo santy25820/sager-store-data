@@ -73,7 +73,8 @@
         <h3>Tiempo de entrega</h3>
         <p>Una vez despachado el paquete dentro de Ecuador, la entrega suele tomar <strong>24 a 48 horas laborables</strong>. En determinadas situaciones puede extenderse hasta 72 horas.</p>
         <h3>Envíos y retiro</h3>
-        <p>El costo de envío indicado incluye flete, embalaje y seguro del paquete. También puedes elegir el retiro gratuito en nuestro punto de La Fornace, en Latacunga. Te coordinaremos por WhatsApp cuando tu pedido esté disponible para retirar.</p>
+        <p>El costo de envío se calcula al finalizar tu pedido según el valor de los productos, la ciudad de destino y el transportista seleccionado. Antes de confirmar la compra, podrás revisar el costo aplicado y el total de tu pedido. Para ciertos destinos, como Galápagos en pedidos superiores a $100, será necesario solicitar una cotización por WhatsApp.</p>
+        <p>La tarifa indicada incluye flete, embalaje y seguro del paquete. También puedes elegir el retiro gratuito en nuestro punto de La Fornace, en Latacunga. Te coordinaremos por WhatsApp cuando tu pedido esté disponible para retirar.</p>
         <h3>Formas de pago</h3>
         <p>Puedes pagar mediante transferencia bancaria o con tarjeta a través de PayPhone. El pago con tarjeta tiene un recargo del <strong>5,75 %</strong> sobre el subtotal más el envío.</p>
         <h3>Consultas sobre tu pedido</h3>
