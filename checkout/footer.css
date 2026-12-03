@@ -628,7 +628,7 @@
 .sager-info-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f0f0f0; color: #222; font-size: 25px; cursor: pointer; }
 @media (max-width: 600px) {
   .sager-whatsapp-float { right: 12px; bottom: 14px; padding: 10px 12px; gap: 7px; font-size: 13px; }
-  .sager-info-float { right: 178px; bottom: 14px; padding: 10px 12px; font-size: 13px; }
+  .sager-info-float { right: 200px; bottom: 14px; padding: 10px 12px; font-size: 13px; }
   .sager-info-dialog { padding: 22px 18px; }
 }
 
