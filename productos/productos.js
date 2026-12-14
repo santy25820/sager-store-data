@@ -139,15 +139,26 @@
 
   function applyCategoryCards(products) {
     if (!products) return;
-    document.querySelectorAll(
-      ".js-product-item-image-container-private.product-item-image-container.item-image.item-image-slider"
-    ).forEach(function (container) {
-      var card = container.closest("a[href*='/productos/']") ||
-        container.parentElement && container.parentElement.closest("a[href*='/productos/']");
-      if (!card) return;
+
+    document.querySelectorAll("a[href*='/productos/']").forEach(function (card) {
+      if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+
       var path = getPathKey(card.href);
       var product = path && products[path];
       if (!product || !product.launchMonth) return;
+
+      var image = card.querySelector("img");
+      if (!image) return;
+
+      var container = image.closest(
+        ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider, .product-item-image"
+      );
+
+      if (!container || !card.contains(container)) {
+        container = image.parentElement;
+      }
+      if (!container) return;
+
       if (getComputedStyle(container).position === "static") {
         container.style.position = "relative";
       }
