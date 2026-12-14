@@ -4,6 +4,8 @@ const SITEMAP_URL = SHOP_ORIGIN + "/sitemap.xml";
 const CATEGORY_PAGES_PER_RUN = 4;
 const PRODUCTS_PER_RUN = 8;
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
+// Incrementar esta versión fuerza una revisión única de fichas ya registradas.
+const PRODUCT_SCAN_VERSION = 2;
 
 function normalizePath(value) {
   try {
@@ -147,6 +149,7 @@ async function scanProduct(item, previous) {
     path: item.path,
     lastmod: item.lastmod || null,
     scannedAt: new Date().toISOString(),
+    scanVersion: PRODUCT_SCAN_VERSION,
     launchMonth: null,
     expiredLaunchMonth: previous && previous.expiredLaunchMonth || null,
     status: "pending"
@@ -196,7 +199,8 @@ async function runScan(env) {
     const scannedAt = previous && Date.parse(previous.scannedAt || "");
     const oldWithoutLastmod = !meta.lastmod &&
       (!scannedAt || Date.now() - scannedAt > RESCAN_DAYS_WITHOUT_LASTMOD * 86400000);
-    const changed = !previous || (meta.lastmod && meta.lastmod !== previous.lastmod) || oldWithoutLastmod;
+    const needsVersionRescan = !previous || previous.scanVersion !== PRODUCT_SCAN_VERSION;
+    const changed = needsVersionRescan || (meta.lastmod && meta.lastmod !== previous.lastmod) || oldWithoutLastmod;
     if (changed) enqueueProduct(store, meta, !!meta.lastmod && !!previous);
   }
 
