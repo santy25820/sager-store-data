@@ -24,7 +24,7 @@
   }
 
   function monthKey(value) {
-    var match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+    var match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
     return match ? Number(match[1]) * 12 + Number(match[2]) - 1 : null;
   }
 
@@ -49,7 +49,7 @@
     try {
       var parsed = new URL(url, window.location.origin);
       if (parsed.origin !== window.location.origin) return null;
-      return parsed.pathname.replace(/\\/+$/, "") + "/";
+      return parsed.pathname.replace(/\/+$/, "") + "/";
     } catch (e) {
       return null;
     }
@@ -60,7 +60,7 @@
     if (CACHE) return Promise.resolve(CACHE);
     if (CACHE_PROMISE) return CACHE_PROMISE;
 
-    CACHE_PROMISE = fetch(API.replace(/\\/$/, "") + "/catalog.json", {
+    CACHE_PROMISE = fetch(API.replace(/\/$/, "") + "/catalog.json", {
       method: "GET",
       credentials: "omit",
       cache: "no-cache"
@@ -84,7 +84,7 @@
 
   function launchMonthFromCurrentProduct() {
     var html = document.documentElement ? document.documentElement.innerHTML : "";
-    var match = /<!--\\s*SAGER_LANZAMIENTO:(\\d{4}-\\d{2})\\s*-->/.exec(html);
+    var match = /<!--\s*SAGER_LANZAMIENTO:(\d{4}-\d{2})\s*-->/.exec(html);
     return match ? match[1] : null;
   }
 
@@ -119,7 +119,7 @@
   }
 
   function applyProductPage(products) {
-    if (!/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) return;
+    if (!/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) return;
 
     applyAvailabilityNotice();
 
