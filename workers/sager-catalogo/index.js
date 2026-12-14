@@ -1,8 +1,8 @@
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
 const SITEMAP_URL = SHOP_ORIGIN + "/sitemap.xml";
-const CATEGORY_PAGES_PER_RUN = 16;
-const PRODUCTS_PER_RUN = 24;
+const CATEGORY_PAGES_PER_RUN = 4;
+const PRODUCTS_PER_RUN = 8;
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
 
 function normalizePath(value) {
@@ -126,7 +126,14 @@ async function readStore(env) {
 function enqueueProduct(store, meta, priority) {
   const path = normalizePath(meta.url);
   if (!path) return;
-  if (store.pendingProducts.some((item) => item.path === path)) return;
+  const existingIndex = store.pendingProducts.findIndex((item) => item.path === path);
+  if (existingIndex >= 0) {
+    if (priority && existingIndex > 0) {
+      const [existing] = store.pendingProducts.splice(existingIndex, 1);
+      store.pendingProducts.unshift(existing);
+    }
+    return;
+  }
   const item = { path, url: meta.url, lastmod: meta.lastmod || null };
   if (priority) store.pendingProducts.unshift(item);
   else store.pendingProducts.push(item);
