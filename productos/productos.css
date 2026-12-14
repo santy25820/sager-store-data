@@ -54,22 +54,25 @@
   z-index: 5;
 }
 
-/* Preventa: verde claro con texto oscuro para conservar contraste. */
+/* Las tres etiquetas usan fondos oscuros y texto blanco, tanto en tarjetas como en ficha. */
 .sager-product-label--preventa {
-  background: #72c995;
-  color: #173b27;
+  background: #24583b;
+  color: #fff;
 }
 
-/* Novedad: naranja oscuro con texto blanco. */
 .sager-product-label--novedad {
-  background: #bd6426;
+  background: #874719;
   color: #fff;
 }
 
-/* Agotado temporalmente: rojo con texto blanco. */
 .sager-product-label--agotado {
-  background: #c62828;
+  background: #842626;
   color: #fff;
+}
+
+/* Ocultar la palabra de disponibilidad en la ficha, conservando el selector de cantidad. */
+.product-quantity-stock .js-stock-available-label {
+  display: none !important;
 }
 
 /* En categorías, ubicar las etiquetas de Sager en la esquina superior derecha. */
