@@ -1,0 +1,11 @@
+name = "sager-catalogo"
+main = "index.js"
+compatibility_date = "2026-12-13"
+
+[triggers]
+crons = ["15 7 * * *"]
+
+# Crear el namespace KV en Cloudflare y añadir su ID aquí antes de desplegar.
+[[kv_namespaces]]
+binding = "CATALOGO_KV"
+id = "REEMPLAZAR_CON_ID_DEL_NAMESPACE"
