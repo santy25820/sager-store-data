@@ -191,13 +191,26 @@
       ".js-product-item-private, .product-item, .js-product-container, .js-item-product"
     ) || card;
 
+    // Buscar únicamente contenedores reales. "product-item-image" es una
+    // clase que Morelia aplica al propio IMG, por lo que no debe incluirse aquí.
     var container = image.closest(
-      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider, .product-item-image"
+      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
     );
 
-    if (!container || !container.contains(image) || !productItem.contains(container)) {
+    if (
+      !container ||
+      container.tagName === "IMG" ||
+      !container.contains(image) ||
+      !productItem.contains(container)
+    ) {
       return;
     }
+
+    // Retirar etiquetas antiguas que una versión anterior haya insertado
+    // dentro del IMG o en otro nodo incorrecto, para no dejar duplicados.
+    productItem.querySelectorAll(".sager-product-label--card").forEach(function (existing) {
+      if (existing.parentElement !== container) existing.remove();
+    });
 
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
