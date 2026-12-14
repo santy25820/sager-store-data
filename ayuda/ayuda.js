@@ -61,7 +61,7 @@
     modal.hidden = true;
     modal.innerHTML =
       '<div class="sager-help-backdrop" data-help-close></div>' +
-      '<section class="sager-help-dialog" role="dialog" aria-modal="true" aria-labelledby="sager-help-title">' +
+      '<section class="sager-help-dialog" role="dialog" aria-modal="true" aria-label="Centro de ayuda de Sager Store">' +
         '<button type="button" class="sager-help-close" aria-label="Cerrar" data-help-close>×</button>' +
         '<div class="sager-help-view sager-help-intro" data-help-view="intro">' +
           '<div class="sager-help-mark" aria-hidden="true">?</div>' +
