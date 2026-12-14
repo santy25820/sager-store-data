@@ -55,6 +55,32 @@
     }
   }
 
+  function productCode(path) {
+    if (!path) return null;
+    var segment = String(path).split("/").filter(Boolean).pop() || "";
+    var matches = segment.match(/\d{4,8}/g);
+    return matches && matches.length ? matches[matches.length - 1] : null;
+  }
+
+  function findCatalogProduct(products, path, codeIndex) {
+    if (!products || !path) return null;
+    if (products[path]) return products[path];
+
+    var code = productCode(path);
+    return code && codeIndex[code] ? codeIndex[code] : null;
+  }
+
+  function buildProductCodeIndex(products) {
+    var index = Object.create(null);
+    Object.keys(products || {}).forEach(function (path) {
+      var code = productCode(path);
+      if (code && products[path] && products[path].launchMonth) {
+        index[code] = products[path];
+      }
+    });
+    return index;
+  }
+
   function fetchCatalog() {
     if (!API) return Promise.resolve(null);
     if (CACHE) return Promise.resolve(CACHE);
@@ -140,11 +166,13 @@
   function applyCategoryCards(products) {
     if (!products) return;
 
+    var codeIndex = buildProductCodeIndex(products);
+
     document.querySelectorAll("a[href*='/productos/']").forEach(function (card) {
       if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
 
       var path = getPathKey(card.href);
-      var product = path && products[path];
+      var product = findCatalogProduct(products, path, codeIndex);
       if (!product || !product.launchMonth) return;
 
       var image = card.querySelector("img");
