@@ -105,8 +105,8 @@
 (function () {
   "use strict";
 
-  var PAGINA_PEDIDO =
-    "https://sagerstore.mitiendanube.com/finalizar-pedido";
+  // Usar el dominio de la tienda actual: producción o tienda duplicada de pruebas.
+  var PAGINA_PEDIDO = window.location.origin + "/finalizar-pedido";
 
   function insertarBloqueSager() {
     var botonOriginal = document.querySelector(
