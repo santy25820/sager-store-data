@@ -144,7 +144,7 @@ async function discoverFromCategories() {
   ]));
   const productUrls = new Set();
 
-  for (const categoryUrl of categories) {
+  await mapLimit(categories, 4, async (categoryUrl) => {
     let pending = [categoryUrl];
     const visited = new Set();
 
@@ -163,7 +163,7 @@ async function discoverFromCategories() {
         console.warn("SAGER catalog | No se pudo leer categoría:", next, String(error));
       }
     }
-  }
+  });
 
   return productUrls;
 }
