@@ -168,41 +168,29 @@
 
     var codeIndex = buildProductCodeIndex(products);
 
-    document.querySelectorAll(".js-item-product[data-product-id]").forEach(function (card) {
-      var link = card.querySelector("a.js-product-item-image-link-private[href*='/productos/'], a.item-link[href*='/productos/'], a[href*='/productos/']");
-      if (!link) return;
+    document.querySelectorAll("a[href*='/productos/']").forEach(function (card) {
+      if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
 
-      var path = getPathKey(link.href);
+      var path = getPathKey(card.href);
       var product = findCatalogProduct(products, path, codeIndex);
-      if (!product || !product.launchMonth) {
-        var existing = card.querySelector(".sager-product-label");
-        if (existing) existing.remove();
-        return;
-      }
+      if (!product || !product.launchMonth) return;
 
-      var slot = card.querySelector('[data-nubesdk-slot="product_grid_item_image_top_left"]');
-      if (!slot) return;
+      var image = card.querySelector("img");
+      if (!image) return;
 
-      var label = labelFor(product.launchMonth);
-      var existingLabel = slot.querySelector(":scope > .sager-product-label");
+      var container = image.closest(
+        ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider, .product-item-image"
+      );
 
-      if (!label) {
-        if (existingLabel) existingLabel.remove();
-        return;
+      if (!container || !card.contains(container)) {
+        container = image.parentElement;
       }
+      if (!container) return;
 
-      if (!existingLabel) {
-        existingLabel = document.createElement("span");
-        existingLabel.className = "sager-product-label sager-product-label--card";
-        slot.appendChild(existingLabel);
+      if (getComputedStyle(container).position === "static") {
+        container.style.position = "relative";
       }
-
-      if (existingLabel.textContent !== label) {
-        existingLabel.textContent = label;
-      }
-      if (existingLabel.getAttribute("aria-label") !== label) {
-        existingLabel.setAttribute("aria-label", label);
-      }
+      applyLabel(container, product.launchMonth, "card");
     });
   }
 
