@@ -183,11 +183,21 @@
     var image = card.querySelector("img");
     if (!image) return;
 
+    // En Morelia, el enlace de la imagen está dentro del carrusel,
+    // pero el contenedor visual de la imagen es hermano/ancestro del enlace.
+    // Validar contra la tarjeta completa, no contra el <a>, para no terminar
+    // insertando el <span> dentro del elemento <img> (elemento void).
+    var productItem = card.closest(
+      ".js-product-item-private, .product-item, .js-product-container, .js-item-product"
+    ) || card;
+
     var container = image.closest(
       ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider, .product-item-image"
     );
-    if (!container || !card.contains(container)) container = image.parentElement;
-    if (!container) return;
+
+    if (!container || !container.contains(image) || !productItem.contains(container)) {
+      return;
+    }
 
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
