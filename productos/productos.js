@@ -102,8 +102,10 @@
       old.setAttribute("aria-label", label);
       container.appendChild(old);
     }
-    old.textContent = label;
-    old.className = "sager-product-label sager-product-label--" + placement;
+    if (old.textContent !== label) old.textContent = label;
+    var className = "sager-product-label sager-product-label--" + placement;
+    if (old.className !== className) old.className = className;
+    if (old.getAttribute("aria-label") !== label) old.setAttribute("aria-label", label);
   }
 
   function applyAvailabilityNotice() {
