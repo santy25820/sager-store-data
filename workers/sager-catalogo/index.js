@@ -283,6 +283,7 @@ export default {
       return new Response(JSON.stringify({
         version: store.version,
         generatedAt: store.generatedAt,
+        stats: store.stats || null,
         products
       }), {
         headers: {
