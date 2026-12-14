@@ -168,29 +168,37 @@
 
     var codeIndex = buildProductCodeIndex(products);
 
-    document.querySelectorAll("a[href*='/productos/']").forEach(function (card) {
-      if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+    document.querySelectorAll(".js-item-product[data-product-id]").forEach(function (card) {
+      var link = card.querySelector("a.js-product-item-image-link-private[href*='/productos/'], a.item-link[href*='/productos/'], a[href*='/productos/']");
+      if (!link) return;
 
-      var path = getPathKey(card.href);
+      var path = getPathKey(link.href);
       var product = findCatalogProduct(products, path, codeIndex);
-      if (!product || !product.launchMonth) return;
-
-      var image = card.querySelector("img");
-      if (!image) return;
-
-      var container = image.closest(
-        ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider, .product-item-image"
-      );
-
-      if (!container || !card.contains(container)) {
-        container = image.parentElement;
+      if (!product || !product.launchMonth) {
+        var existing = card.querySelector(".sager-product-label");
+        if (existing) existing.remove();
+        return;
       }
-      if (!container) return;
 
-      if (getComputedStyle(container).position === "static") {
-        container.style.position = "relative";
+      var slot = card.querySelector('[data-nubesdk-slot="product_grid_item_image_top_left"]');
+      if (!slot) return;
+
+      var label = labelFor(product.launchMonth);
+      var existingLabel = slot.querySelector(":scope > .sager-product-label");
+
+      if (!label) {
+        if (existingLabel) existingLabel.remove();
+        return;
       }
-      applyLabel(container, product.launchMonth, "card");
+
+      if (!existingLabel) {
+        existingLabel = document.createElement("span");
+        existingLabel.className = "sager-product-label sager-product-label--card";
+        slot.appendChild(existingLabel);
+      }
+
+      existingLabel.textContent = label;
+      existingLabel.setAttribute("aria-label", label);
     });
   }
 
