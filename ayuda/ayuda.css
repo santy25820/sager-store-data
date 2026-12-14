@@ -127,6 +127,27 @@
   margin-bottom: 20px;
 }
 
+.sager-help-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sager-help-heading-copy {
+  min-width: 0;
+}
+
+.sager-help-mascot {
+  display: block;
+  flex: 0 0 auto;
+  width: 104px;
+  max-width: 28%;
+  height: 88px;
+  object-fit: contain;
+  object-position: center;
+}
+
 .sager-help-heading h2 {
   margin-bottom: 5px;
 }
@@ -268,6 +289,11 @@ body.sager-help-open {
 
   .sager-help-dialog h2 {
     font-size: 21px;
+  }
+
+  .sager-help-mascot {
+    width: 82px;
+    height: 76px;
   }
 
   .sager-help-question {
