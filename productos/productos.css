@@ -102,9 +102,10 @@
 
 .sager-product-label--price {
   position: relative;
-  display: flex;
-  margin-top: 10px;
+  display: inline-flex;
+  margin: 0 0 0 8px;
   font-size: 11px;
+  vertical-align: middle;
 }
 
 @media (max-width: 480px) {
