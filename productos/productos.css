@@ -11,11 +11,12 @@
   text-transform: uppercase;
 }
 
-/* El mismo recuadro se utiliza en categorías y páginas individuales. */
+/* Aviso de envío en tarjetas de categorías: separar claramente del botón nativo. */
 .sager-card-import-notice {
-  display: inline-block;
+  display: block;
+  width: 100%;
   max-width: 100%;
-  margin: 0 0 6px;
+  margin: 0 0 12px;
   padding: 4px 6px;
   border: 1px solid #d9dedb;
   border-radius: 3px;
@@ -66,10 +67,12 @@
   color: #fff;
 }
 
+/* En categorías, ubicar las etiquetas de Sager en la esquina superior derecha. */
 .sager-product-label--card {
   position: absolute;
   top: 9px;
-  left: 9px;
+  right: 9px;
+  left: auto;
   pointer-events: none;
 }
 
@@ -82,13 +85,15 @@
 
 @media (max-width: 480px) {
   .sager-card-import-notice {
+    margin-bottom: 12px;
     padding: 4px 6px;
     font-size: 8px;
   }
 
   .sager-product-label--card {
     top: 6px;
-    left: 6px;
+    right: 6px;
+    left: auto;
     padding: 5px 7px;
     font-size: 9px;
   }
