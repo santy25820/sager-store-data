@@ -251,9 +251,7 @@ async function runScan(env) {
 
   await mapLimit(entries, FETCH_CONCURRENCY, async ([path, meta]) => {
     const previous = existing.products[path];
-    const changed = !previous ||
-      (meta.lastmod && meta.lastmod !== previous.lastmod) ||
-      (!meta.lastmod && previous.status === "pending");
+    const changed = !previous || !meta.lastmod || meta.lastmod !== previous.lastmod;
 
     if (!changed) return;
 
