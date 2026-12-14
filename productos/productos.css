@@ -12,8 +12,15 @@
 }
 
 .sager-card-import-notice {
+  display: inline-block;
+  max-width: 100%;
   margin: 0 0 6px;
-  text-align: center;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: #ddf3fa;
+  color: #176783 !important;
+  text-align: left;
+  vertical-align: top;
 }
 
 .sager-product-label {
@@ -51,6 +58,10 @@
 }
 
 @media (max-width: 480px) {
+  .sager-card-import-notice {
+    padding: 5px 7px;
+  }
+
   .sager-product-label--card {
     top: 6px;
     left: 6px;
