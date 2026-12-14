@@ -197,8 +197,12 @@
         slot.appendChild(existingLabel);
       }
 
-      existingLabel.textContent = label;
-      existingLabel.setAttribute("aria-label", label);
+      if (existingLabel.textContent !== label) {
+        existingLabel.textContent = label;
+      }
+      if (existingLabel.getAttribute("aria-label") !== label) {
+        existingLabel.setAttribute("aria-label", label);
+      }
     });
   }
 
