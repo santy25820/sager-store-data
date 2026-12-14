@@ -8,6 +8,10 @@
   var CACHE = null;
   var CACHE_PROMISE = null;
   var CODE_INDEX = null;
+  var AGOTADOS = Object.create(null);
+  var AGOTADOS_READY = false;
+  var moduleScriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
+  var ASSET_BASE = moduleScriptUrl.slice(0, moduleScriptUrl.lastIndexOf("productos/"));
   var MONTHS = [
     "enero", "febrero", "marzo", "abril", "mayo", "junio",
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
@@ -61,6 +65,37 @@
     } catch (e) {
       return null;
     }
+  }
+
+  function normalizeProductPath(value) {
+    try {
+      return new URL(value, window.location.origin).pathname.replace(/\\/+$/, "") + "/";
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function fetchAgotados() {
+    if (!ASSET_BASE) return Promise.resolve();
+    return fetch(ASSET_BASE + "productos/agotados.json", {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-store"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (data) {
+      var urls = data && Array.isArray(data.urls) ? data.urls : [];
+      AGOTADOS = Object.create(null);
+      urls.forEach(function (url) {
+        var path = normalizeProductPath(url);
+        if (path) AGOTADOS[path] = true;
+      });
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo consultar la lista de productos agotados.", error);
+    }).finally(function () {
+      AGOTADOS_READY = true;
+    });
   }
 
   function productCode(path) {
@@ -122,9 +157,14 @@
     return match ? match[1] : null;
   }
 
-  function applyLabel(container, launchMonth, placement) {
+  function applyLabel(container, launchMonth, placement, temporarilyOut) {
     if (!container) return;
-    var label = labelFor(launchMonth);
+    var label = temporarilyOut ? "AGOTADO TEMPORALMENTE" : labelFor(launchMonth);
+    var statusClass = temporarilyOut
+      ? "sager-product-label--agotado"
+      : (label && label.indexOf("PREVENTA") === 0
+        ? "sager-product-label--preventa"
+        : "sager-product-label--novedad");
     var old = container.querySelector(":scope > .sager-product-label");
 
     if (!label) {
@@ -134,12 +174,12 @@
 
     if (!old) {
       old = document.createElement("span");
-      old.className = "sager-product-label sager-product-label--" + placement;
+      old.className = "sager-product-label sager-product-label--" + placement + " " + statusClass;
       container.appendChild(old);
     }
 
     if (old.textContent !== label) old.textContent = label;
-    var className = "sager-product-label sager-product-label--" + placement;
+    var className = "sager-product-label sager-product-label--" + placement + " " + statusClass;
     if (old.className !== className) old.className = className;
     if (old.getAttribute("aria-label") !== label) {
       old.setAttribute("aria-label", label);
@@ -153,7 +193,7 @@
     if (!stock || stock.dataset.sagerImportNotice === "true") return;
 
     stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
-    stock.classList.add("sager-import-notice");
+    stock.classList.add("sager-import-notice", "sager-card-import-notice");
     stock.dataset.sagerImportNotice = "true";
   }
 
@@ -169,7 +209,8 @@
       : launchMonthFromCurrentProduct();
 
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
-    if (price && launchMonth) applyLabel(price, launchMonth, "price");
+    var temporarilyOut = !!(path && AGOTADOS[path]);
+    if (price) applyLabel(price, launchMonth, "price", temporarilyOut);
   }
 
   function applyCard(card, products) {
@@ -178,6 +219,7 @@
 
     var path = getPathKey(card.href);
     var product = findCatalogProduct(products, path);
+    var temporarilyOut = !!(path && AGOTADOS[path]);
 
     // La tarjeta completa contiene tanto la imagen como el formulario
     // nativo de compra en el listado de productos de Tienda Nube.
@@ -225,14 +267,14 @@
       container.style.position = "relative";
     }
     if (product && product.launchMonth) {
-      applyLabel(container, product.launchMonth, "card");
+      applyLabel(container, product.launchMonth, "card", temporarilyOut);
     } else {
-      applyLabel(container, null, "card");
+      applyLabel(container, null, "card", temporarilyOut);
     }
   }
 
   function applyCardsIn(root, products) {
-    if (!root || !products || !root.querySelectorAll) return;
+    if (!root || !root.querySelectorAll) return;
 
     if (root.matches && root.matches('a[href*="/productos/"]')) {
       applyCard(root, products);
@@ -249,7 +291,7 @@
     // Observar solo nodos añadidos: no volver a recorrer todas las tarjetas
     // ante cambios de texto, atributos o elementos ajenos al catálogo.
     var observer = new MutationObserver(function (mutations) {
-      if (!CACHE) return;
+      if (!CACHE && !AGOTADOS_READY) return;
 
       mutations.forEach(function (mutation) {
         mutation.addedNodes.forEach(function (node) {
@@ -264,11 +306,8 @@
       observer.observe(document.body, { childList: true, subtree: true });
     }
 
-    fetchCatalog().then(function (products) {
-      if (!products) {
-        applyProductPage(null);
-        return;
-      }
+    Promise.all([fetchCatalog(), fetchAgotados()]).then(function (results) {
+      var products = results[0];
       applyProductPage(products);
       applyCardsIn(document, products);
     });
