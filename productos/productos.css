@@ -49,21 +49,21 @@
   z-index: 5;
 }
 
-/* Preventa: verde claro con texto oscuro para conservar contraste. */
+/* Preventa: verde oscuro con texto blanco. */
 .sager-product-label--preventa {
-  background: #72c995;
-  color: #173b27;
-}
-
-/* Novedad: naranja oscuro con texto blanco. */
-.sager-product-label--novedad {
-  background: #bd6426;
+  background: #24583b;
   color: #fff;
 }
 
-/* Agotado temporalmente: rojo con texto blanco. */
+/* Novedad: marrón oscuro con texto blanco. */
+.sager-product-label--novedad {
+  background: #874719;
+  color: #fff;
+}
+
+/* Agotado temporalmente: rojo oscuro con texto blanco. */
 .sager-product-label--agotado {
-  background: #c62828;
+  background: #842626;
   color: #fff;
 }
 
