@@ -11,14 +11,9 @@
 
   var preguntas = [
     {
-      icono: "📦",
-      pregunta: "¿Qué significa que un producto esté «En stock»?",
-      respuesta: "Significa que el producto está disponible para realizar tu pedido en Sager Store. No necesariamente quiere decir que ya se encuentre físicamente en Ecuador: nuestros sets se gestionan mediante importación."
-    },
-    {
       icono: "✈️",
       pregunta: "¿Cuánto tarda la importación?",
-      respuesta: "El plazo estimado de importación es de 7 a 15 días. Te mantendremos informado si existe alguna novedad durante el proceso."
+      respuesta: "Todos los productos de Sager Store se ofrecen bajo pedido; no mantenemos stock físico para entrega inmediata. El plazo estimado de envío es de 7 a 15 días, contados desde la confirmación del pedido. Te mantendremos informado si existe alguna novedad durante el proceso."
     },
     {
       icono: "🧱",
@@ -49,6 +44,11 @@
       icono: "🛒",
       pregunta: "¿Necesito crear una cuenta para comprar?",
       respuesta: "No. Puedes realizar tu pedido directamente desde la tienda sin crear una cuenta ni registrarte. Solo tendrás que completar los datos necesarios para gestionar la compra y la entrega."
+    },
+    {
+      icono: "🔎",
+      pregunta: "¿Cómo puedo ver el estado de mi pedido?",
+      respuesta: "Puedes consultar el estado de tu pedido por WhatsApp. Escríbenos e incluye tu número de pedido para que podamos ayudarte."
     }
   ];
 
