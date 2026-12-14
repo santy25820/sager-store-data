@@ -6,7 +6,7 @@
 
   var WHATSAPP_URL = "https://wa.me/593984441100?text=Hola%2C%20me%20interesa%20un%20set%20LEGO%20de%20Sager%20Store%20y%20quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n";
   var scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
-  var ASSET_BASE = scriptUrl.replace(/ayuda\\/ayuda\\.js(?:\\?.*)?$/, "");
+  var ASSET_BASE = scriptUrl.slice(0, scriptUrl.lastIndexOf("ayuda/"));
   var MASCOT_URL = ASSET_BASE + "images/LEGO_Games_fe8b684e-d727-4b88-ade9-5d095e3512df.avif";
   var modal = null;
   var trigger = null;
