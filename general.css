@@ -1,0 +1,7 @@
+/* Sager Store | Ajustes generales de interfaz */
+
+/* Ocultar únicamente el acceso nativo a Cuenta del encabezado.
+   No afecta las páginas ni los formularios de inicio de sesión. */
+a.btn.btn-utility[href="/account/login/"] {
+  display: none !important;
+}
