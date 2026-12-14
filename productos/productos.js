@@ -69,7 +69,7 @@
 
   function normalizeProductPath(value) {
     try {
-      return new URL(value, window.location.origin).pathname.replace(/\\/+$/, "") + "/";
+      return new URL(value, window.location.origin).pathname.replace(/\/+$/, "") + "/";
     } catch (e) {
       return null;
     }
