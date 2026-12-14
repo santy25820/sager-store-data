@@ -126,6 +126,11 @@
       return loadJS("sager-footer-js-v2", "checkout/footer.js");
     });
   }).then(function () {
+    return loadCSS("sager-general-css-v1", "general.css")
+      .catch(function (error) {
+        console.warn("SAGER | No se pudo cargar el CSS general de interfaz.", error);
+      });
+  }).then(function () {
     return loadCSS("sager-ayuda-css-v1", "ayuda/ayuda.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS del Centro de ayuda.", error);
