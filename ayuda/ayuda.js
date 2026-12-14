@@ -5,6 +5,9 @@
   window.__SAGER_AYUDA_MODULE__ = true;
 
   var WHATSAPP_URL = "https://wa.me/593984441100?text=Hola%2C%20me%20interesa%20un%20set%20LEGO%20de%20Sager%20Store%20y%20quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n";
+  var scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
+  var ASSET_BASE = scriptUrl.replace(/ayuda\\/ayuda\\.js(?:\\?.*)?$/, "");
+  var MASCOT_URL = ASSET_BASE + "images/LEGO_Games_fe8b684e-d727-4b88-ade9-5d095e3512df.avif";
   var modal = null;
   var trigger = null;
   var previousFocus = null;
@@ -75,8 +78,13 @@
         '</div>' +
         '<div class="sager-help-view sager-help-faq" data-help-view="faq" hidden>' +
           '<div class="sager-help-heading">' +
-            '<span class="sager-help-eyebrow">SAGER STORE ECUADOR</span>' +
-            '<h2>Centro de ayuda</h2>' +
+            '<div class="sager-help-heading-row">' +
+              '<div class="sager-help-heading-copy">' +
+                '<span class="sager-help-eyebrow">SAGER STORE ECUADOR</span>' +
+                '<h2>Centro de ayuda</h2>' +
+              '</div>' +
+              '<img class="sager-help-mascot" src="' + MASCOT_URL + '" alt="Imagen de atención al cliente de Sager Store" loading="lazy" decoding="async">' +
+            '</div>' +
             '<p>Selecciona una pregunta para consultar su respuesta.</p>' +
           '</div>' +
           '<div class="sager-help-questions" id="sager-help-questions"></div>' +
