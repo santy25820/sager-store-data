@@ -11,6 +11,7 @@
   text-transform: uppercase;
 }
 
+/* El mismo recuadro se utiliza en categorías y páginas individuales. */
 .sager-card-import-notice {
   display: inline-block;
   max-width: 100%;
@@ -37,8 +38,6 @@
   max-width: 100%;
   padding: 6px 9px;
   border-radius: 3px;
-  background: #187a45;
-  color: #fff;
   font-family: inherit;
   font-size: 10px;
   font-weight: 750;
@@ -47,6 +46,24 @@
   text-align: center;
   text-transform: uppercase;
   z-index: 5;
+}
+
+/* Preventa: verde claro con texto oscuro para conservar contraste. */
+.sager-product-label--preventa {
+  background: #72c995;
+  color: #173b27;
+}
+
+/* Novedad: naranja oscuro con texto blanco. */
+.sager-product-label--novedad {
+  background: #bd6426;
+  color: #fff;
+}
+
+/* Agotado temporalmente: rojo con texto blanco. */
+.sager-product-label--agotado {
+  background: #c62828;
+  color: #fff;
 }
 
 .sager-product-label--card {
