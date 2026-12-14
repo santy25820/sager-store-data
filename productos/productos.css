@@ -2,13 +2,18 @@
 
 .sager-import-notice {
   display: block;
-  color: #e6e6e6 !important;
+  color: #187a45 !important;
   opacity: 1 !important;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .045em;
   line-height: 1.4;
   text-transform: uppercase;
+}
+
+.sager-card-import-notice {
+  margin: 0 0 6px;
+  text-align: center;
 }
 
 .sager-product-label {
@@ -19,7 +24,7 @@
   max-width: 100%;
   padding: 6px 9px;
   border-radius: 3px;
-  background: #171717;
+  background: #187a45;
   color: #fff;
   font-family: inherit;
   font-size: 10px;
