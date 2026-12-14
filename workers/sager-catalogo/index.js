@@ -311,7 +311,21 @@ export default {
     }
   },
 
-  async scheduled(controller, env, context) {
-    context.waitUntil(runScan(env));
+  async scheduled(controller, env) {
+    console.log("SAGER catalog | Cron iniciado", {
+      cron: controller.cron,
+      scheduledTime: new Date(controller.scheduledTime).toISOString()
+    });
+
+    try {
+      const stats = await runScan(env);
+      console.log("SAGER catalog | Escaneo completado", stats);
+    } catch (error) {
+      console.error(
+        "SAGER catalog | Error en el escaneo:",
+        error && error.stack ? error.stack : String(error)
+      );
+      throw error;
+    }
   }
 };
