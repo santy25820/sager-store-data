@@ -187,14 +187,19 @@
   }
 
   function applyAvailabilityNotice() {
-    var stock = document.querySelector(
-      ".js-product-quantity-container .font-smallest.py-2.text-center"
-    );
-    if (!stock || stock.dataset.sagerImportNotice === "true") return;
+    var quantityContainer = document.querySelector(".form-quantity-container");
+    if (!quantityContainer) return;
 
-    stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
-    stock.classList.add("sager-import-notice", "sager-card-import-notice");
-    stock.dataset.sagerImportNotice = "true";
+    var stock = quantityContainer.querySelector(".product-quantity-stock");
+    if (!stock) return;
+
+    var notice = quantityContainer.querySelector(":scope > .sager-product-import-notice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.className = "sager-import-notice sager-product-import-notice";
+      notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
+      stock.insertAdjacentElement("afterend", notice);
+    }
   }
 
   function applyProductPage(products) {
@@ -213,26 +218,27 @@
     if (price) applyLabel(price, launchMonth, "price", temporarilyOut);
   }
 
-  function applyCard(card, products) {
-    if (!card || !card.matches || !card.matches('a[href*="/productos/"]')) return;
-    if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+  function applyCard(productItem, products) {
+    if (!productItem || !productItem.querySelector) return;
+    if (productItem.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
 
-    var path = getPathKey(card.href);
+    var cardLink = productItem.matches && productItem.matches('a[href*="/productos/"]')
+      ? productItem
+      : productItem.querySelector('a[href*="/productos/"]');
+    if (!cardLink) return;
+
+    var path = getPathKey(cardLink.href);
     var product = findCatalogProduct(products, path);
     var temporarilyOut = !!(path && AGOTADOS[path]);
 
-    // La tarjeta completa contiene tanto la imagen como el formulario
-    // nativo de compra en el listado de productos de Tienda Nube.
-    var productItem = card.closest(
-      ".js-product-item-private, .product-item, .js-product-container, .js-item-product"
-    ) || card;
-
-    // Mostrar el plazo también en las tarjetas, justo encima del botón nativo.
-    var buyButton = productItem.querySelector(
+    // El aviso vive en el contenedor de acciones, inmediatamente antes
+    // del botón nativo. No se modifica el formulario ni su comportamiento.
+    var submitContainer = productItem.querySelector(".js-item-submit-container.item-submit-container");
+    var buyButton = submitContainer && submitContainer.querySelector(
       'input[data-component="product-list-item.add-to-cart"], button[data-component="product-list-item.add-to-cart"]'
     );
-    if (buyButton) {
-      var notice = productItem.querySelector(":scope .sager-card-import-notice");
+    if (submitContainer && buyButton) {
+      var notice = submitContainer.querySelector(":scope > .sager-card-import-notice");
       if (!notice) {
         notice = document.createElement("div");
         notice.className = "sager-import-notice sager-card-import-notice";
@@ -241,47 +247,44 @@
       }
     }
 
-    // La etiqueta de lanzamiento se coloca sobre la imagen solo cuando
-    // el producto tiene un mes de lanzamiento registrado en el catálogo.
-    var image = card.querySelector("img");
-    if (!image) return;
+    // La etiqueta se ancla al contenedor estable de imagen, no al enlace
+    // ni a una diapositiva del carrusel, por lo que no se mueve al deslizar.
+    var imageContainer = productItem.querySelector(".js-product-item-image-container-private");
+    if (!imageContainer) return;
 
-    var container = image.closest(
-      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
-    );
-
-    if (
-      !container ||
-      container.tagName === "IMG" ||
-      !container.contains(image) ||
-      !productItem.contains(container)
-    ) {
-      return;
+    if (getComputedStyle(imageContainer).position === "static") {
+      imageContainer.style.position = "relative";
     }
 
-    productItem.querySelectorAll(".sager-product-label--card").forEach(function (existing) {
-      if (existing.parentElement !== container) existing.remove();
-    });
-
-    if (getComputedStyle(container).position === "static") {
-      container.style.position = "relative";
-    }
     if (product && product.launchMonth) {
-      applyLabel(container, product.launchMonth, "card", temporarilyOut);
+      applyLabel(imageContainer, product.launchMonth, "card", temporarilyOut);
     } else {
-      applyLabel(container, null, "card", temporarilyOut);
+      applyLabel(imageContainer, null, "card", temporarilyOut);
     }
   }
 
   function applyCardsIn(root, products) {
     if (!root || !root.querySelectorAll) return;
 
-    if (root.matches && root.matches('a[href*="/productos/"]')) {
+    if (root.matches && root.matches(".js-product-item-private")) {
       applyCard(root, products);
     }
 
-    root.querySelectorAll('a[href*="/productos/"]').forEach(function (card) {
-      applyCard(card, products);
+    root.querySelectorAll(".js-product-item-private").forEach(function (item) {
+      applyCard(item, products);
+    });
+
+    // Compatibilidad con tarjetas de otros diseños ya soportados.
+    if (root.matches && root.matches('a[href*="/productos/"]')) {
+      var parentItem = root.closest(".product-item, .js-product-container, .js-item-product");
+      if (!parentItem) applyCard(root, products);
+    }
+
+    root.querySelectorAll('a[href*="/productos/"]').forEach(function (link) {
+      if (link.closest(".js-product-item-private")) return;
+      var parentItem = link.closest(".product-item, .js-product-container, .js-item-product");
+      if (parentItem) applyCard(parentItem, products);
+      else applyCard(link, products);
     });
   }
 
