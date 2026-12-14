@@ -70,6 +70,12 @@ El endpoint solo publica fichas con marcador activo. Los productos sin marcador 
 - Si el sitemap falla o no devuelve un `urlset` válido, el escaneo falla sin sustituir el catálogo almacenado por un resultado vacío.
 - El Worker no interactúa con el checkout ni con `sager-pedidos-api`.
 
+## Ejecución por lotes
+
+Para mantenerse dentro de los límites de subsolicitudes de Workers, cada ejecución diaria procesa como máximo 16 páginas de categorías y 24 fichas de producto, además del sitemap y la portada. Las fichas nuevas encontradas en categorías se priorizan sobre la cola histórica. La primera carga completa del catálogo puede requerir varios ciclos diarios; no se debe conectar el frontend hasta comprobar que el producto 21599 ya fue revisado y que el endpoint devuelve su marcador cuando corresponda.
+
+La respuesta `/catalog.json` incluye `stats` para comprobar el avance: `pendingProducts`, `scannedThisRun`, `categoriesVisitedThisRun` y `knownProducts`.
+
 ## Estado
 
 Código inicial preparado. Antes de conectarlo a la tienda se debe desplegar, poblar KV y validar el descubrimiento con productos conocidos, incluidos 21599 y 77084.
