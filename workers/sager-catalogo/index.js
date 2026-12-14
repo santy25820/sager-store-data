@@ -138,7 +138,10 @@ async function fetchText(url) {
 
 async function discoverFromCategories() {
   const home = await fetchText(SHOP_ORIGIN + "/");
-  const categories = parseCategoryLinks(home);
+  const categories = Array.from(new Set([
+    SHOP_ORIGIN + "/productos/",
+    ...parseCategoryLinks(home)
+  ]));
   const productUrls = new Set();
 
   for (const categoryUrl of categories) {
