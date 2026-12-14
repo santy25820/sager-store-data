@@ -1,0 +1,7 @@
+/* Sager Store | Ajustes generales de interfaz */
+
+/* Ocultar únicamente los enlaces de acceso a Cuenta del encabezado y menú.
+   El selector admite rutas relativas y absolutas; no afecta las páginas ni los formularios de inicio de sesión. */
+a[href$="/account/login/"] {
+  display: none !important;
+}
