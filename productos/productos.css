@@ -11,12 +11,12 @@
   text-transform: uppercase;
 }
 
-/* Aviso de envío en tarjetas de categorías: ajustarse al texto y separarse del botón nativo. */
+/* Aviso de envío en tarjetas de categorías: ancho del texto, alineado a la izquierda y separado del botón. */
 .sager-card-import-notice {
-  display: inline-block;
+  display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 0 0 12px;
+  margin: 0 auto 16px 0;
   padding: 4px 6px;
   border: 1px solid #d9dedb;
   border-radius: 3px;
@@ -85,7 +85,7 @@
 
 @media (max-width: 480px) {
   .sager-card-import-notice {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     padding: 4px 6px;
     font-size: 8px;
   }
