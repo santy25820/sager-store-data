@@ -178,21 +178,32 @@
 
     var path = getPathKey(card.href);
     var product = findCatalogProduct(products, path);
-    if (!product || !product.launchMonth) return;
 
-    var image = card.querySelector("img");
-    if (!image) return;
-
-    // En Morelia, el enlace de la imagen está dentro del carrusel,
-    // pero el contenedor visual de la imagen es hermano/ancestro del enlace.
-    // Validar contra la tarjeta completa, no contra el <a>, para no terminar
-    // insertando el <span> dentro del elemento <img> (elemento void).
+    // La tarjeta completa contiene tanto la imagen como el formulario
+    // nativo de compra en el listado de productos de Tienda Nube.
     var productItem = card.closest(
       ".js-product-item-private, .product-item, .js-product-container, .js-item-product"
     ) || card;
 
-    // Buscar únicamente contenedores reales. "product-item-image" es una
-    // clase que Morelia aplica al propio IMG, por lo que no debe incluirse aquí.
+    // Mostrar el plazo también en las tarjetas, justo encima del botón nativo.
+    var buyButton = productItem.querySelector(
+      'input[data-component="product-list-item.add-to-cart"], button[data-component="product-list-item.add-to-cart"]'
+    );
+    if (buyButton) {
+      var notice = productItem.querySelector(":scope .sager-card-import-notice");
+      if (!notice) {
+        notice = document.createElement("div");
+        notice.className = "sager-import-notice sager-card-import-notice";
+        notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
+        buyButton.insertAdjacentElement("beforebegin", notice);
+      }
+    }
+
+    // La etiqueta de lanzamiento se coloca sobre la imagen solo cuando
+    // el producto tiene un mes de lanzamiento registrado en el catálogo.
+    var image = card.querySelector("img");
+    if (!image) return;
+
     var container = image.closest(
       ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
     );
@@ -206,8 +217,6 @@
       return;
     }
 
-    // Retirar etiquetas antiguas que una versión anterior haya insertado
-    // dentro del IMG o en otro nodo incorrecto, para no dejar duplicados.
     productItem.querySelectorAll(".sager-product-label--card").forEach(function (existing) {
       if (existing.parentElement !== container) existing.remove();
     });
@@ -215,7 +224,11 @@
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
     }
-    applyLabel(container, product.launchMonth, "card");
+    if (product && product.launchMonth) {
+      applyLabel(container, product.launchMonth, "card");
+    } else {
+      applyLabel(container, null, "card");
+    }
   }
 
   function applyCardsIn(root, products) {
