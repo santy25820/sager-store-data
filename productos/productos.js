@@ -175,6 +175,20 @@
     if (!old) {
       old = document.createElement("span");
       old.className = "sager-product-label sager-product-label--" + placement + " " + statusClass;
+    }
+
+    // En Ipanema, la etiqueta de la ficha va junto al precio y antes
+    // del indicador de descuento, si está presente.
+    if (placement === "price") {
+      var offerLabel = container.querySelector(":scope > .js-offer-label");
+      if (offerLabel) {
+        if (old.parentElement !== container || old.nextElementSibling !== offerLabel) {
+          container.insertBefore(old, offerLabel);
+        }
+      } else if (old.parentElement !== container) {
+        container.appendChild(old);
+      }
+    } else if (old.parentElement !== container) {
       container.appendChild(old);
     }
 
@@ -213,7 +227,7 @@
       ? product.launchMonth
       : launchMonthFromCurrentProduct();
 
-    var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
+    var price = document.querySelector(".product-price-row");
     var temporarilyOut = !!(path && AGOTADOS[path]);
     if (price) applyLabel(price, launchMonth, "price", temporarilyOut);
   }
