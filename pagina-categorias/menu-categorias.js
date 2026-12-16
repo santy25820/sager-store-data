@@ -8,19 +8,19 @@
     let desktopUpdated = false;
     let mobileUpdated = false;
 
-    document.querySelectorAll(
-      "li.nav-dropdown > .nav-item-container > a.nav-list-link[href]"
-    ).forEach((link) => {
+    // Escritorio: localizar el enlace por su texto dentro de la navegación principal.
+    document.querySelectorAll("ul.js-nav-desktop-list a.nav-list-link[href]").forEach((link) => {
       if (NORMALIZE(link.textContent) !== "categorias") return;
+      if (!link.closest("li.nav-dropdown")) return;
+
       if (link.getAttribute("href") !== TARGET_URL) {
         link.setAttribute("href", TARGET_URL);
       }
       desktopUpdated = true;
     });
 
-    document.querySelectorAll(
-      "ul.nav-list-panel a.nav-list-link[href]"
-    ).forEach((link) => {
+    // Móvil: cambiar únicamente el enlace general "Ver todos los productos".
+    document.querySelectorAll("ul.nav-list-panel a.nav-list-link[href]").forEach((link) => {
       if (NORMALIZE(link.textContent) !== "ver todos los productos") return;
       if (!/\/productos\/?(?:[?#].*)?$/.test(link.getAttribute("href") || "")) return;
 
