@@ -35,7 +35,7 @@
     LINK_SELECTORS.flatMap((selector) =>
       [...document.querySelectorAll(selector)].map((a) => {
         const href = normalizeUrl(a.getAttribute('href'));
-        const name = (a.textContent || '').trim().split(/\\s/).filter(Boolean).join(' ');
+        const name = (a.textContent || '').trim().split(/\s/).filter(Boolean).join(' ');
         if (!href || !name || href === BASE + '/productos' ||
             href === BASE + '/productos/' || href === BASE + '/categorias' ||
             href === BASE + '/categorias/') return null;
