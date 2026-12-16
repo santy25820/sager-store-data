@@ -42,9 +42,13 @@
       found.set(url.origin + path, { name, url: url.origin + path + "/" });
     });
 
-    return [...found.values()].sort((a, b) =>
-      a.name.localeCompare(b.name, "es", { sensitivity: "base" })
-    );
+    return [...found.values()].sort((a, b) => {
+      const aIsExtras = a.name.localeCompare("Accesorios Extras", "es", { sensitivity: "base" }) === 0;
+      const bIsExtras = b.name.localeCompare("Accesorios Extras", "es", { sensitivity: "base" }) === 0;
+      if (aIsExtras && !bIsExtras) return 1;
+      if (!aIsExtras && bIsExtras) return -1;
+      return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+    });
   }
 
   function bestImage(img, pageUrl) {
