@@ -43,4 +43,11 @@ a[href$="/account/login/"] {
   a[href$="/account/register"] {
     display: none !important;
   }
+
+  /* El tema deja el icono de usuario y el marcador en el elemento de lista.
+     Se oculta ese elemento completo para eliminar también el punto residual. */
+  li:has(svg use[xlink\\:href="#user"]),
+  li:has(svg use[href="#user"]) {
+    display: none !important;
+  }
 }
