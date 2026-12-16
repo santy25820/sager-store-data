@@ -39,15 +39,9 @@ a[href$="/account/login/"] {
     letter-spacing: .04em;
   }
 
-  /* Ocultar "Crear cuenta" dentro del menú móvil. */
-  a[href$="/account/register"] {
-    display: none !important;
-  }
-
-  /* El tema deja el icono de usuario y el marcador en el elemento de lista.
-     Se oculta ese elemento completo para eliminar también el punto residual. */
-  li:has(svg use[xlink\\:href="#user"]),
-  li:has(svg use[href="#user"]) {
+  /* Ocultar el bloque completo de acceso del pie del menú móvil:
+     incluye icono de usuario, enlaces y el punto separador. */
+  .hamburger-footer .nav-secondary[data-store="account-links"] {
     display: none !important;
   }
 }
