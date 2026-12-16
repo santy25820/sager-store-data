@@ -184,3 +184,14 @@
     transition: none;
   }
 }
+
+/* Rompe el límite de la columna Bootstrap que contiene la página.
+   La fila .row está centrada respecto al viewport; la columna ocupa
+   el ancho de pantalla y compensa sus márgenes laterales. */
+.row:has(> .col-md-8 > #sager-categories-page) > .col-md-8 {
+  flex: 0 0 100vw;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc((100% - 100vw) / 2);
+  box-sizing: border-box;
+}
