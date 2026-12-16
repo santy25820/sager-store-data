@@ -4,8 +4,7 @@
   // Permite desactivar los módulos desde la página anfitriona si fuera necesario.
   if (window.__SAGER_DISABLE_EXTERNAL_MODULES__ === true) return;
 
-  // El editor de Tienda Nube suele mostrar la tienda dentro de un marco.
-  // No ejecutar módulos externos dentro de un iframe de edición/preview.
+  // No ejecutar módulos externos dentro de un iframe del editor o vista previa.
   try {
     if (window.top !== window.self) {
       console.info("SAGER | Módulos externos omitidos dentro de un iframe.");
@@ -42,12 +41,8 @@
 
   function loadCSS(id, path) {
     var existing = document.getElementById(id);
-    if (existing && existing.dataset.sagerState === "loaded") {
-      return Promise.resolve();
-    }
-    if (window.__SAGER_ASSET_PROMISES__[id]) {
-      return window.__SAGER_ASSET_PROMISES__[id];
-    }
+    if (existing && existing.dataset.sagerState === "loaded") return Promise.resolve();
+    if (window.__SAGER_ASSET_PROMISES__[id]) return window.__SAGER_ASSET_PROMISES__[id];
 
     var link = existing || document.createElement("link");
     link.id = id;
@@ -74,12 +69,8 @@
 
   function loadJS(id, path) {
     var existing = document.getElementById(id);
-    if (existing && existing.dataset.sagerState === "loaded") {
-      return Promise.resolve();
-    }
-    if (window.__SAGER_ASSET_PROMISES__[id]) {
-      return window.__SAGER_ASSET_PROMISES__[id];
-    }
+    if (existing && existing.dataset.sagerState === "loaded") return Promise.resolve();
+    if (window.__SAGER_ASSET_PROMISES__[id]) return window.__SAGER_ASSET_PROMISES__[id];
 
     var script = existing || document.createElement("script");
     script.id = id;
@@ -113,6 +104,7 @@
       !!document.querySelector('a[href*="/productos/"]');
   }
 
+  // Cadena existente: se conserva sin cambiar sus módulos ni su orden.
   ready().then(function () {
     return loadCSS("sager-footer-css-v2", "checkout/footer.css");
   }).catch(function (error) {
@@ -155,4 +147,25 @@
     window[STATE_KEY] = "failed";
     console.error("SAGER | Error al cargar los módulos externos.", error);
   });
+
+  // Navegación de categorías: independiente de la cadena principal.
+  ready().then(function () {
+    return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo actualizar el menú de categorías.", error);
+  });
+
+  // Página central: solo se carga en /categorias/ y sus errores quedan aislados.
+  if (window.location.pathname.replace(/\/+$/, "") === "/categorias") {
+    ready().then(function () {
+      return loadCSS("sager-pagina-categorias-css-v1", "pagina-categorias/pagina-categorias.css")
+        .catch(function (error) {
+          console.warn("SAGER | No se pudo cargar el estilo de categorías.", error);
+        });
+    }).then(function () {
+      return loadJS("sager-pagina-categorias-js-v1", "pagina-categorias/pagina-categorias.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página central de categorías.", error);
+    });
+  }
 })();
