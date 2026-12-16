@@ -25,7 +25,7 @@
       if (url.origin !== BASE) return null;
       url.hash = '';
       url.search = '';
-      return url.href.replace(/\\/$/, '') + (url.pathname === '/' ? '/' : '');
+      return url.pathname === '/' ? url.origin + '/' : (url.href.endsWith('/') ? url.href.slice(0, -1) : url.href);
     } catch {
       return null;
     }
@@ -35,7 +35,7 @@
     LINK_SELECTORS.flatMap((selector) =>
       [...document.querySelectorAll(selector)].map((a) => {
         const href = normalizeUrl(a.getAttribute('href'));
-        const name = (a.textContent || '').trim().replace(/\\s+/g, ' ');
+        const name = (a.textContent || '').trim().split(/\\s/).filter(Boolean).join(' ');
         if (!href || !name || href === BASE + '/productos' ||
             href === BASE + '/productos/' || href === BASE + '/categorias' ||
             href === BASE + '/categorias/') return null;
