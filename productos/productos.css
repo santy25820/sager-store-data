@@ -11,16 +11,15 @@
   text-transform: uppercase;
 }
 
-/* El mismo recuadro se utiliza en categorías y páginas individuales. */
+/* Aviso de envío en tarjetas: azul claro, alineado a la izquierda. */
 .sager-card-import-notice {
   display: inline-block;
   max-width: 100%;
   margin: 0 0 6px;
-  padding: 4px 6px;
-  border: 1px solid #d9dedb;
+  padding: 6px 8px;
   border-radius: 3px;
-  background: #292d30;
-  color: #62c58a !important;
+  background: #DDF3FA;
+  color: #176783 !important;
   font-size: 9px;
   font-weight: 650;
   letter-spacing: .025em;
@@ -30,6 +29,7 @@
   box-sizing: border-box;
 }
 
+/* Etiquetas de lanzamiento: verde, tanto preventa como novedad. */
 .sager-product-label {
   display: inline-flex;
   align-items: center;
@@ -38,6 +38,8 @@
   max-width: 100%;
   padding: 6px 9px;
   border-radius: 3px;
+  background: #187a45;
+  color: #fff;
   font-family: inherit;
   font-size: 10px;
   font-weight: 750;
@@ -46,24 +48,6 @@
   text-align: center;
   text-transform: uppercase;
   z-index: 5;
-}
-
-/* Preventa: verde claro con texto oscuro para conservar contraste. */
-.sager-product-label--preventa {
-  background: #72c995;
-  color: #173b27;
-}
-
-/* Novedad: naranja oscuro con texto blanco. */
-.sager-product-label--novedad {
-  background: #bd6426;
-  color: #fff;
-}
-
-/* Agotado temporalmente: rojo con texto blanco. */
-.sager-product-label--agotado {
-  background: #c62828;
-  color: #fff;
 }
 
 .sager-product-label--card {
@@ -80,9 +64,15 @@
   font-size: 11px;
 }
 
+/* Agotado temporalmente conserva su distintivo rojo. */
+.sager-product-label--agotado {
+  background: #c62828;
+  color: #fff;
+}
+
 @media (max-width: 480px) {
   .sager-card-import-notice {
-    padding: 4px 6px;
+    padding: 5px 7px;
     font-size: 8px;
   }
 
