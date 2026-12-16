@@ -38,4 +38,9 @@ a[href$="/account/login/"] {
     line-height: 1;
     letter-spacing: .04em;
   }
+
+  /* Ocultar "Crear cuenta" dentro del menú móvil. */
+  a[href$="/account/register"] {
+    display: none !important;
+  }
 }
