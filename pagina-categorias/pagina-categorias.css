@@ -1,10 +1,14 @@
 /* Sager Store — página central de categorías */
 #sager-categories-page {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
   color: #f5f5f5;
 }
 #sager-categories-page .sager-categories {
-  width: min(100% - 32px, 1440px);
+  width: min(calc(100% - 32px), 1440px);
   margin: 0 auto;
   padding: clamp(34px, 5vw, 68px) 0 clamp(48px, 6vw, 84px);
 }
@@ -141,7 +145,7 @@
 }
 @media (max-width: 680px) {
   #sager-categories-page .sager-categories {
-    width: min(100% - 24px, 1440px);
+    width: min(calc(100% - 24px), 1440px);
     padding: 34px 0 52px;
   }
   #sager-categories-page .sager-categories__intro {
