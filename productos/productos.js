@@ -120,7 +120,15 @@
     var swiper = getProductMainSwiper();
     if (!swiper) return;
     var container = swiper.el;
-    if (!container || container.dataset.sagerGalleryControls === "true") return;
+    if (!container) return;
+
+    // El tema puede insertar sus propias flechas; ocultarlas solo en la galería principal.
+    container.querySelectorAll(".swiper-button-prev, .swiper-button-next, .swiper-button-lock").forEach(function (nativeArrow) {
+      nativeArrow.style.setProperty("display", "none", "important");
+      nativeArrow.setAttribute("aria-hidden", "true");
+    });
+
+    if (container.dataset.sagerGalleryControls === "true") return;
 
     container.dataset.sagerGalleryControls = "true";
     container.classList.add("sager-product-gallery-controls-host");
@@ -162,6 +170,21 @@
     swiper.on("slideChange", updateControls);
     swiper.on("reachBeginning", updateControls);
     swiper.on("reachEnd", updateControls);
+  }
+
+  // Reubicar el contador nativo de Swiper dentro de la imagen y aplicar el diseño Sager.
+  function attachProductGalleryCounter() {
+    if (!isProductPage) return;
+    var swiper = getProductMainSwiper();
+    if (!swiper || !swiper.el) return;
+    var counter = document.querySelector(".js-swiper-product-pagination");
+    if (!counter) return;
+    if (counter.parentElement !== swiper.el) swiper.el.appendChild(counter);
+    counter.classList.add("sager-product-gallery-counter");
+    counter.setAttribute("aria-label", "Número de imagen");
+    if (swiper.pagination && typeof swiper.pagination.update === "function") {
+      swiper.pagination.update();
+    }
   }
 
   // Permitir cambiar la foto principal desde el teclado sin interferir con campos ni lightbox.
@@ -478,10 +501,12 @@
     observeFirstCardSliderLayout();
     attachProductGalleryKeyboard();
     attachProductGalleryControls();
+    attachProductGalleryCounter();
     attachProductThumbWheel();
     window.addEventListener("load", function () {
       attachProductThumbWheel();
       attachProductGalleryControls();
+      attachProductGalleryCounter();
     }, { once: true });
 
     // Observar solo nodos añadidos: no volver a recorrer todas las tarjetas
@@ -489,6 +514,7 @@
     var observer = new MutationObserver(function (mutations) {
       attachProductThumbWheel();
       attachProductGalleryControls();
+      attachProductGalleryCounter();
       updateProductDetailButton();
       if (!CACHE && !AGOTADOS_READY) return;
 
