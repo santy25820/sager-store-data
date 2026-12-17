@@ -66,6 +66,46 @@
     window.addEventListener("pageshow", scheduleFirstCardSliderRefresh);
   }
 
+  // Permitir desplazar verticalmente las miniaturas de la ficha con rueda o trackpad.
+  // Se usa el Swiper existente y se conserva el scroll normal de la página en los extremos.
+  function attachProductThumbWheel() {
+    if (!isProductPage || !window.matchMedia("(min-width: 768px)").matches) return;
+
+    var thumbs = document.querySelector(".js-swiper-product-thumbs");
+    if (!thumbs || thumbs.dataset.sagerWheelEnabled === "true") return;
+
+    thumbs.dataset.sagerWheelEnabled = "true";
+    thumbs.addEventListener("wheel", function (event) {
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
+
+      var swiper = thumbs.swiper;
+      if (!swiper || swiper.destroyed || swiper.params.direction !== "vertical") return;
+
+      var delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX)
+        ? event.deltaY
+        : event.deltaX;
+      if (!delta) return;
+
+      if (event.deltaMode === 1) delta *= 40;
+      else if (event.deltaMode === 2) delta *= Math.max(thumbs.clientHeight, 400);
+
+      var current = swiper.getTranslate();
+      var min = swiper.minTranslate();
+      var max = swiper.maxTranslate();
+      var next = Math.max(max, Math.min(min, current - delta));
+
+      // En los extremos dejamos que la página siga desplazándose.
+      if (Math.abs(next - current) < 0.5) return;
+
+      event.preventDefault();
+      swiper.setTransition(0);
+      swiper.setTranslate(next);
+      swiper.updateProgress(next);
+      swiper.updateActiveIndex();
+      swiper.updateSlidesClasses();
+    }, { passive: false });
+  }
+
   function hasProductLinks(root) {
     if (!root || !root.querySelector) return false;
     return !!root.querySelector('a[href*="/productos/"]');
@@ -337,10 +377,13 @@
   function start() {
     applyAvailabilityNotice();
     observeFirstCardSliderLayout();
+    attachProductThumbWheel();
+    window.addEventListener("load", attachProductThumbWheel, { once: true });
 
     // Observar solo nodos añadidos: no volver a recorrer todas las tarjetas
     // ante cambios de texto, atributos o elementos ajenos al catálogo.
     var observer = new MutationObserver(function (mutations) {
+      attachProductThumbWheel();
       if (!CACHE && !AGOTADOS_READY) return;
 
       mutations.forEach(function (mutation) {
