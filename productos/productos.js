@@ -479,8 +479,6 @@
     attachProductGalleryKeyboard();
     attachProductGalleryControls();
     attachProductThumbWheel();
-    attachProductGalleryKeyboard();
-    attachProductGalleryControls();
     window.addEventListener("load", function () {
       attachProductThumbWheel();
       attachProductGalleryControls();
