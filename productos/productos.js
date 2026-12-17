@@ -164,16 +164,22 @@
     swiper.on("reachEnd", updateControls);
   }
 
-  // Colocar el contador nativo de Swiper dentro de la imagen para darle formato de cápsula.
+  // Colocar el contador nativo una sola vez. Evita que el MutationObserver
+  // vuelva a ejecutar pagination.update() en cada cambio interno de Swiper.
   function attachProductGalleryCounter() {
     if (!isProductPage) return;
     var swiper = getProductMainSwiper();
     if (!swiper || !swiper.el) return;
     var counter = document.querySelector(".js-swiper-product-pagination");
-    if (!counter) return;
+    if (!counter || counter.dataset.sagerCounterAttached === "true") return;
+
+    // Marcar antes de mover/actualizar: esas operaciones pueden generar mutaciones.
+    counter.dataset.sagerCounterAttached = "true";
     if (counter.parentElement !== swiper.el) swiper.el.appendChild(counter);
     counter.classList.add("sager-product-gallery-counter");
     counter.setAttribute("aria-label", "Número de imagen");
+
+    // Actualizar la paginación solo en esta inicialización, nunca desde cada mutación.
     if (swiper.pagination && typeof swiper.pagination.update === "function") {
       swiper.pagination.update();
     }
