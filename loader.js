@@ -138,7 +138,7 @@
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
       .then(function () {
-        return loadJS("sager-productos-js-v4", "productos/productos.js");
+        return loadJS("sager-productos-js-v5", "productos/productos.js");
       });
   }).then(function () {
     window[STATE_KEY] = "loaded";
