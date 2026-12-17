@@ -106,6 +106,93 @@
     }, { passive: false });
   }
 
+  function getProductMainSwiper() {
+    if (!isProductPage) return null;
+    var activeSlide = document.querySelector(".js-product-slide.swiper-slide-active");
+    var slide = activeSlide || document.querySelector(".js-product-slide");
+    var container = slide && slide.closest(".swiper-container");
+    var swiper = container && container.swiper;
+    return swiper && !swiper.destroyed ? swiper : null;
+  }
+
+  // Controles discretos sobre la esquina inferior de la imagen principal.
+  function attachProductGalleryControls() {
+    var swiper = getProductMainSwiper();
+    if (!swiper) return;
+    var container = swiper.el;
+    if (!container || container.dataset.sagerGalleryControls === "true") return;
+
+    container.dataset.sagerGalleryControls = "true";
+    container.classList.add("sager-product-gallery-controls-host");
+
+    var controls = document.createElement("div");
+    controls.className = "sager-product-gallery-controls";
+    controls.setAttribute("aria-label", "Navegar imágenes del producto");
+
+    function createArrowButton(direction, label) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "sager-product-gallery-arrow sager-product-gallery-arrow--" + direction;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+      button.innerHTML = direction === "previous"
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (direction === "previous") swiper.slidePrev();
+        else swiper.slideNext();
+      });
+      return button;
+    }
+
+    var previous = createArrowButton("previous", "Imagen anterior");
+    var next = createArrowButton("next", "Imagen siguiente");
+    controls.appendChild(previous);
+    controls.appendChild(next);
+    container.appendChild(controls);
+
+    function updateControls() {
+      var looping = !!swiper.params.loop;
+      previous.disabled = !looping && swiper.isBeginning;
+      next.disabled = !looping && swiper.isEnd;
+    }
+    updateControls();
+    swiper.on("slideChange", updateControls);
+    swiper.on("reachBeginning", updateControls);
+    swiper.on("reachEnd", updateControls);
+  }
+
+  // Permitir cambiar la foto principal desde el teclado sin interferir con campos ni lightbox.
+  function attachProductGalleryKeyboard() {
+    if (!isProductPage || document.documentElement.dataset.sagerGalleryKeyboard === "true") return;
+    document.documentElement.dataset.sagerGalleryKeyboard = "true";
+
+    document.addEventListener("keydown", function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+
+      var target = event.target;
+      if (target && target.closest && target.closest(
+        'input, textarea, select, [contenteditable="true"], [role="textbox"], .fancybox__container, .fancybox-container'
+      )) return;
+
+      var swiper = getProductMainSwiper();
+      if (!swiper || swiper.slides.length < 2) return;
+
+      if (event.key === "ArrowLeft") {
+        if (!swiper.params.loop && swiper.isBeginning) return;
+        event.preventDefault();
+        swiper.slidePrev();
+      } else {
+        if (!swiper.params.loop && swiper.isEnd) return;
+        event.preventDefault();
+        swiper.slideNext();
+      }
+    });
+  }
+
   function hasProductLinks(root) {
     if (!root || !root.querySelector) return false;
     return !!root.querySelector('a[href*="/productos/"]');
@@ -378,7 +465,12 @@
     applyAvailabilityNotice();
     observeFirstCardSliderLayout();
     attachProductThumbWheel();
-    window.addEventListener("load", attachProductThumbWheel, { once: true });
+    attachProductGalleryKeyboard();
+    attachProductGalleryControls();
+    window.addEventListener("load", function () {
+      attachProductThumbWheel();
+      attachProductGalleryControls();
+    }, { once: true });
 
     // Observar solo nodos añadidos: no volver a recorrer todas las tarjetas
     // ante cambios de texto, atributos o elementos ajenos al catálogo.
