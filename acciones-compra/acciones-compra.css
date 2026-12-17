@@ -1,0 +1,92 @@
+/* Sager Store | Acciones de compra: carrito superior y botones de tarjetas */
+
+#ajax-cart > a.js-modal-open {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px !important;
+  border: 1px solid #171717 !important;
+  border-radius: 4px;
+  background: #fff !important;
+  color: #171717 !important;
+  text-decoration: none !important;
+  box-sizing: border-box;
+}
+
+#ajax-cart > a.js-modal-open .utilities-icon {
+  display: block;
+  width: 19px;
+  height: 19px;
+  margin: 0 !important;
+  color: #171717 !important;
+  fill: none;
+}
+
+#ajax-cart > a.js-modal-open .sager-cart-label {
+  color: #171717;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+}
+
+#ajax-cart > a.js-modal-open .js-cart-widget-amount {
+  position: relative;
+  inset: auto;
+  margin-left: 1px;
+}
+
+/* Acción de compra en tarjetas: naranja cálido, compacto y legible. */
+input[data-component="product-list-item.add-to-cart"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 12px 9px 37px !important;
+  border: 1px solid #E87524 !important;
+  border-radius: 4px !important;
+  background-color: #E87524 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 12px center !important;
+  background-size: 18px 18px !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-align: center;
+  text-transform: none;
+  box-shadow: none !important;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+
+input[data-component="product-list-item.add-to-cart"]:hover,
+input[data-component="product-list-item.add-to-cart"]:focus-visible {
+  border-color: #C95D16 !important;
+  background-color: #C95D16 !important;
+  color: #fff !important;
+}
+
+input[data-component="product-list-item.add-to-cart"]:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  #ajax-cart > a.js-modal-open {
+    min-height: 40px;
+    padding: 8px 10px !important;
+  }
+
+  #ajax-cart > a.js-modal-open .sager-cart-label {
+    font-size: 12px;
+  }
+
+  input[data-component="product-list-item.add-to-cart"] {
+    min-height: 38px;
+    padding-left: 34px !important;
+    background-position: 10px center !important;
+  }
+}
