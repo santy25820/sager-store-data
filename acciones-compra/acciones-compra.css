@@ -33,6 +33,27 @@
   white-space: nowrap;
 }
 
+/* Caja desplegable de búsqueda: mismo lenguaje visual que los botones. */
+.js-search-utility .js-search-form.expanded {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px !important;
+  border: 1px solid #171717 !important;
+  border-radius: 4px !important;
+  background: #fff !important;
+  box-sizing: border-box;
+  box-shadow: none !important;
+}
+.js-search-utility .js-search-form.expanded input[type="search"],
+.js-search-utility .js-search-form.expanded input[type="text"] {
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
 /* En escritorio, ocultar el disparador BUSCAR mientras el formulario está expandido. */
 @media (min-width: 768px) {
   .js-search-utility:has(.js-search-form.expanded) a.js-search-button,
