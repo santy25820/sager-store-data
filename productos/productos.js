@@ -66,6 +66,40 @@
     window.addEventListener("pageshow", scheduleFirstCardSliderRefresh);
   }
 
+  // Navegación de la foto principal con las flechas izquierda y derecha.
+  // Se identifica el Swiper desde una diapositiva principal, no desde las miniaturas.
+  function attachProductGalleryKeyboard() {
+    if (!isProductPage || document.documentElement.dataset.sagerGalleryKeyboard === "true") return;
+    document.documentElement.dataset.sagerGalleryKeyboard = "true";
+
+    document.addEventListener("keydown", function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      var key = event.key;
+      if (key !== "ArrowLeft" && key !== "ArrowRight") return;
+
+      var target = event.target;
+      if (target && target.closest && target.closest(
+        'input, textarea, select, [contenteditable="true"], [role="textbox"], .fancybox__container, .fancybox-container'
+      )) return;
+
+      var activeSlide = document.querySelector(".js-product-slide.swiper-slide-active");
+      var slide = activeSlide || document.querySelector(".js-product-slide");
+      var container = slide && slide.closest(".swiper-container");
+      var swiper = container && container.swiper;
+      if (!swiper || swiper.destroyed || swiper.slides.length < 2) return;
+
+      if (key === "ArrowLeft") {
+        if (!swiper.params.loop && swiper.isBeginning) return;
+        event.preventDefault();
+        swiper.slidePrev();
+      } else {
+        if (!swiper.params.loop && swiper.isEnd) return;
+        event.preventDefault();
+        swiper.slideNext();
+      }
+    });
+  }
+
   function hasProductLinks(root) {
     if (!root || !root.querySelector) return false;
     return !!root.querySelector('a[href*="/productos/"]');
