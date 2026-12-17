@@ -154,18 +154,14 @@
   transform: translate(-50%, -50%) !important;
 }
 
-/* Evitar que el efecto hover del tema desplace las imágenes de las tarjetas. */
-.js-product-item-image-container-private:hover img,
-.product-item-image-container:hover img,
-.item-image:hover img,
-.item-image-slider:hover img,
-a[href*="/productos/"]:hover .js-product-item-image-container-private img,
-a[href*="/productos/"]:hover .product-item-image-container img,
-a[href*="/productos/"]:hover .item-image img,
-a[href*="/productos/"]:hover .item-image-slider img {
+/* Mantener el centrado cuando el tema aplica el zoom de hover a las tarjetas. */
+.js-product-item-image-container-private:hover .js-product-item-image-private,
+.js-product-item-image-container-private:hover .js-product-item-image-private.item-image-featured,
+.product-item-image-container:hover .js-product-item-image-private,
+.item-image-slider:hover .js-product-item-image-private {
   top: 50% !important;
   left: 50% !important;
-  transform: translate(-50%, -50%) !important;
+  transform: translate(-50%, -50%) scale(1.04) !important;
+  transform-origin: center center !important;
   object-position: center center !important;
-  transition: none !important;
 }
