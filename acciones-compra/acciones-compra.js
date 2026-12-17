@@ -53,6 +53,12 @@
       link.appendChild(label);
     }
 
+    var cartAmount = link.querySelector(".js-cart-widget-amount");
+    var cartLabel = link.querySelector(".sager-cart-label");
+    if (cartAmount && cartLabel && cartAmount.previousElementSibling !== cartLabel) {
+      link.appendChild(cartAmount);
+    }
+
     link.setAttribute("aria-label", "Abrir carrito de compras");
     link.setAttribute("title", "Carrito de compras");
   }
@@ -77,7 +83,23 @@
     });
   }
 
+  function updateSearchButton() {
+    var link = document.querySelector(".js-search-utility a.js-search-button");
+    if (!link) return;
+
+    if (!link.querySelector(".sager-search-label")) {
+      var label = document.createElement("span");
+      label.className = "sager-search-label";
+      label.textContent = "BUSCAR";
+      link.appendChild(label);
+    }
+
+    link.setAttribute("aria-label", "Buscar productos");
+    link.setAttribute("title", "Buscar productos");
+  }
+
   function apply(root) {
+    updateSearchButton();
     updateHeaderCart();
     updateProductButtons(root || document);
   }
@@ -91,6 +113,7 @@
           if (node.nodeType === 1) apply(node);
         });
       });
+      updateSearchButton();
       updateHeaderCart();
     });
 
