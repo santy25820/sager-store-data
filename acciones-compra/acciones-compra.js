@@ -66,6 +66,14 @@
       button.setAttribute("aria-label", "Añadir al carrito");
       button.setAttribute("alt", "Añadir al carrito");
       button.setAttribute("title", "Añadir al carrito");
+
+      // El SVG de la bolsita es un elemento hermano del input, no parte del botón.
+      var container = button.closest(".js-item-submit-container");
+      if (container) {
+        container.querySelectorAll(":scope > svg.js-quickshop-bag, :scope > svg.item-quickshop-icon").forEach(function (icon) {
+          icon.remove();
+        });
+      }
     });
   }
 
