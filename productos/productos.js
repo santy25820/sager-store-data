@@ -17,6 +17,55 @@
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
   ];
 
+  // Corregir el cálculo inicial de Swiper en las dos primeras tarjetas.
+  // El tema inicializa el carrusel antes de que terminen de asentarse los estilos
+  // externos; un resize manual lo corrige porque fuerza este mismo recálculo.
+  function refreshFirstCardSliders() {
+    var cards = document.querySelectorAll(".js-item-product:nth-child(-n+2)");
+    cards.forEach(function (card) {
+      var slider = card.querySelector(".js-product-item-slider-container-private.swiper-container");
+      if (!slider) return;
+
+      var instance = slider.swiper;
+      if (!instance || instance.destroyed) return;
+
+      var width = slider.getBoundingClientRect().width;
+      if (!width) return;
+
+      instance.update();
+      if (typeof instance.updateProgress === "function") instance.updateProgress();
+      if (typeof instance.updateSlidesClasses === "function") instance.updateSlidesClasses();
+    });
+  }
+
+  function scheduleFirstCardSliderRefresh() {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(refreshFirstCardSliders);
+    });
+  }
+
+  function observeFirstCardSliderLayout() {
+    var cards = document.querySelectorAll(".js-item-product:nth-child(-n+2)");
+    if (!cards.length) return;
+
+    scheduleFirstCardSliderRefresh();
+    window.setTimeout(scheduleFirstCardSliderRefresh, 120);
+    window.setTimeout(scheduleFirstCardSliderRefresh, 400);
+
+    if ("ResizeObserver" in window) {
+      var observer = new ResizeObserver(function () {
+        scheduleFirstCardSliderRefresh();
+      });
+      cards.forEach(function (card) {
+        var container = card.querySelector(".js-product-item-image-container-private");
+        if (container) observer.observe(container);
+      });
+    }
+
+    window.addEventListener("load", scheduleFirstCardSliderRefresh, { once: true });
+    window.addEventListener("pageshow", scheduleFirstCardSliderRefresh);
+  }
+
   function hasProductLinks(root) {
     if (!root || !root.querySelector) return false;
     return !!root.querySelector('a[href*="/productos/"]');
@@ -287,6 +336,7 @@
 
   function start() {
     applyAvailabilityNotice();
+    observeFirstCardSliderLayout();
 
     // Observar solo nodos añadidos: no volver a recorrer todas las tarjetas
     // ante cambios de texto, atributos o elementos ajenos al catálogo.

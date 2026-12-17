@@ -194,3 +194,103 @@
   transform-origin: center center !important;
   object-position: center center !important;
 }
+
+/* Tarjetas de categorías: marco discreto y contenido alineado a la izquierda. */
+.js-item-product .js-item-info-container.item {
+  height: 100%;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.10);
+  color: #f2f2f2;
+  box-sizing: border-box;
+}
+
+/* Mantener títulos y precios claros sobre el fondo oscuro translúcido. */
+.js-item-product .js-item-name,
+.js-item-product .js-item-name a,
+.js-item-product .item-price-container,
+.js-item-product .item-price-container * {
+  color: #f2f2f2 !important;
+}
+
+/* Alinear nombre, precio y avisos con el inicio de la tarjeta. */
+.js-item-product .item-description,
+.js-item-product .item-description .item-link,
+.js-item-product .js-item-name,
+.js-item-product .item-price-container {
+  text-align: left !important;
+}
+
+/* Reservar siempre dos líneas para el nombre: los precios y acciones quedan alineados. */
+.js-item-product .js-item-name {
+  display: -webkit-box;
+  min-height: 2.7em;
+  max-height: 2.7em;
+  margin-bottom: .5rem !important;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.35em;
+  text-overflow: ellipsis;
+}
+
+/* Mantener el precio en el mismo eje visual. */
+.js-item-product .item-price-container {
+  width: 100%;
+}
+
+/* Separación vertical entre tarjetas, equivalente al gutter horizontal del grid. */
+.js-item-product {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+/* Divisor sutil entre la imagen y la información del producto. */
+.js-item-product .item-description {
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Primeras dos tarjetas: evitar destellos del placeholder y centrar la primera diapositiva
+   mientras el carrusel y la carga progresiva terminan de inicializarse. */
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private {
+  background: transparent !important;
+}
+
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private .placeholder-fade {
+  display: none !important;
+}
+
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private
+.js-product-item-slider-slide-private.swiper-slide-active .js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+/* Evitar que la animación de entrada desplace visualmente la primera imagen. */
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private
+.js-product-item-slider-slide-private.swiper-slide-active .js-product-item-image-private.fade-in {
+  animation: none !important;
+}
+
+/* Ajuste de espacio interior en pantallas pequeñas. */
+@media (max-width: 480px) {
+  .js-item-product .js-item-info-container.item {
+    padding: 7px;
+    border-radius: 6px;
+  }
+
+  .js-item-product .js-item-name {
+    min-height: 2.7em;
+    max-height: 2.7em;
+  }
+}
+
