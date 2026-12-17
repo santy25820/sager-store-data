@@ -178,10 +178,17 @@
     var swiper = getProductMainSwiper();
     if (!swiper || !swiper.el) return;
     var counter = document.querySelector(".js-swiper-product-pagination");
-    if (!counter) return;
+    if (!counter || counter.dataset.sagerGalleryCounterReady === "true") return;
+
+    // Marcar antes de actualizar: pagination.update() puede modificar el DOM
+    // y disparar el MutationObserver de la página. Así evitamos un ciclo infinito.
+    counter.dataset.sagerGalleryCounterReady = "true";
+
     if (counter.parentElement !== swiper.el) swiper.el.appendChild(counter);
     counter.classList.add("sager-product-gallery-counter");
     counter.setAttribute("aria-label", "Número de imagen");
+
+    // La paginación se actualiza una sola vez después de mover el contador.
     if (swiper.pagination && typeof swiper.pagination.update === "function") {
       swiper.pagination.update();
     }
