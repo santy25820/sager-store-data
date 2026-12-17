@@ -98,3 +98,99 @@
     font-size: 9px;
   }
 }
+
+/* Galería de producto: marco cuadrado uniforme, sin alterar la proporción de las imágenes. */
+.js-product-slide-link {
+  position: relative !important;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto !important;
+  padding-bottom: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Mantener cada imagen completa y centrada dentro del marco 1:1. */
+.js-product-slide-link .product-slider-image {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* Tarjetas de producto en categorías: centrar también las imágenes dentro de su marco. */
+.js-product-item-image-container-private,
+.product-item-image-container,
+.item-image,
+.item-image-slider {
+  position: relative;
+  overflow: hidden;
+}
+
+.js-product-item-image-container-private img,
+.product-item-image-container img,
+.item-image img,
+.item-image-slider img {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* Forzar el centrado vertical de las imágenes del carrusel de categorías.
+   El tema aplica a img-absolute-centered una transformación que solo centra horizontalmente. */
+.js-product-item-image-container-private .js-product-item-image-private.img-absolute-centered,
+.js-product-item-image-container-private .product-item-slider-container .js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  object-position: center center !important;
+}
+
+/* Desactivar el zoom de hover del tema y conservar el centrado de las imágenes. */
+.js-product-item-image-container-private:hover .js-product-item-image-private,
+.js-product-item-image-container-private:hover .js-product-item-image-private.item-image-featured,
+.product-item-image-container:hover .js-product-item-image-private,
+.item-image-slider:hover .js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  object-position: center center !important;
+}
+
+/* En la diapositiva activa del carrusel de categorías, neutralizar el zoom del tema.
+   El tema aplica scale(1.04) y pierde el centrado vertical al activar la segunda imagen. */
+.js-product-item-image-container-private:hover
+.js-product-item-slider-slide-private.swiper-slide-active
+.js-product-item-image-private,
+.js-product-item-image-container-private
+.js-product-item-slider-slide-private.swiper-slide-active
+.js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  object-position: center center !important;
+}
