@@ -371,6 +371,7 @@
   function start() {
     applyAvailabilityNotice();
     observeFirstCardSliderLayout();
+    attachProductGalleryKeyboard();
 
     // Observar solo nodos añadidos: no volver a recorrer todas las tarjetas
     // ante cambios de texto, atributos o elementos ajenos al catálogo.
