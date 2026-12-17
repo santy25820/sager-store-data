@@ -193,6 +193,17 @@
     });
   }
 
+  function updateProductDetailButton() {
+    if (!isProductPage) return;
+    var button = document.querySelector(
+      'input[data-store="product-buy-button"], input[data-component="product.add-to-cart"]'
+    );
+    if (!button) return;
+    button.value = "Añadir al carrito";
+    button.setAttribute("aria-label", "Añadir al carrito");
+    button.setAttribute("title", "Añadir al carrito");
+  }
+
   function hasProductLinks(root) {
     if (!root || !root.querySelector) return false;
     return !!root.querySelector('a[href*="/productos/"]');
@@ -463,7 +474,10 @@
 
   function start() {
     applyAvailabilityNotice();
+    updateProductDetailButton();
     observeFirstCardSliderLayout();
+    attachProductGalleryKeyboard();
+    attachProductGalleryControls();
     attachProductThumbWheel();
     attachProductGalleryKeyboard();
     attachProductGalleryControls();
@@ -476,6 +490,8 @@
     // ante cambios de texto, atributos o elementos ajenos al catálogo.
     var observer = new MutationObserver(function (mutations) {
       attachProductThumbWheel();
+      attachProductGalleryControls();
+      updateProductDetailButton();
       if (!CACHE && !AGOTADOS_READY) return;
 
       mutations.forEach(function (mutation) {
