@@ -148,7 +148,7 @@
     console.error("SAGER | Error al cargar los módulos externos.", error);
   });
 
-  // Navegación de categorías: independiente de la cadena principal.
+  // Acciones de compra: módulo visual independiente, sin alterar el checkout nativo.\n  ready().then(function () {\n    return loadCSS("sager-acciones-compra-css-v1", "acciones-compra/acciones-compra.css");\n  }).then(function () {\n    return loadJS("sager-acciones-compra-js-v1", "acciones-compra/acciones-compra.js");\n  }).catch(function (error) {\n    console.warn("SAGER | No se pudo cargar el módulo de acciones de compra.", error);\n  });\n\n  // Navegación de categorías: independiente de la cadena principal.
   ready().then(function () {
     return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
   }).catch(function (error) {
