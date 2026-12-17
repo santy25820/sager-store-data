@@ -845,3 +845,31 @@ input[data-component="product.add-to-cart"] {
 .js-buy-button-container > input[data-component="product.add-to-cart"]:disabled {
   opacity: 1 !important;
 }
+
+
+/* PR22 | Corrección de centrado: anclar el estado «Agregando» al centro del botón. */
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  position: relative !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+  align-self: center !important;
+  margin-top: 0 !important;
+  transform-origin: center center !important;
+}
