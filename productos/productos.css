@@ -684,3 +684,56 @@ input[data-component="product.add-to-cart"] {
     animation-duration: 1.8s;
   }
 }
+
+
+/* Refinamiento: el estado de carga ocupa el mismo espacio visual del botón, sin crecer ni quedar translúcido. */
+.js-buy-button-container > .js-addtocart-placeholder {
+  position: relative !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  overflow: hidden !important;
+  background-color: #E87524 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  vertical-align: top !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 0 !important;
+  height: 100% !important;
+  width: auto !important;
+  max-width: 100%;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .transition-container {
+  transform: none !important;
+  text-shadow: none !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+  flex: 0 0 15px;
+}
+
+@media (max-width: 480px) {
+  .js-buy-button-container > .js-addtocart-placeholder {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 13px !important;
+  }
+}
