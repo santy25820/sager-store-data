@@ -1,0 +1,260 @@
+/* Sager Store | Acciones de compra: encabezado y botones de tarjetas */
+
+/* BUSCAR: conservar el disparador nativo del modal del tema. */
+.js-search-utility a.js-search-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 11px !important;
+  border: 1px solid #171717 !important;
+  border-radius: 4px;
+  background: #fff !important;
+  color: #171717 !important;
+  text-decoration: none !important;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+.js-search-utility a.js-search-button .utilities-icon {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin: 0 !important;
+  color: #171717 !important;
+}
+.js-search-utility a.js-search-button .sager-search-label,
+#ajax-cart > a.js-modal-open .sager-cart-label {
+  color: #171717;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .035em;
+  white-space: nowrap;
+}
+
+/* Caja desplegable de búsqueda: mismo lenguaje visual que los botones. */
+.js-search-utility .js-search-form.expanded {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px !important;
+  border: 1px solid #171717 !important;
+  border-radius: 4px !important;
+  background: #fff !important;
+  box-sizing: border-box;
+  box-shadow: none !important;
+}
+.js-search-utility .js-search-form.expanded input[type="search"],
+.js-search-utility .js-search-form.expanded input[type="text"] {
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* En escritorio, ocultar el disparador BUSCAR mientras el formulario está expandido. */
+@media (min-width: 768px) {
+  .js-search-utility:has(.js-search-form.expanded) a.js-search-button,
+  .js-search-utility:has(.js-search-form.expanded) .utilities-container {
+    display: none !important;
+  }
+}
+
+/* Carrito: contador en flujo normal y con ancho flexible según sus dígitos. */
+#ajax-cart > a.js-modal-open {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 10px !important;
+  border: 1px solid #171717 !important;
+  border-radius: 4px;
+  background: #fff !important;
+  color: #171717 !important;
+  text-decoration: none !important;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+#ajax-cart > a.js-modal-open .utilities-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0 !important;
+  color: #171717 !important;
+  fill: none;
+}
+#ajax-cart > a.js-modal-open .js-cart-widget-amount {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 21px;
+  min-height: 21px;
+  padding: 2px 5px !important;
+  margin: 0 !important;
+  border-radius: 12px;
+  font-size: 12px !important;
+  font-weight: 800;
+  line-height: 1 !important;
+  box-sizing: border-box;
+  transform: none !important;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Botón de compra: reemplazar la imagen heredada y evitar centrado por el contenedor. */
+input[data-component="product-list-item.add-to-cart"] {
+  display: block !important;
+  float: left !important;
+  clear: both;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 30px !important;
+  height: auto !important;
+  padding: 5px 8px 5px 27px !important;
+  border: 1px solid #E87524 !important;
+  border-radius: 4px !important;
+  background-color: #E87524 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='1'/%3E%3Ccircle cx='20' cy='21' r='1'/%3E%3Cpath d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 7px center !important;
+  background-size: 14px 14px !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
+  text-align-last: left !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+*:has(> input[data-component="product-list-item.add-to-cart"]) {
+  text-align: left !important;
+}
+input[data-component="product-list-item.add-to-cart"]::before,
+input[data-component="product-list-item.add-to-cart"]::after {
+  content: none !important;
+  display: none !important;
+}
+input[data-component="product-list-item.add-to-cart"]:hover,
+input[data-component="product-list-item.add-to-cart"]:focus-visible {
+  border-color: #C95D16 !important;
+  background-color: #C95D16 !important;
+  color: #fff !important;
+}
+input[data-component="product-list-item.add-to-cart"]:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Encabezado móvil: tres controles compactos en una fila y logo en su propia fila. */
+@media (max-width: 767px) {
+  .js-head-logo-row > .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    column-gap: 0;
+    row-gap: 0;
+  }
+  .js-head-logo-row .js-utility-col {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+  .js-head-logo-row .js-utility-col:first-child {
+    margin-right: 5px;
+  }
+  .js-head-logo-row .js-search-utility {
+    margin-left: auto;
+    margin-right: 6px;
+  }
+  .js-head-logo-row .js-logo-container {
+    order: 10 !important;
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    margin: 0 !important;
+  }
+  .js-head-logo-row #logo .logo-img {
+    display: block;
+    width: auto !important;
+    max-width: min(190px, 62vw) !important;
+    max-height: 76px;
+    height: auto !important;
+    margin: 0 auto;
+  }
+
+  a[data-component="menu-button"] {
+    min-height: 34px !important;
+    gap: 5px !important;
+    padding: 6px 8px !important;
+    border-radius: 4px;
+  }
+  a[data-component="menu-button"] .utilities-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px !important;
+  }
+  a[data-component="menu-button"]::after {
+    font-size: 10px !important;
+    letter-spacing: .02em !important;
+  }
+
+  .js-search-utility a.js-search-button {
+    min-height: 34px;
+    gap: 5px;
+    padding: 6px 8px !important;
+  }
+  .js-search-utility a.js-search-button .utilities-icon {
+    width: 15px;
+    height: 15px;
+  }
+  .js-search-utility a.js-search-button .sager-search-label,
+  #ajax-cart > a.js-modal-open .sager-cart-label {
+    font-size: 10px;
+    letter-spacing: .015em;
+  }
+
+  /* El campo flotante es de escritorio; en móvil debe abrirse el modal nativo. */
+  .js-search-utility > span.d-none.d-md-flex,
+  .js-search-utility .js-search-form,
+  .js-search-utility .js-search-form-suggestions {
+    display: none !important;
+  }
+
+  #ajax-cart > a.js-modal-open {
+    min-height: 34px;
+    gap: 5px;
+    padding: 6px 7px !important;
+  }
+  #ajax-cart > a.js-modal-open .utilities-icon {
+    width: 16px;
+    height: 16px;
+  }
+  #ajax-cart > a.js-modal-open .js-cart-widget-amount {
+    min-width: 20px;
+    min-height: 20px;
+    padding: 2px 5px !important;
+    font-size: 12px !important;
+  }
+
+  input[data-component="product-list-item.add-to-cart"] {
+    min-height: 30px !important;
+    padding: 5px 8px 5px 27px !important;
+    background-position: 7px center !important;
+    background-size: 14px 14px !important;
+  }
+}
