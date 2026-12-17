@@ -737,3 +737,73 @@ input[data-component="product.add-to-cart"] {
     padding: 0 13px !important;
   }
 }
+
+
+/* Corrección de posición: botón original y placeholder comparten una única celda.
+   Así el estado de carga reemplaza al botón en el mismo sitio, nunca aparece a su lado. */
+.js-buy-button-container {
+  display: grid !important;
+  grid-template-columns: max-content;
+  grid-template-rows: 44px;
+  align-items: stretch;
+  justify-items: stretch;
+  position: relative !important;
+}
+
+.js-buy-button-container > input[data-store="product-buy-button"],
+.js-buy-button-container > input[data-component="product.add-to-cart"],
+.js-buy-button-container > .js-addtocart-placeholder {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: stretch !important;
+  justify-self: stretch !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.js-buy-button-container > input[data-store="product-buy-button"],
+.js-buy-button-container > input[data-component="product.add-to-cart"] {
+  float: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 44px !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 16px !important;
+  overflow: hidden !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 480px) {
+  .js-buy-button-container {
+    grid-template-rows: 44px;
+  }
+
+  .js-buy-button-container > .js-addtocart-placeholder {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 13px !important;
+  }
+}
