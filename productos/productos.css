@@ -166,15 +166,14 @@
   object-position: center center !important;
 }
 
-/* Mantener el zoom de hover del tema sin perder el centrado vertical. */
-/* Mantener el centrado cuando el tema aplica el zoom de hover a las tarjetas. */
+/* Desactivar el zoom de hover del tema y conservar el centrado de las imágenes. */
 .js-product-item-image-container-private:hover .js-product-item-image-private,
 .js-product-item-image-container-private:hover .js-product-item-image-private.item-image-featured,
 .product-item-image-container:hover .js-product-item-image-private,
 .item-image-slider:hover .js-product-item-image-private {
   top: 50% !important;
   left: 50% !important;
-  transform: translate(-50%, -50%) scale(1.04) !important;
+  transform: translate(-50%, -50%) !important;
   transform-origin: center center !important;
   object-position: center center !important;
 }
