@@ -164,6 +164,13 @@
     console.warn("SAGER | No se pudo actualizar el menú de categorías.", error);
   });
 
+  // Migas de pan: añadir el acceso a la página central de categorías.
+  ready().then(function () {
+    return loadJS("sager-breadcrumbs-categories-js-v1", "navegacion/migas.js");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudieron actualizar las migas de pan.", error);
+  });
+
   // Página central: solo se carga en /categorias/ y sus errores quedan aislados.
   if (window.location.pathname.replace(/\/+$/, "") === "/categorias") {
     ready().then(function () {
