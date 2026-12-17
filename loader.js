@@ -150,9 +150,9 @@
 
   // Acciones de compra: módulo visual independiente, sin alterar el checkout nativo.
   ready().then(function () {
-    return loadCSS("sager-acciones-compra-css-v1", "acciones-compra/acciones-compra.css");
+    return loadCSS("sager-acciones-compra-css-v2", "acciones-compra/acciones-compra.css");
   }).then(function () {
-    return loadJS("sager-acciones-compra-js-v1", "acciones-compra/acciones-compra.js");
+    return loadJS("sager-acciones-compra-js-v2", "acciones-compra/acciones-compra.js");
   }).catch(function (error) {
     console.warn("SAGER | No se pudo cargar el módulo de acciones de compra.", error);
   });
