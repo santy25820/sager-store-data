@@ -484,9 +484,9 @@ input[data-component="product.add-to-cart"] {
   min-height: 40px;
   width: fit-content;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .28);
+  border: 1px solid #242424;
   border-radius: 5px;
-  background: rgba(255, 255, 255, .08);
+  background: #fff;
   box-shadow: none !important;
 }
 
@@ -501,22 +501,22 @@ input[data-component="product.add-to-cart"] {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #fff !important;
+  color: #242424 !important;
   cursor: pointer;
 }
 
 .form-quantity-product .form-quantity-icon:hover,
 .form-quantity-product .form-quantity-icon:focus-visible {
-  background: rgba(255, 255, 255, .14) !important;
-  color: #fff !important;
+  background: #f0f0f0 !important;
+  color: #111 !important;
 }
 
 .form-quantity-product .form-control-container {
   flex: 0 0 48px;
   width: 48px;
   max-width: 48px;
-  border-right: 1px solid rgba(255, 255, 255, .18);
-  border-left: 1px solid rgba(255, 255, 255, .18);
+  border-right: 1px solid #dedede;
+  border-left: 1px solid #dedede;
 }
 
 .form-quantity-product .js-quantity-input {
@@ -526,7 +526,7 @@ input[data-component="product.add-to-cart"] {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #fff !important;
+  color: #242424 !important;
   font-size: 14px !important;
   font-weight: 650;
   text-align: center !important;
