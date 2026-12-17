@@ -873,3 +873,12 @@ input[data-component="product.add-to-cart"] {
   margin-top: 0 !important;
   transform-origin: center center !important;
 }
+
+
+/* Los productos sin precio llevan a consultar, no a añadir al carrito: sin icono de carrito. */
+input[data-store="product-buy-button"][value="Consultar precio"],
+input[data-component="product.add-to-cart"][value="Consultar precio"] {
+  padding-left: 8px !important;
+  background-image: none !important;
+  background-position: center !important;
+}
