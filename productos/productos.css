@@ -240,6 +240,47 @@
   width: 100%;
 }
 
+/* Separación vertical entre tarjetas, equivalente al gutter horizontal del grid. */
+.js-item-product {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+/* Divisor sutil entre la imagen y la información del producto. */
+.js-item-product .item-description {
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Primeras dos tarjetas: evitar destellos del placeholder y centrar la primera diapositiva
+   mientras el carrusel y la carga progresiva terminan de inicializarse. */
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private {
+  background: transparent !important;
+}
+
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private .placeholder-fade {
+  display: none !important;
+}
+
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private
+.js-product-item-slider-slide-private.swiper-slide-active .js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+/* Evitar que la animación de entrada desplace visualmente la primera imagen. */
+.js-item-product:nth-child(-n+2) .js-product-item-image-container-private
+.js-product-item-slider-slide-private.swiper-slide-active .js-product-item-image-private.fade-in {
+  animation: none !important;
+}
+
 /* Ajuste de espacio interior en pantallas pequeñas. */
 @media (max-width: 480px) {
   .js-item-product .js-item-info-container.item {
