@@ -566,3 +566,25 @@ input[data-component="product.add-to-cart"] {
     font-size: 11px !important;
   }
 }
+
+
+/* Ajustes puntuales solicitados: ocultar flechas móviles nativas y reforzar borde del selector. */
+@media (max-width: 767px) {
+  .row.d-md-none:has(.js-swiper-product-prev):has(.js-swiper-product-next) {
+    display: none !important;
+  }
+
+  .js-swiper-product-prev,
+  .js-swiper-product-next {
+    display: none !important;
+  }
+}
+
+/* El borde se aplica al contenedor real del control de cantidad de Tienda Nube. */
+.form-group.js-quantity .form-quantity.form-quantity-product[data-component="product.quantity"] {
+  border: 1px solid #555b60 !important;
+  outline: 1px solid transparent !important;
+  box-shadow: 0 0 0 1px #555b60 !important;
+  box-sizing: border-box !important;
+  border-radius: 4px !important;
+}
