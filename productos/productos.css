@@ -118,11 +118,39 @@
   left: 50% !important;
   right: auto !important;
   bottom: auto !important;
-  width: auto !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain !important;
+  object-position: center center !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* Tarjetas de producto en categorías: centrar también las imágenes dentro de su marco. */
+.js-product-item-image-container-private,
+.product-item-image-container,
+.item-image,
+.item-image-slider {
+  position: relative;
+  overflow: hidden;
+}
+
+.js-product-item-image-container-private img,
+.product-item-image-container img,
+.item-image img,
+.item-image-slider img {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
   transform: translate(-50%, -50%) !important;
 }
 
