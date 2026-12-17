@@ -133,7 +133,7 @@
   }).then(function () {
     if (!hasProductContent() || isCheckoutPage()) return;
 
-    return loadCSS("sager-productos-css-v10", "productos/productos.css")
+    return loadCSS("sager-productos-css-v11", "productos/productos.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
