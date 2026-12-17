@@ -98,3 +98,31 @@
     font-size: 9px;
   }
 }
+
+/* Galería de producto: marco cuadrado uniforme, sin alterar la proporción de las imágenes. */
+.js-product-slide-link {
+  position: relative !important;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto !important;
+  padding-bottom: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Mantener cada imagen completa y centrada dentro del marco 1:1. */
+.js-product-slide-link .product-slider-image {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  transform: translate(-50%, -50%) !important;
+}
+
