@@ -882,3 +882,15 @@ input[data-component="product.add-to-cart"][value="Consultar precio"] {
   background-image: none !important;
   background-position: center !important;
 }
+
+
+/* Centrar el texto del botón de consulta y mantenerlo sin icono. */
+input[data-store="product-buy-button"][value*="Consultar"],
+input[data-component="product.add-to-cart"][value*="Consultar"] {
+  padding-right: 8px !important;
+  padding-left: 8px !important;
+  text-align: center !important;
+  text-align-last: center !important;
+  background-image: none !important;
+  background-position: center !important;
+}
