@@ -194,3 +194,53 @@
   transform-origin: center center !important;
   object-position: center center !important;
 }
+
+/* Tarjetas de categorías: marco discreto y contenido alineado a la izquierda. */
+.js-item-product .js-item-info-container.item {
+  height: 100%;
+  padding: 10px;
+  border: 1px solid #e2e5e8;
+  border-radius: 7px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+/* Alinear nombre, precio y avisos con el inicio de la tarjeta. */
+.js-item-product .item-description,
+.js-item-product .item-description .item-link,
+.js-item-product .js-item-name,
+.js-item-product .item-price-container {
+  text-align: left !important;
+}
+
+/* Reservar siempre dos líneas para el nombre: los precios y acciones quedan alineados. */
+.js-item-product .js-item-name {
+  display: -webkit-box;
+  min-height: 2.7em;
+  max-height: 2.7em;
+  margin-bottom: .5rem !important;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.35em;
+  text-overflow: ellipsis;
+}
+
+/* Mantener el precio en el mismo eje visual. */
+.js-item-product .item-price-container {
+  width: 100%;
+}
+
+/* Ajuste de espacio interior en pantallas pequeñas. */
+@media (max-width: 480px) {
+  .js-item-product .js-item-info-container.item {
+    padding: 7px;
+    border-radius: 6px;
+  }
+
+  .js-item-product .js-item-name {
+    min-height: 2.7em;
+    max-height: 2.7em;
+  }
+}
+
