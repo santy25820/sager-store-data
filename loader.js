@@ -133,12 +133,12 @@
   }).then(function () {
     if (!hasProductContent() || isCheckoutPage()) return;
 
-    return loadCSS("sager-productos-css-v6", "productos/productos.css")
+    return loadCSS("sager-productos-css-v7", "productos/productos.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
       .then(function () {
-        return loadJS("sager-productos-js-v5", "productos/productos.js");
+        return loadJS("sager-productos-js-v6", "productos/productos.js");
       });
   }).then(function () {
     window[STATE_KEY] = "loaded";
