@@ -1,0 +1,29 @@
+/* Sager Store | Textura global de bloques LEGO detrás del contenido. */
+html {
+  background-color: #000;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  background-color: #000;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("../assets/lego-texture.svg");
+  background-repeat: repeat;
+  background-position: top left;
+  background-size: 414px 625px;
+}
+
+/* En pantallas pequeñas, el patrón se reduce para mantener una textura discreta. */
+@media (max-width: 767px) {
+  body::before {
+    background-size: 300px 453px;
+  }
+}
