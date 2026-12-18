@@ -266,6 +266,17 @@
     });
   }
 
+  // Carrusel adaptable de testimonios: 3 en escritorio, 2 en tablet y 1 en móvil.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadJS("sager-home-testimonials-carousel-js-v1", "pagina-inicio/carrusel-testimonios.js");
+    }).then(function () {
+      return loadCSS("sager-home-testimonials-carousel-css-v1", "pagina-inicio/carrusel-testimonios.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el carrusel de testimonios.", error);
+    });
+  }
+
   // Fix de producto y título de ofertas: conservar módulos previos y cargar recursos desde este mismo commit.
   // Título de ofertas: se carga independientemente de la ruta para cubrir variantes de la portada.
   ready().then(function () {
