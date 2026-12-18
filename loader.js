@@ -157,6 +157,13 @@
     console.warn("SAGER | No se pudo cargar el módulo de acciones de compra.", error);
   });
 
+  // Textura global LEGO: capa fija detrás del contenido, en todas las páginas.
+  ready().then(function () {
+    return loadCSS("sager-global-lego-texture-css-v1", "general/fondo-textura.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar la textura global de fondo.", error);
+  });
+
   // Navegación de categorías: independiente de la cadena principal.
   ready().then(function () {
     return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
