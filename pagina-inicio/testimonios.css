@@ -1,7 +1,7 @@
 /* Sager Store | Título de la sección de testimonios.
    Se carga únicamente en la página de inicio. */
 
-h3.h3.mt-3.mb-4.text-center {
+.sager-home-testimonials-title {
   position: relative;
   display: table !important;
   width: auto !important;
@@ -17,7 +17,7 @@ h3.h3.mt-3.mb-4.text-center {
   text-wrap: balance;
 }
 
-h3.h3.mt-3.mb-4.text-center::after {
+.sager-home-testimonials-title::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -30,14 +30,14 @@ h3.h3.mt-3.mb-4.text-center::after {
 }
 
 @media (max-width: 680px) {
-  h3.h3.mt-3.mb-4.text-center {
+  .sager-home-testimonials-title {
     margin-bottom: 20px !important;
     padding-bottom: 11px !important;
     font-size: clamp(21px, 5.6vw, 25px) !important;
     letter-spacing: .01em;
   }
 
-  h3.h3.mt-3.mb-4.text-center::after {
+  .sager-home-testimonials-title::after {
     width: 52px;
     height: 3px;
   }
