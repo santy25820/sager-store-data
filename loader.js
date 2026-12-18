@@ -217,4 +217,13 @@
     });
   }
 
+  // Título de productos destacados: conservar el diseño aprobado.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-featured-products-title-css-v2", "pagina-inicio/productos-destacados.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de productos destacados.", error);
+    });
+  }
+
 })();
