@@ -255,9 +255,11 @@
     });
   }
 
-  // Título de ofertas: utiliza la clase nativa de Tienda Nube.
+  // Título de ofertas: identifica el encabezado exacto y aplica su estilo independiente.
   if (window.location.pathname === "/") {
     ready().then(function () {
+      return loadJS("sager-home-sale-title-js-v1", "pagina-inicio/productos-ofertas.js");
+    }).then(function () {
       return loadCSS("sager-home-sale-title-css-v1", "pagina-inicio/productos-ofertas.css");
     }).catch(function (error) {
       console.warn("SAGER | No se pudo cargar el estilo del título de ofertas.", error);
