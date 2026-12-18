@@ -1,22 +1,38 @@
 /* Sager Store | Filtros de categorías y resultados de búsqueda. */
 
-/* Botón Filtrar: fondo sólido y borde blanco, coherente con los controles del encabezado. */
+/* La fila de controles deja visible la textura global LEGO. */
+.js-category-controls,
+.js-category-controls .category-controls-container {
+  background: transparent !important;
+}
+
+/* Alinear Filtrar con el contenido de la cuadrícula. */
+.js-category-controls .category-controls-container {
+  text-align: left !important;
+}
+
+/* Botón Filtrar: mismo lenguaje visual de los nuevos controles. */
 .js-category-controls a[data-component="filter-button"] {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
+  margin-left: 0 !important;
   padding: 8px 16px !important;
   border: 1px solid #fff !important;
-  border-radius: 5px !important;
-  background: #171717 !important;
+  border-radius: 4px !important;
+  background: #242424 !important;
   color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
   text-decoration: none !important;
   opacity: 1 !important;
+  box-shadow: none !important;
 }
 
 .js-category-controls a[data-component="filter-button"]:hover,
 .js-category-controls a[data-component="filter-button"]:focus-visible {
-  background: #292929 !important;
+  background: #333 !important;
   border-color: #fff !important;
   color: #fff !important;
 }
