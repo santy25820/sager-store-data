@@ -184,4 +184,15 @@
       console.warn("SAGER | No se pudo cargar la página central de categorías.", error);
     });
   }
+
+  // Categorías principales de la página de inicio: módulo aislado.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadJS("sager-home-main-categories-js-v1", "pagina-inicio/categorias-principales.js");
+    }).then(function () {
+      return loadCSS("sager-home-main-categories-css-v1", "pagina-inicio/categorias-principales.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el diseño de categorías principales.", error);
+    });
+  }
 })();
