@@ -171,6 +171,13 @@
     console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
   });
 
+  // Encabezado y banner de páginas de categoría: tarjeta visual independiente.
+  ready().then(function () {
+    return loadCSS("sager-category-detail-css-v1", "general/detalle-categoria.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el diseño del encabezado de categoría.", error);
+  });
+
   // Navegación de categorías: independiente de la cadena principal.
   ready().then(function () {
     return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
