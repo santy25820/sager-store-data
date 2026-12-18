@@ -933,3 +933,18 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   transition: none !important;
   opacity: 1 !important;
 }
+
+
+/* PR22 | Las primeras imágenes apaisadas llenan un marco cuadrado.
+   Se recortan solo los laterales para eliminar el espacio vacío de la tarjeta. */
+.js-item-product.sager-card-landscape-image .js-item-image-padding {
+  padding-bottom: 100% !important;
+}
+
+.js-item-product.sager-card-landscape-image
+.js-product-item-image-container-private .js-product-item-slider-slide-private img,
+.js-item-product.sager-card-landscape-image
+.js-product-item-image-container-private .js-product-item-image-private {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
