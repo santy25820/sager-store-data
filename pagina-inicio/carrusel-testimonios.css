@@ -29,7 +29,7 @@
   display: none !important;
 }
 
-.section-testimonials-home .js-swiper-testimonials ~ .text-center:has(.js-swiper-testimonials-prev) {
+.section-testimonials-home .sager-testimonials-native-controls {
   display: none !important;
 }
 
