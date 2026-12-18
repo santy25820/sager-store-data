@@ -1,7 +1,7 @@
 /* Sager Store | Título de la sección de ofertas.
    Se carga únicamente en la página de inicio. */
 
-.js-products-sale-title {
+h2.js-products-sale-title.section-title {
   position: relative;
   display: table !important;
   width: auto !important;
@@ -17,7 +17,7 @@
   text-wrap: balance;
 }
 
-.js-products-sale-title::after {
+h2.js-products-sale-title.section-title::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -30,14 +30,14 @@
 }
 
 @media (max-width: 680px) {
-  .js-products-sale-title {
+  h2.js-products-sale-title.section-title {
     margin-bottom: 20px !important;
     padding-bottom: 11px !important;
     font-size: clamp(21px, 5.6vw, 25px) !important;
     letter-spacing: .01em;
   }
 
-  .js-products-sale-title::after {
+  h2.js-products-sale-title.section-title::after {
     width: 52px;
     height: 3px;
   }
