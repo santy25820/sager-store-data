@@ -195,4 +195,24 @@
       console.warn("SAGER | No se pudo cargar el diseño de categorías principales.", error);
     });
   }
+
+  // Carrusel principal: indicador de progreso y navegación por teclado.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-slider-css-v2", "pagina-inicio/carrusel-principal.css");
+    }).then(function () {
+      return loadJS("sager-home-slider-js-v2", "pagina-inicio/carrusel-principal.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el módulo del carrusel principal.", error);
+    });
+  }
+
+  // Título de productos destacados: solo en la página de inicio.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-featured-products-title-css-v1", "pagina-inicio/productos-destacados.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de productos destacados.", error);
+    });
+  }
 })();
