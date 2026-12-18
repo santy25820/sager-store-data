@@ -1,0 +1,47 @@
+/* Sager Store | Filtros de categorías y resultados de búsqueda. */
+
+/* Botón Filtrar: fondo sólido y borde blanco, coherente con los controles del encabezado. */
+.js-category-controls a[data-component="filter-button"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px !important;
+  border: 1px solid #fff !important;
+  border-radius: 5px !important;
+  background: #171717 !important;
+  color: #fff !important;
+  text-decoration: none !important;
+  opacity: 1 !important;
+}
+
+.js-category-controls a[data-component="filter-button"]:hover,
+.js-category-controls a[data-component="filter-button"]:focus-visible {
+  background: #292929 !important;
+  border-color: #fff !important;
+  color: #fff !important;
+}
+
+/* Panel lateral de filtros completamente opaco: la textura queda detrás del panel. */
+#nav-filters.modal-filters,
+#nav-filters.modal-filters .modal-header,
+#nav-filters.modal-filters .modal-body {
+  background: #111 !important;
+  color: #f2f2f2 !important;
+}
+
+/* Mantener legibles los textos y controles nativos del filtro. */
+#nav-filters.modal-filters .font-small,
+#nav-filters.modal-filters .radio-button-label,
+#nav-filters.modal-filters .form-label {
+  color: #f2f2f2 !important;
+}
+
+#nav-filters.modal-filters .form-control {
+  background: #202020 !important;
+  border-color: #666 !important;
+  color: #fff !important;
+}
+
+#nav-filters.modal-filters .form-control::placeholder {
+  color: #aaa !important;
+}
