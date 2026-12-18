@@ -894,3 +894,42 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   background-image: none !important;
   background-position: center !important;
 }
+
+
+/* PR22 | Estabilizar las imágenes de todas las tarjetas, también en búsquedas.
+   Evita el destello del placeholder y la animación fade-in del tema. */
+.js-product-item-image-container-private .placeholder-fade,
+.product-item-image-container .placeholder-fade,
+.item-image-slider .placeholder-fade {
+  display: none !important;
+}
+
+.js-product-item-image-container-private .js-product-item-slider-slide-private img,
+.js-product-item-image-container-private .js-product-item-image-private,
+.product-item-image-container .js-product-item-image-private,
+.item-image-slider .js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Neutralizar también el zoom/fade aplicado al cambiar de diapositiva o pasar el cursor. */
+.js-product-item-image-container-private .js-product-item-slider-slide-private .js-product-item-image-private,
+.js-product-item-image-container-private:hover .js-product-item-slider-slide-private .js-product-item-image-private {
+  transform: translate(-50%, -50%) !important;
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+}
