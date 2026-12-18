@@ -153,3 +153,24 @@ a[href$="/account/login/"] {
   }
 }
 
+
+
+/* PR25 | En móvil, igualar el ancho de los botones CARRITO y BUSCAR. */
+@media (max-width: 767px) {
+  .js-head-logo-row > .row > .js-utility-col:has(#ajax-cart),
+  .js-head-logo-row > .row > .js-search-utility {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-self: stretch !important;
+  }
+
+  .js-head-logo-row #ajax-cart,
+  .js-head-logo-row #ajax-cart > a,
+  .js-head-logo-row .js-search-utility > .utilities-container,
+  .js-head-logo-row .js-search-button {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
