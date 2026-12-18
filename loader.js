@@ -255,6 +255,7 @@
     });
   }
 
+  // Fix de producto y título de ofertas: conservar módulos previos y cargar recursos desde este mismo commit.
   // Título de ofertas: se carga independientemente de la ruta para cubrir variantes de la portada.
   ready().then(function () {
     return loadCSS("sager-home-sale-title-css-v3", "pagina-inicio/productos-ofertas.css");
