@@ -164,6 +164,13 @@
     console.warn("SAGER | No se pudo cargar la textura global de fondo.", error);
   });
 
+  // Botón y panel opaco de filtros en categorías y resultados de búsqueda.
+  ready().then(function () {
+    return loadCSS("sager-category-filters-css-v1", "general/filtros-categorias.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
+  });
+
   // Navegación de categorías: independiente de la cadena principal.
   ready().then(function () {
     return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
