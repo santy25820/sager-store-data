@@ -34,8 +34,14 @@
   function applyResponsiveLayout(swiper) {
     if (!swiper || swiper.destroyed) return;
 
-    // El carrusel original usa loop. Se desactiva para que las tres reseñas
-    // reales no se dupliquen al mostrarlas simultáneamente en escritorio.
+    // Guardar la posición lógica ANTES de destruir el loop: activeIndex puede
+    // apuntar a una copia, mientras realIndex conserva el testimonio original.
+    const savedRealIndex = Number.isFinite(swiper.realIndex)
+      ? swiper.realIndex
+      : (swiper.activeIndex || 0);
+
+    // El carrusel original usa loop. Se desactiva para mostrar las reseñas reales
+    // sin duplicados y evitar que el primer elemento visible sea una copia.
     if (swiper.params.loop) {
       if (typeof swiper.loopDestroy === "function") {
         swiper.loopDestroy();
@@ -62,7 +68,7 @@
 
     const slides = getOriginalSlides(swiper.el);
     const maxIndex = Math.max(0, slides.length - count);
-    const active = Math.min(Math.max(0, swiper.activeIndex || 0), maxIndex);
+    const active = Math.min(Math.max(0, savedRealIndex), maxIndex);
     swiper.update();
     swiper.slideTo(active, 0, false);
     updateProgress(swiper);
