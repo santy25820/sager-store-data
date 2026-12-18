@@ -1,0 +1,44 @@
+/* Sager Store | Título de la sección de productos destacados.
+   Se carga únicamente en la página de inicio. */
+
+.js-products-featured-title {
+  position: relative;
+  display: table !important;
+  width: auto !important;
+  max-width: 100%;
+  margin: 0 auto 26px !important;
+  padding: 0 8px 13px !important;
+  color: #fff !important;
+  font-size: clamp(23px, 2.25vw, 31px) !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .015em;
+  text-align: center !important;
+  text-wrap: balance;
+}
+
+.js-products-featured-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 62px;
+  height: 3px;
+  border-radius: 2px;
+  background: #f5a623;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 680px) {
+  .js-products-featured-title {
+    margin-bottom: 20px !important;
+    padding-bottom: 11px !important;
+    font-size: clamp(21px, 5.6vw, 25px) !important;
+    letter-spacing: .01em;
+  }
+
+  .js-products-featured-title::after {
+    width: 52px;
+    height: 3px;
+  }
+}
