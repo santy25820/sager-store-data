@@ -195,4 +195,15 @@
       console.warn("SAGER | No se pudo cargar el diseño de categorías principales.", error);
     });
   }
+
+  // Carrusel principal: controles visuales ocultos y navegación por teclado en escritorio.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-slider-css-v1", "pagina-inicio/carrusel-principal.css");
+    }).then(function () {
+      return loadJS("sager-home-slider-js-v1", "pagina-inicio/carrusel-principal.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el módulo del carrusel principal.", error);
+    });
+  }
 })();
