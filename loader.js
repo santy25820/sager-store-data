@@ -206,4 +206,13 @@
       console.warn("SAGER | No se pudo cargar el módulo del carrusel principal.", error);
     });
   }
+
+  // Título de productos destacados: solo en la página de inicio.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-featured-products-title-css-v1", "pagina-inicio/productos-destacados.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de productos destacados.", error);
+    });
+  }
 })();
