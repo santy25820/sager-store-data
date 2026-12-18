@@ -244,9 +244,11 @@
     });
   }
 
-  // Título de testimonios: mantiene la misma identidad visual de las secciones de inicio.
+  // Título de testimonios: identifica el encabezado exacto y aplica su estilo independiente.
   if (window.location.pathname === "/") {
     ready().then(function () {
+      return loadJS("sager-home-testimonials-title-js-v1", "pagina-inicio/testimonios.js");
+    }).then(function () {
       return loadCSS("sager-home-testimonials-title-css-v1", "pagina-inicio/testimonios.css");
     }).catch(function (error) {
       console.warn("SAGER | No se pudo cargar el estilo del título de testimonios.", error);
