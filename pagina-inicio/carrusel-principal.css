@@ -1,0 +1,7 @@
+/* Sager Store | Carrusel principal de la página de inicio. */
+
+/* Oculta únicamente la fila inferior de flechas y contador del slider principal.
+   El carrusel, sus enlaces, imágenes y gestos permanecen intactos. */
+.mt-2.text-center:has(> .js-swiper-home-control) {
+  display: none !important;
+}
