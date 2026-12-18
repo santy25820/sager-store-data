@@ -137,6 +137,10 @@
 
   function start() {
     mount();
+    // Reintentar tras la carga por si Tienda Nube inicializa Swiper después del DOM.
+    window.addEventListener("load", mount, { once: true });
+    window.setTimeout(mount, 300);
+    window.setTimeout(mount, 900);
     document.addEventListener("keydown", navigateWithKeyboard);
     const pageObserver = new MutationObserver(mount);
     pageObserver.observe(document.documentElement, { childList: true, subtree: true });
