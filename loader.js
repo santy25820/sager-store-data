@@ -118,7 +118,7 @@
       return loadJS("sager-footer-js-v2", "checkout/footer.js");
     });
   }).then(function () {
-    return loadCSS("sager-general-css-v3", "general.css")
+    return loadCSS("sager-general-css-v4", "general.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS general de interfaz.", error);
       });
