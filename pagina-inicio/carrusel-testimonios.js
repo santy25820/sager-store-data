@@ -99,6 +99,7 @@
     progressBar.setAttribute("aria-valuemin", "1");
     progressBar.innerHTML = '<span class="sager-testimonials-progress__segment"></span>';
     const controlsRow = controls.parentElement;
+    controlsRow.classList.add("sager-testimonials-native-controls");
     controlsRow.insertAdjacentElement("afterend", progressBar);
 
     const refresh = () => updateProgress(swiper);
@@ -112,11 +113,13 @@
     }, { passive: true });
 
     if (resizeObserver) resizeObserver.disconnect();
-    resizeObserver = new ResizeObserver(() => {
-      applyResponsiveLayout(swiper);
-      refresh();
-    });
-    resizeObserver.observe(root);
+    if (typeof ResizeObserver === "function") {
+      resizeObserver = new ResizeObserver(() => {
+        applyResponsiveLayout(swiper);
+        refresh();
+      });
+      resizeObserver.observe(root);
+    }
 
     refresh();
   }
