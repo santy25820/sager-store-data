@@ -166,7 +166,7 @@
 
   // Botón y panel opaco de filtros en categorías y resultados de búsqueda.
   ready().then(function () {
-    return loadCSS("sager-category-filters-css-v1", "general/filtros-categorias.css");
+    return loadCSS("sager-category-filters-css-v2", "general/filtros-categorias.css");
   }).catch(function (error) {
     console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
   });
