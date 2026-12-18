@@ -45,3 +45,114 @@ a[href$="/account/login/"] {
     display: none !important;
   }
 }
+
+/* Encabezado móvil compacto: menú, logo y carrito en una fila;
+   buscador debajo del carrito. Solo afecta pantallas móviles. */
+@media (max-width: 767px) {
+  .js-head-logo-row > .row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "menu logo cart"
+      ". . search";
+    align-items: center !important;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+
+  .js-head-logo-row > .row > .js-utility-col:has(> .utilities-container > a[data-component="menu-button"]) {
+    grid-area: menu;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    height: auto !important;
+    padding: 0 !important;
+    visibility: visible !important;
+  }
+
+  .js-head-logo-row > .row > .js-logo-container {
+    grid-area: logo;
+    justify-self: center;
+    width: auto !important;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  .js-head-logo-row .js-logo-container #logo,
+  .js-head-logo-row .js-logo-container #logo a {
+    display: block;
+    line-height: 0;
+  }
+
+  .js-head-logo-row .js-logo-container .logo-img {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: min(38vw, 156px) !important;
+    max-height: 64px !important;
+    margin: 0 auto !important;
+    object-fit: contain;
+  }
+
+  .js-head-logo-row > .row > .js-utility-col:has(#ajax-cart) {
+    grid-area: cart;
+    justify-self: end;
+    width: auto;
+    min-width: 0;
+    height: auto !important;
+    padding: 0 !important;
+    visibility: visible !important;
+  }
+
+  .js-head-logo-row > .row > .js-search-utility {
+    grid-area: search;
+    justify-self: end;
+    width: auto !important;
+    min-width: 0;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    visibility: visible !important;
+  }
+
+  .js-head-logo-row > .row > .js-search-utility > .utilities-container {
+    display: inline-block;
+    margin: 0 !important;
+  }
+
+  .js-head-logo-row a[data-component="menu-button"],
+  .js-head-logo-row #ajax-cart > a,
+  .js-head-logo-row .js-search-button {
+    min-height: 36px;
+    box-sizing: border-box;
+  }
+
+  .js-head-logo-row #ajax-cart > a {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 8px !important;
+    white-space: nowrap;
+  }
+
+  .js-head-logo-row .js-search-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px !important;
+    white-space: nowrap;
+  }
+
+  .js-head-logo-row .js-search-utility > .d-none.d-md-flex,
+  .js-head-logo-row .js-search-utility form,
+  .js-head-logo-row .js-search-utility .js-search-form-suggestions {
+    display: none !important;
+  }
+}
+
