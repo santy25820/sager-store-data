@@ -13,14 +13,59 @@
 }
 
 .section-testimonials-home .js-swiper-testimonials .swiper-slide {
+  display: flex;
   height: auto;
   box-sizing: border-box;
+  align-items: stretch;
 }
 
-.section-testimonials-home .js-swiper-testimonials .swiper-slide > div {
+/* Tarjeta individual con el mismo lenguaje visual oscuro de Sager Store. */
+.section-testimonials-home .js-swiper-testimonials .swiper-slide > .py-3.px-5.p-md-3.text-center {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
   height: 100%;
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+  min-height: 318px;
+  box-sizing: border-box;
+  padding: 24px 18px 22px !important;
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 12px;
+  text-align: center;
+}
+
+/* Fotografías más visibles, sin deformar ni recortar de forma agresiva. */
+.section-testimonials-home .testimonials-image {
+  width: 84px !important;
+  height: 84px !important;
+  min-width: 84px;
+  margin: 0 auto 17px !important;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.section-testimonials-home .testimonials-image img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+}
+
+/* El comentario ocupa el espacio flexible y los nombres quedan alineados abajo. */
+.section-testimonials-home .js-swiper-testimonials .swiper-slide p {
+  flex: 1 0 auto;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.section-testimonials-home .js-swiper-testimonials .swiper-slide h3 {
+  width: 100%;
+  margin-top: auto !important;
+  margin-bottom: 0 !important;
 }
 
 /* Sustituye visualmente la fila de flechas por la barra de progreso. */
@@ -57,10 +102,23 @@
   transition: transform .35s ease;
 }
 
+@media (max-width: 991px) {
+  .section-testimonials-home .js-swiper-testimonials .swiper-slide > .py-3.px-5.p-md-3.text-center {
+    min-height: 300px;
+  }
+}
+
 @media (max-width: 767px) {
-  .section-testimonials-home .js-swiper-testimonials .swiper-slide > div {
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+  .section-testimonials-home .js-swiper-testimonials .swiper-slide > .py-3.px-5.p-md-3.text-center {
+    min-height: 320px;
+    padding: 22px 18px 20px !important;
+  }
+
+  .section-testimonials-home .testimonials-image {
+    width: 78px !important;
+    height: 78px !important;
+    min-width: 78px;
+    margin-bottom: 15px !important;
   }
 
   .sager-testimonials-progress {
