@@ -20,7 +20,7 @@
 
   var currentScript = document.currentScript;
   var scriptUrl = currentScript && currentScript.src ? currentScript.src : "";
-  var BASE = scriptUrl.replace(/loader\.js(?:\?.*)?$/, "");
+  var BASE = scriptUrl.replace(/loader\\.js(?:\\?.*)?$/, "");
   var CATALOGO_API = "https://sager-catalogo.santy25820.workers.dev";
 
   if (!BASE || BASE === scriptUrl) {
@@ -96,11 +96,11 @@
   }
 
   function isCheckoutPage() {
-    return window.location.pathname.replace(/\/+$/, "") === "/finalizar-pedido";
+    return window.location.pathname.replace(/\\/+$/, "") === "/finalizar-pedido";
   }
 
   function hasProductContent() {
-    return /^\/productos\/[^/]+\/?$/.test(window.location.pathname) ||
+    return /^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname) ||
       !!document.querySelector('a[href*="/productos/"]');
   }
 
@@ -172,7 +172,7 @@
   });
 
   // Página central: solo se carga en /categorias/ y sus errores quedan aislados.
-  if (window.location.pathname.replace(/\/+$/, "") === "/categorias") {
+  if (window.location.pathname.replace(/\\/+$/, "") === "/categorias") {
     ready().then(function () {
       return loadCSS("sager-pagina-categorias-css-v1", "pagina-categorias/pagina-categorias.css")
         .catch(function (error) {
@@ -204,6 +204,17 @@
       return loadJS("sager-home-slider-js-v2", "pagina-inicio/carrusel-principal.js");
     }).catch(function (error) {
       console.warn("SAGER | No se pudo cargar el módulo del carrusel principal.", error);
+    });
+  }
+
+  // Producto destacado individual: título y ajuste del espacio inferior.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-single-featured-product-css-v1", "pagina-inicio/producto-destacado.css");
+    }).then(function () {
+      return loadJS("sager-home-single-featured-product-js-v1", "pagina-inicio/producto-destacado.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el módulo de producto destacado.", error);
     });
   }
 })();
