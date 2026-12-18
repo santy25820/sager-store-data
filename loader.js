@@ -206,6 +206,17 @@
       console.warn("SAGER | No se pudo cargar el módulo del carrusel principal.", error);
     });
   }
+  // Carrusel «Descubre Sager Store»: controles minimalistas y teclado exclusivo cuando está visible.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-discover-slider-css-v1", "pagina-inicio/carrusel-descubre.css");
+    }).then(function () {
+      return loadJS("sager-home-discover-slider-js-v1", "pagina-inicio/carrusel-descubre.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el carrusel Descubre Sager Store.", error);
+    });
+  }
+
   // Producto destacado individual: título y ajuste del espacio inferior.
   if (window.location.pathname === "/") {
     ready().then(function () {
