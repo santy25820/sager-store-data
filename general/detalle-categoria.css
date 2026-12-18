@@ -1,0 +1,157 @@
+/* Sager Store | Presentación de encabezado y banner de categorías. */
+/* Se limita a páginas de categoría que contienen el encabezado y el banner nativos. */
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+:has(> section.category-banner[data-store="category-banner"]) {
+  box-sizing: border-box;
+  margin-top: 18px;
+  margin-bottom: 24px;
+  padding: clamp(16px, 2.4vw, 28px) !important;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  background: #191919;
+  color: #f5f5f5;
+}
+
+/* Cabecera: jerarquía clara y alineación a la izquierda. */
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header[data-store="page-title"] {
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  text-align: left !important;
+  background: transparent !important;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header .breadcrumbs {
+  margin: 0 0 13px !important;
+  color: #aaa !important;
+  text-align: left !important;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header .breadcrumbs .crumb {
+  color: #c7c7c7 !important;
+  text-decoration: none !important;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header .breadcrumbs .crumb.active {
+  color: #fff !important;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header .breadcrumbs .separator {
+  padding: 0 5px;
+  color: #777 !important;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header h1 {
+  display: table;
+  position: relative;
+  margin: 0 !important;
+  padding: 0 0 12px !important;
+  color: #fff !important;
+  font-size: clamp(25px, 3vw, 36px) !important;
+  font-weight: 800 !important;
+  line-height: 1.15;
+  text-align: left !important;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58px;
+  height: 3px;
+  border-radius: 3px;
+  background: #f5a623;
+}
+
+/* Banner: centrado, completo y con esquinas redondeadas. */
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .category-banner[data-store="category-banner"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 0 16px !important;
+  overflow: hidden;
+  border: 1px solid #3d3d3d;
+  border-radius: 9px;
+  background: #202020;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .category-banner .category-banner-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 8px;
+}
+
+/* Descripción: alineada a la izquierda y con lectura cómoda. */
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> p.mt-2.mb-4 {
+  margin: 0 !important;
+  padding: 0 2px 2px;
+  color: #d0d0d0 !important;
+  font-size: clamp(13px, 1.35vw, 16px);
+  line-height: 1.65;
+  text-align: left !important;
+}
+
+@media (max-width: 767px) {
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"])
+  :has(> section.category-banner[data-store="category-banner"]) {
+    margin-top: 12px;
+    margin-bottom: 18px;
+    padding: 15px !important;
+    border-radius: 10px;
+  }
+
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"])
+  > .page-header {
+    margin-bottom: 14px !important;
+  }
+
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"])
+  > .page-header h1 {
+    font-size: clamp(23px, 6vw, 29px) !important;
+  }
+
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"])
+  > .category-banner {
+    margin-bottom: 13px !important;
+    border-radius: 7px;
+  }
+
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"])
+  > .category-banner .category-banner-image {
+    max-height: 260px;
+    border-radius: 6px;
+  }
+}
