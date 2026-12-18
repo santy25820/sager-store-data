@@ -1,0 +1,50 @@
+/* Sager Store | Carrusel principal de la página de inicio. */
+
+/* Oculta solo la fila inferior de controles nativos del carrusel principal. */
+.mt-2.text-center:has(> .js-swiper-home-control) {
+  display: none !important;
+}
+
+/* Indicador minimalista: un pequeño segmento naranja se desplaza bajo la imagen. */
+.sager-home-slider-progress {
+  position: relative;
+  width: 92px;
+  height: 3px;
+  margin: 11px auto 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .22);
+  pointer-events: none;
+}
+
+.sager-home-slider-progress__segment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 19px;
+  height: 3px;
+  border-radius: 99px;
+  background: #f5a623;
+  will-change: transform;
+  transition: transform .35s ease;
+}
+
+@media (max-width: 767px) {
+  .sager-home-slider-progress {
+    width: 76px;
+    height: 2px;
+    margin-top: 8px;
+  }
+
+  .sager-home-slider-progress__segment {
+    width: 16px;
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sager-home-slider-progress__segment {
+    transition: none;
+  }
+}
