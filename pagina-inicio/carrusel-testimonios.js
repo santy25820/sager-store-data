@@ -75,6 +75,8 @@
     const maxIndex = Math.max(0, slides.length - visibleSlides());
     const index = Math.min(Math.max(0, swiper.realIndex || 0), maxIndex);
     const segment = progressBar.querySelector(".sager-testimonials-progress__segment");
+    // En escritorio caben las tres reseñas a la vez; la barra completa indica que están visibles.
+    segment.style.width = maxIndex === 0 ? "100%" : "";
     const travel = Math.max(0, progressBar.clientWidth - segment.offsetWidth);
     const x = maxIndex > 0 ? (travel * index) / maxIndex : 0;
 
