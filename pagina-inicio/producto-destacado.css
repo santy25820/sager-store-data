@@ -2,7 +2,9 @@
    Los selectores están limitados a #single-product.home-product-main. */
 
 #single-product.sager-home-single-featured-product {
+  padding-top: 12px !important;
   padding-bottom: 0 !important;
+  margin-top: 0 !important;
   margin-bottom: 0 !important;
 }
 
@@ -35,6 +37,10 @@
 }
 
 @media (max-width: 680px) {
+  #single-product.sager-home-single-featured-product {
+    padding-top: 8px !important;
+  }
+
   #single-product .sager-home-single-featured-product__title {
     margin-bottom: 20px !important;
     padding-bottom: 11px !important;
