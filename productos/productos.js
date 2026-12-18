@@ -17,53 +17,73 @@
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
   ];
 
-  // Corregir el cálculo inicial de Swiper en las dos primeras tarjetas.
-  // El tema inicializa el carrusel antes de que terminen de asentarse los estilos
-  // externos; un resize manual lo corrige porque fuerza este mismo recálculo.
-  function refreshFirstCardSliders() {
-    var cards = document.querySelectorAll(".js-item-product:nth-child(-n+2)");
+  // Recalcular los carruseles de todas las tarjetas, no solo los dos primeros.
+  // Esto cubre categorías, resultados de búsqueda y tarjetas insertadas dinámicamente.
+  function refreshProductCardSlider(card) {
+    if (!card || !card.querySelector) return;
+    var slider = card.querySelector(".js-product-item-slider-container-private.swiper-container");
+    if (!slider) return;
+
+    var instance = slider.swiper;
+    if (!instance || instance.destroyed || !slider.getBoundingClientRect().width) return;
+
+    instance.update();
+    if (typeof instance.updateProgress === "function") instance.updateProgress();
+    if (typeof instance.updateSlidesClasses === "function") instance.updateSlidesClasses();
+  }
+
+  function scheduleProductCardSliderRefresh(card) {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        refreshProductCardSlider(card);
+      });
+    });
+  }
+
+  function observeProductCardSliders(root) {
+    if (!root || !root.querySelectorAll) return;
+    var cards = [];
+    if (root.matches && root.matches(".js-item-product")) cards.push(root);
+    root.querySelectorAll(".js-item-product").forEach(function (card) {
+      cards.push(card);
+    });
+
     cards.forEach(function (card) {
       var slider = card.querySelector(".js-product-item-slider-container-private.swiper-container");
       if (!slider) return;
 
-      var instance = slider.swiper;
-      if (!instance || instance.destroyed) return;
+      function classifyFirstCardImage() {
+        var firstImage = slider.querySelector(
+          '.js-product-item-slider-slide-private[data-image-position="0"] img'
+        ) || slider.querySelector(".js-product-item-slider-slide-private img");
+        if (!firstImage || !firstImage.complete || !firstImage.naturalWidth || !firstImage.naturalHeight) return;
 
-      var width = slider.getBoundingClientRect().width;
-      if (!width) return;
+        // Las imágenes apaisadas reciben un marco cuadrado y se amplían
+        // para recortar únicamente los laterales con espacio sobrante.
+        var isLandscape = firstImage.naturalWidth / firstImage.naturalHeight > 1.15;
+        card.classList.toggle("sager-card-landscape-image", isLandscape);
+      }
 
-      instance.update();
-      if (typeof instance.updateProgress === "function") instance.updateProgress();
-      if (typeof instance.updateSlidesClasses === "function") instance.updateSlidesClasses();
+      classifyFirstCardImage();
+      scheduleProductCardSliderRefresh(card);
+
+      if (slider.dataset.sagerLayoutObserved === "true") return;
+      slider.dataset.sagerLayoutObserved = "true";
+
+      // Las imágenes lazy pueden cambiar el tamaño/estado después de inicializar Swiper.
+      slider.addEventListener("load", function (event) {
+        if (event.target && event.target.tagName === "IMG") classifyFirstCardImage();
+        scheduleProductCardSliderRefresh(card);
+      }, true);
+
+      if ("ResizeObserver" in window) {
+        var resizeObserver = new ResizeObserver(function () {
+          classifyFirstCardImage();
+          scheduleProductCardSliderRefresh(card);
+        });
+        resizeObserver.observe(slider);
+      }
     });
-  }
-
-  function scheduleFirstCardSliderRefresh() {
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(refreshFirstCardSliders);
-    });
-  }
-
-  function observeFirstCardSliderLayout() {
-    var cards = document.querySelectorAll(".js-item-product:nth-child(-n+2)");
-    if (!cards.length) return;
-
-    scheduleFirstCardSliderRefresh();
-    window.setTimeout(scheduleFirstCardSliderRefresh, 120);
-    window.setTimeout(scheduleFirstCardSliderRefresh, 400);
-
-    if ("ResizeObserver" in window) {
-      var observer = new ResizeObserver(function () {
-        scheduleFirstCardSliderRefresh();
-      });
-      cards.forEach(function (card) {
-        var container = card.querySelector(".js-product-item-image-container-private");
-        if (container) observer.observe(container);
-      });
-    }
-
-    window.addEventListener("load", scheduleFirstCardSliderRefresh, { once: true });
-    window.addEventListener("pageshow", scheduleFirstCardSliderRefresh);
   }
 
   // Permitir desplazar verticalmente las miniaturas de la ficha con rueda o trackpad.
@@ -221,17 +241,6 @@
         swiper.slideNext();
       }
     });
-  }
-
-  function updateProductDetailButton() {
-    if (!isProductPage) return;
-    var button = document.querySelector(
-      'input[data-store="product-buy-button"], input[data-component="product.add-to-cart"]'
-    );
-    if (!button) return;
-    button.value = "Añadir al carrito";
-    button.setAttribute("aria-label", "Añadir al carrito");
-    button.setAttribute("title", "Añadir al carrito");
   }
 
   function hasProductLinks(root) {
@@ -504,8 +513,7 @@
 
   function start() {
     applyAvailabilityNotice();
-    updateProductDetailButton();
-    observeFirstCardSliderLayout();
+    observeProductCardSliders(document);
     attachProductGalleryKeyboard();
     attachProductGalleryControls();
     attachProductGalleryCounter();
@@ -527,7 +535,9 @@
 
       mutations.forEach(function (mutation) {
         mutation.addedNodes.forEach(function (node) {
-          if (node.nodeType === 1) applyCardsIn(node, CACHE);
+          if (node.nodeType !== 1) return;
+          observeProductCardSliders(node);
+          applyCardsIn(node, CACHE);
         });
       });
 

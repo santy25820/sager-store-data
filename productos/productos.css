@@ -588,3 +588,363 @@ input[data-component="product.add-to-cart"] {
   box-sizing: border-box !important;
   border-radius: 4px !important;
 }
+
+
+/* Sager Store | Estados propios del botón de compra de la ficha individual. */
+/* Se conserva el placeholder nativo de Tienda Nube: solo sustituimos su presentación. */
+.js-buy-button-container > .js-addtocart-placeholder {
+  width: max-content !important;
+  min-width: 190px !important;
+  max-width: 100% !important;
+  min-height: 44px !important;
+  padding: 10px 18px !important;
+  border: 1px solid #E87524 !important;
+  border-radius: 5px !important;
+  background: #E87524 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  text-transform: none !important;
+  box-sizing: border-box !important;
+  transition: background-color .18s ease, border-color .18s ease, opacity .18s ease !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  width: 100%;
+  color: #fff !important;
+  font: inherit !important;
+  line-height: inherit !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-text,
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-success,
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding,
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding-text {
+  color: #fff !important;
+  font: inherit !important;
+  line-height: inherit !important;
+  text-transform: none !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .transition-container {
+  transition: opacity .18s ease, transform .18s ease !important;
+}
+
+/* Sustituir el spinner heredado por un indicador circular propio de Sager. */
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding {
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding svg {
+  display: none !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-left: 9px;
+  border: 2px solid rgba(255, 255, 255, .38);
+  border-top-color: #fff;
+  border-radius: 50%;
+  box-sizing: border-box;
+  vertical-align: middle;
+  animation: sager-cart-loading-spin .72s linear infinite;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-success svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  color: #fff !important;
+  vertical-align: -2px;
+}
+
+@keyframes sager-cart-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 480px) {
+  .js-buy-button-container > .js-addtocart-placeholder {
+    min-width: 175px !important;
+    min-height: 44px !important;
+    padding: 10px 14px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+    animation-duration: 1.8s;
+  }
+}
+
+
+/* Refinamiento: el estado de carga ocupa el mismo espacio visual del botón, sin crecer ni quedar translúcido. */
+.js-buy-button-container > .js-addtocart-placeholder {
+  position: relative !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  overflow: hidden !important;
+  background-color: #E87524 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  vertical-align: top !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 0 !important;
+  height: 100% !important;
+  width: auto !important;
+  max-width: 100%;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .transition-container {
+  transform: none !important;
+  text-shadow: none !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+  flex: 0 0 15px;
+}
+
+@media (max-width: 480px) {
+  .js-buy-button-container > .js-addtocart-placeholder {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 13px !important;
+  }
+}
+
+
+/* Corrección de posición: botón original y placeholder comparten una única celda.
+   Así el estado de carga reemplaza al botón en el mismo sitio, nunca aparece a su lado. */
+.js-buy-button-container {
+  display: grid !important;
+  grid-template-columns: max-content;
+  grid-template-rows: 44px;
+  align-items: stretch;
+  justify-items: stretch;
+  position: relative !important;
+}
+
+.js-buy-button-container > input[data-store="product-buy-button"],
+.js-buy-button-container > input[data-component="product.add-to-cart"],
+.js-buy-button-container > .js-addtocart-placeholder {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: stretch !important;
+  justify-self: stretch !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.js-buy-button-container > input[data-store="product-buy-button"],
+.js-buy-button-container > input[data-component="product.add-to-cart"] {
+  float: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 44px !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder {
+  position: relative !important;
+  inset: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 16px !important;
+  overflow: hidden !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 480px) {
+  .js-buy-button-container {
+    grid-template-rows: 44px;
+  }
+
+  .js-buy-button-container > .js-addtocart-placeholder {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 13px !important;
+  }
+}
+
+
+/* PR22 | Ajuste final: centrar el estado de carga y restaurar el color al perder hover. */
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+  display: block !important;
+  flex: 0 0 15px !important;
+  align-self: center !important;
+  margin-top: 0 !important;
+  vertical-align: middle !important;
+}
+
+/* El estado enfocado tras un clic no debe conservar el tono de hover. */
+.js-buy-button-container > input[data-store="product-buy-button"]:focus:not(:hover),
+.js-buy-button-container > input[data-component="product.add-to-cart"]:focus:not(:hover) {
+  border-color: #E87524 !important;
+  background-color: #E87524 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Tienda Nube puede deshabilitar temporalmente el input durante la operación.
+   No atenuar el botón por ese estado; el placeholder muestra la carga. */
+.js-buy-button-container > input[data-store="product-buy-button"]:disabled,
+.js-buy-button-container > input[data-component="product.add-to-cart"]:disabled {
+  opacity: 1 !important;
+}
+
+
+/* PR22 | Corrección de centrado: anclar el estado «Agregando» al centro del botón. */
+.js-buy-button-container > .js-addtocart-placeholder > .d-inline-block {
+  position: relative !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+.js-buy-button-container .js-addtocart-placeholder .js-addtocart-adding::after {
+  align-self: center !important;
+  margin-top: 0 !important;
+  transform-origin: center center !important;
+}
+
+
+/* Los productos sin precio llevan a consultar, no a añadir al carrito: sin icono de carrito. */
+input[data-store="product-buy-button"][value="Consultar precio"],
+input[data-component="product.add-to-cart"][value="Consultar precio"] {
+  padding-left: 8px !important;
+  background-image: none !important;
+  background-position: center !important;
+}
+
+
+/* Centrar el texto del botón de consulta y mantenerlo sin icono. */
+input[data-store="product-buy-button"][value*="Consultar"],
+input[data-component="product.add-to-cart"][value*="Consultar"] {
+  padding-right: 8px !important;
+  padding-left: 8px !important;
+  text-align: center !important;
+  text-align-last: center !important;
+  background-image: none !important;
+  background-position: center !important;
+}
+
+
+/* PR22 | Estabilizar las imágenes de todas las tarjetas, también en búsquedas.
+   Evita el destello del placeholder y la animación fade-in del tema. */
+.js-product-item-image-container-private .placeholder-fade,
+.product-item-image-container .placeholder-fade,
+.item-image-slider .placeholder-fade {
+  display: none !important;
+}
+
+.js-product-item-image-container-private .js-product-item-slider-slide-private img,
+.js-product-item-image-container-private .js-product-item-image-private,
+.product-item-image-container .js-product-item-image-private,
+.item-image-slider .js-product-item-image-private {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  transform: translate(-50%, -50%) !important;
+  transform-origin: center center !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Neutralizar también el zoom/fade aplicado al cambiar de diapositiva o pasar el cursor. */
+.js-product-item-image-container-private .js-product-item-slider-slide-private .js-product-item-image-private,
+.js-product-item-image-container-private:hover .js-product-item-slider-slide-private .js-product-item-image-private {
+  transform: translate(-50%, -50%) !important;
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+}
+
+
+/* PR22 | Las primeras imágenes apaisadas llenan un marco cuadrado.
+   Se recortan solo los laterales para eliminar el espacio vacío de la tarjeta. */
+.js-item-product.sager-card-landscape-image .js-item-image-padding {
+  padding-bottom: 100% !important;
+}
+
+.js-item-product.sager-card-landscape-image
+.js-product-item-image-container-private .js-product-item-slider-slide-private img,
+.js-item-product.sager-card-landscape-image
+.js-product-item-image-container-private .js-product-item-image-private {
+  object-fit: cover !important;
+  object-position: center center !important;
+}

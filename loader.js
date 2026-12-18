@@ -133,12 +133,12 @@
   }).then(function () {
     if (!hasProductContent() || isCheckoutPage()) return;
 
-    return loadCSS("sager-productos-css-v9", "productos/productos.css")
+    return loadCSS("sager-productos-css-v18", "productos/productos.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
       .then(function () {
-        return loadJS("sager-productos-js-v6", "productos/productos.js");
+        return loadJS("sager-productos-js-v9", "productos/productos.js");
       });
   }).then(function () {
     window[STATE_KEY] = "loaded";
@@ -162,6 +162,13 @@
     return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
   }).catch(function (error) {
     console.warn("SAGER | No se pudo actualizar el menú de categorías.", error);
+  });
+
+  // Migas de pan: añadir el acceso a la página central de categorías.
+  ready().then(function () {
+    return loadJS("sager-breadcrumbs-categories-js-v1", "navegacion/migas.js");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudieron actualizar las migas de pan.", error);
   });
 
   // Página central: solo se carga en /categorias/ y sus errores quedan aislados.
