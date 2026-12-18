@@ -56,12 +56,28 @@
         var firstImage = slider.querySelector(
           '.js-product-item-slider-slide-private[data-image-position="0"] img'
         ) || slider.querySelector(".js-product-item-slider-slide-private img");
-        if (!firstImage || !firstImage.complete || !firstImage.naturalWidth || !firstImage.naturalHeight) return;
+        if (!firstImage) return;
 
-        // Las imágenes apaisadas reciben un marco cuadrado y se amplían
-        // para recortar únicamente los laterales con espacio sobrante.
-        var isLandscape = firstImage.naturalWidth / firstImage.naturalHeight > 1.15;
+        // Usar primero las dimensiones reales y, antes de que termine la carga,
+        // recurrir a los atributos width/height que entrega Tienda Nube.
+        var imageWidth = firstImage.naturalWidth ||
+          Number(firstImage.getAttribute("width")) ||
+          firstImage.width;
+        var imageHeight = firstImage.naturalHeight ||
+          Number(firstImage.getAttribute("height")) ||
+          firstImage.height;
+
+        if (!imageWidth || !imageHeight) return;
+
+        var ratio = imageWidth / imageHeight;
+        var isLandscape = ratio > 1.08;
+        var isPortrait = ratio < 0.92;
+        var isNonSquare = isLandscape || isPortrait;
+
+        // Cualquier imagen claramente rectangular usa el mismo marco cuadrado.
+        card.classList.toggle("sager-card-nonsquare-image", isNonSquare);
         card.classList.toggle("sager-card-landscape-image", isLandscape);
+        card.classList.toggle("sager-card-portrait-image", isPortrait);
       }
 
       classifyFirstCardImage();
