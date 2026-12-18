@@ -244,4 +244,13 @@
     });
   }
 
+  // Título de testimonios: mantiene la misma identidad visual de las secciones de inicio.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-testimonials-title-css-v1", "pagina-inicio/testimonios.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de testimonios.", error);
+    });
+  }
+
 })();
