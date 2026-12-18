@@ -226,4 +226,13 @@
     });
   }
 
+  // Título de novedades: mismo lenguaje visual que los títulos aprobados.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-new-products-title-css-v1", "pagina-inicio/productos-novedades.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de novedades.", error);
+    });
+  }
+
 })();
