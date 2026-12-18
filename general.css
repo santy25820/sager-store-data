@@ -46,127 +46,131 @@ a[href$="/account/login/"] {
   }
 }
 
-/* PR23 | Encabezado móvil compacto: menú y logo a la izquierda/centro;
-   carrito y buscador apilados en la columna derecha. */
+/* Encabezado móvil | Menú y acciones compactos; el espacio flexible queda reservado al logo. */
 @media (max-width: 767px) {
   .js-head-logo-row > .row {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-rows: minmax(36px, auto) minmax(36px, auto);
+    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+    grid-template-rows: minmax(32px, auto) minmax(32px, auto);
     grid-template-areas:
       "menu logo cart"
       "menu logo search";
     align-items: center !important;
-    column-gap: 8px;
+    column-gap: clamp(2px, 1vw, 8px) !important;
     row-gap: 2px;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
+  /* Menú: ancho según su contenido, con tipografía adaptable. */
   .js-head-logo-row > .row > .js-utility-col:has(> .utilities-container > a[data-component="menu-button"]) {
     grid-area: menu;
     align-self: center;
     justify-self: start;
-    width: auto;
-    max-width: 100%;
-    min-width: 0;
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     padding: 0 !important;
     visibility: visible !important;
+    order: 0 !important;
   }
 
+  .js-head-logo-row a[data-component="menu-button"] {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2px, .8vw, 6px) !important;
+    min-height: clamp(29px, 8.5vw, 38px) !important;
+    max-width: 100% !important;
+    padding: clamp(4px, 1.3vw, 7px) clamp(5px, 1.6vw, 10px) !important;
+    border: 1px solid #000 !important;
+    border-radius: 4px;
+    background: #fff !important;
+    color: #000 !important;
+    text-decoration: none !important;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+
+  .js-head-logo-row a[data-component="menu-button"] .utilities-icon {
+    color: #000 !important;
+    margin: 0 !important;
+    font-size: clamp(13px, 3.8vw, 17px) !important;
+  }
+
+  .js-head-logo-row a[data-component="menu-button"]::after {
+    content: "MENÚ";
+    color: #000;
+    font-size: clamp(9px, 2.6vw, 12px) !important;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .03em;
+  }
+
+  /* Logo: anula el ancho flex de col-12 y limita la imagen al espacio central. */
   .js-head-logo-row > .row > .js-logo-container {
     grid-area: logo;
     align-self: center;
-    justify-self: center;
-    width: auto !important;
-    max-width: 100%;
-    min-width: 0;
+    justify-self: stretch;
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
     text-align: center !important;
+    order: 0 !important;
   }
 
   .js-head-logo-row .js-logo-container #logo,
   .js-head-logo-row .js-logo-container #logo a {
     display: block;
+    width: 100%;
+    min-width: 0;
     line-height: 0;
   }
 
   .js-head-logo-row .js-logo-container .logo-img {
     display: block;
-    width: auto !important;
+    width: 100% !important;
+    max-width: min(32vw, 150px) !important;
     height: auto !important;
-    max-width: min(36vw, 150px) !important;
     max-height: 62px !important;
     margin: 0 auto !important;
     object-fit: contain;
   }
 
+  /* Carrito y buscador comparten una columna max-content:
+     ambos quedan del ancho del botón más ancho, no del ancho libre de pantalla. */
   .js-head-logo-row > .row > .js-utility-col:has(#ajax-cart) {
     grid-area: cart;
     align-self: end;
-    justify-self: end;
-    width: auto;
-    min-width: 0;
+    justify-self: stretch;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     padding: 0 !important;
+    margin: 0 !important;
     visibility: visible !important;
+    order: 0 !important;
   }
 
   .js-head-logo-row > .row > .js-search-utility {
     grid-area: search;
     align-self: start;
-    justify-self: end;
-    width: auto !important;
-    min-width: 0;
+    justify-self: stretch;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
     height: auto !important;
     padding: 0 !important;
     margin: 0 !important;
     visibility: visible !important;
-  }
-
-  .js-head-logo-row > .row > .js-search-utility > .utilities-container {
-    display: inline-block;
-    margin: 0 !important;
-  }
-
-  .js-head-logo-row a[data-component="menu-button"],
-  .js-head-logo-row #ajax-cart > a,
-  .js-head-logo-row .js-search-button {
-    min-height: 34px;
-    box-sizing: border-box;
-  }
-
-  .js-head-logo-row #ajax-cart > a,
-  .js-head-logo-row .js-search-button {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 6px 8px !important;
-    white-space: nowrap;
-  }
-
-  .js-head-logo-row .js-search-utility > .d-none.d-md-flex,
-  .js-head-logo-row .js-search-utility form,
-  .js-head-logo-row .js-search-utility .js-search-form-suggestions {
-    display: none !important;
-  }
-}
-
-
-
-/* PR25 | Igualar CARRITO y BUSCAR al ancho natural del carrito, solo en móvil. */
-@media (max-width: 767px) {
-  .js-head-logo-row > .row {
-    /* La columna derecha mide lo que necesita el botón más ancho, no todo el espacio sobrante. */
-    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
-  }
-
-  .js-head-logo-row > .row > .js-utility-col:has(#ajax-cart),
-  .js-head-logo-row > .row > .js-search-utility {
-    width: 100% !important;
-    min-width: 0 !important;
-    justify-self: stretch !important;
+    order: 0 !important;
   }
 
   .js-head-logo-row #ajax-cart,
@@ -175,7 +179,51 @@ a[href$="/account/login/"] {
   .js-head-logo-row .js-search-button {
     display: flex !important;
     width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
+  }
+
+  .js-head-logo-row #ajax-cart > a,
+  .js-head-logo-row .js-search-button {
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2px, .7vw, 5px) !important;
+    min-height: clamp(29px, 8.5vw, 36px) !important;
+    padding: clamp(4px, 1.2vw, 6px) clamp(4px, 1.4vw, 8px) !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    font-size: clamp(8px, 2.5vw, 11px) !important;
+    letter-spacing: 0 !important;
+  }
+
+  .js-head-logo-row #ajax-cart > a .sager-cart-label,
+  .js-head-logo-row .js-search-button .sager-search-label {
+    font-size: inherit !important;
+  }
+
+  .js-head-logo-row #ajax-cart > a .cart-icon,
+  .js-head-logo-row .js-search-button .utilities-icon {
+    flex: 0 0 auto !important;
+    width: clamp(11px, 3.3vw, 15px) !important;
+    height: clamp(11px, 3.3vw, 15px) !important;
+    font-size: clamp(11px, 3.3vw, 15px) !important;
+  }
+
+  .js-head-logo-row #ajax-cart > a .js-cart-widget-amount {
+    min-width: clamp(13px, 3.8vw, 17px);
+    padding: 2px clamp(2px, .7vw, 4px);
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+
+  .js-head-logo-row .js-search-utility > .d-none.d-md-flex,
+  .js-head-logo-row .js-search-utility form,
+  .js-head-logo-row .js-search-utility .js-search-form-suggestions {
+    display: none !important;
+  }
+
+  /* Ocultar el bloque de acceso del pie del menú móvil. */
+  .hamburger-footer .nav-secondary[data-store="account-links"] {
+    display: none !important;
   }
 }
