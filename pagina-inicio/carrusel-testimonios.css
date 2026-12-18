@@ -1,0 +1,82 @@
+/* Sager Store | Carrusel adaptable de testimonios. */
+
+/* Amplía el carrusel al ancho disponible de la sección, sin tocar otras filas. */
+.section-testimonials-home > .container > .row.justify-content-center > .col-md-6 {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.section-testimonials-home .js-swiper-testimonials {
+  width: 100%;
+  overflow: hidden;
+}
+
+.section-testimonials-home .js-swiper-testimonials .swiper-slide {
+  height: auto;
+  box-sizing: border-box;
+}
+
+.section-testimonials-home .js-swiper-testimonials .swiper-slide > div {
+  height: 100%;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+/* Sustituye visualmente la fila de flechas por la barra de progreso. */
+.section-testimonials-home .js-swiper-testimonials-prev,
+.section-testimonials-home .js-swiper-testimonials-next {
+  display: none !important;
+}
+
+.section-testimonials-home .js-swiper-testimonials ~ .text-center:has(.js-swiper-testimonials-prev) {
+  display: none !important;
+}
+
+.sager-testimonials-progress {
+  position: relative;
+  width: 92px;
+  height: 3px;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .22);
+  pointer-events: none;
+}
+
+.sager-testimonials-progress__segment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 19px;
+  height: 3px;
+  border-radius: 99px;
+  background: #f5a623;
+  will-change: transform;
+  transition: transform .35s ease;
+}
+
+@media (max-width: 767px) {
+  .section-testimonials-home .js-swiper-testimonials .swiper-slide > div {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .sager-testimonials-progress {
+    width: 76px;
+    height: 2px;
+    margin-top: 9px;
+  }
+
+  .sager-testimonials-progress__segment {
+    width: 16px;
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sager-testimonials-progress__segment {
+    transition: none;
+  }
+}
