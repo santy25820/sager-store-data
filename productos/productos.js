@@ -52,18 +52,33 @@
       var slider = card.querySelector(".js-product-item-slider-container-private.swiper-container");
       if (!slider) return;
 
+      function classifyFirstCardImage() {
+        var firstImage = slider.querySelector(
+          '.js-product-item-slider-slide-private[data-image-position="0"] img'
+        ) || slider.querySelector(".js-product-item-slider-slide-private img");
+        if (!firstImage || !firstImage.complete || !firstImage.naturalWidth || !firstImage.naturalHeight) return;
+
+        // Las imágenes apaisadas reciben un marco cuadrado y se amplían
+        // para recortar únicamente los laterales con espacio sobrante.
+        var isLandscape = firstImage.naturalWidth / firstImage.naturalHeight > 1.15;
+        card.classList.toggle("sager-card-landscape-image", isLandscape);
+      }
+
+      classifyFirstCardImage();
       scheduleProductCardSliderRefresh(card);
 
       if (slider.dataset.sagerLayoutObserved === "true") return;
       slider.dataset.sagerLayoutObserved = "true";
 
       // Las imágenes lazy pueden cambiar el tamaño/estado después de inicializar Swiper.
-      slider.addEventListener("load", function () {
+      slider.addEventListener("load", function (event) {
+        if (event.target && event.target.tagName === "IMG") classifyFirstCardImage();
         scheduleProductCardSliderRefresh(card);
       }, true);
 
       if ("ResizeObserver" in window) {
         var resizeObserver = new ResizeObserver(function () {
+          classifyFirstCardImage();
           scheduleProductCardSliderRefresh(card);
         });
         resizeObserver.observe(slider);
