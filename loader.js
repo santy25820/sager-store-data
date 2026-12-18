@@ -255,13 +255,11 @@
     });
   }
 
-  // Título de ofertas: usa directamente la clase nativa ya presente en el HTML.
-  if (window.location.pathname === "/") {
-    ready().then(function () {
-      return loadCSS("sager-home-sale-title-css-v2", "pagina-inicio/productos-ofertas.css");
-    }).catch(function (error) {
-      console.warn("SAGER | No se pudo cargar el estilo del título de ofertas.", error);
-    });
-  }
+  // Título de ofertas: se carga independientemente de la ruta para cubrir variantes de la portada.
+  ready().then(function () {
+    return loadCSS("sager-home-sale-title-css-v3", "pagina-inicio/productos-ofertas.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el estilo del título de ofertas.", error);
+  });
 
 })();
