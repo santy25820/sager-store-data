@@ -935,16 +935,26 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 }
 
 
-/* PR22 | Las primeras imágenes apaisadas llenan un marco cuadrado.
-   Se recortan solo los laterales para eliminar el espacio vacío de la tarjeta. */
-.js-item-product.sager-card-landscape-image .js-item-image-padding {
+/* PR25 | Normalizar tarjetas cuya imagen principal no es cuadrada.
+   El marco 1:1 evita que imágenes horizontales o verticales alteren la altura de la tarjeta. */
+.js-item-product.sager-card-nonsquare-image .js-item-image-padding {
   padding-bottom: 100% !important;
 }
 
-.js-item-product.sager-card-landscape-image
+/* Las imágenes rectangulares llenan el marco en ambas orientaciones, sin efecto de zoom-out. */
+.js-item-product.sager-card-nonsquare-image
 .js-product-item-image-container-private .js-product-item-slider-slide-private img,
-.js-item-product.sager-card-landscape-image
+.js-item-product.sager-card-nonsquare-image
 .js-product-item-image-container-private .js-product-item-image-private {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+/* Reforzar el ajuste también en las primeras tarjetas, que tienen reglas de centrado heredadas. */
+.js-item-product.sager-card-nonsquare-image:nth-child(-n+2)
+.js-product-item-image-container-private
+.js-product-item-slider-slide-private.swiper-slide-active
+.js-product-item-image-private {
   object-fit: cover !important;
   object-position: center center !important;
 }
