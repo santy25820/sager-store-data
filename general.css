@@ -155,8 +155,13 @@ a[href$="/account/login/"] {
 
 
 
-/* PR25 | En móvil, igualar el ancho de los botones CARRITO y BUSCAR. */
+/* PR25 | Igualar CARRITO y BUSCAR al ancho natural del carrito, solo en móvil. */
 @media (max-width: 767px) {
+  .js-head-logo-row > .row {
+    /* La columna derecha mide lo que necesita el botón más ancho, no todo el espacio sobrante. */
+    grid-template-columns: max-content minmax(0, 1fr) max-content !important;
+  }
+
   .js-head-logo-row > .row > .js-utility-col:has(#ajax-cart),
   .js-head-logo-row > .row > .js-search-utility {
     width: 100% !important;
@@ -170,7 +175,7 @@ a[href$="/account/login/"] {
   .js-head-logo-row .js-search-button {
     display: flex !important;
     width: 100% !important;
-    min-width: 100% !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
   }
 }
