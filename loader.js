@@ -235,4 +235,13 @@
     });
   }
 
+  // Título promocional «Descubre Sager Store»: mismo lenguaje visual de la página de inicio.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-discover-title-css-v1", "pagina-inicio/descubre-sager.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título Descubre Sager Store.", error);
+    });
+  }
+
 })();
