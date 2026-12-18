@@ -209,7 +209,7 @@
   // Producto destacado individual: título y ajuste del espacio inferior.
   if (window.location.pathname === "/") {
     ready().then(function () {
-      return loadCSS("sager-home-single-featured-product-css-v1", "pagina-inicio/producto-destacado.css");
+      return loadCSS("sager-home-single-featured-product-css-v2", "pagina-inicio/producto-destacado.css");
     }).then(function () {
       return loadJS("sager-home-single-featured-product-js-v1", "pagina-inicio/producto-destacado.js");
     }).catch(function (error) {
