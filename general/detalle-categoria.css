@@ -155,3 +155,42 @@ body:has(section.category-banner[data-store="category-banner"])
     border-radius: 6px;
   }
 }
+
+
+/* Ajuste: la tarjeta visual continúa hasta incluir la descripción. */
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"]):has(> section.category-banner[data-store="category-banner"]) {
+  margin-top: 30px;
+  margin-bottom: 0 !important;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"]):has(> section.category-banner[data-store="category-banner"])
++ p.mt-2.mb-4 {
+  box-sizing: border-box;
+  margin: 0 0 24px !important;
+  padding: 0 2px 22px !important;
+  border: 1px solid #fff;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: #191919;
+  color: #d0d0d0 !important;
+  text-align: left !important;
+}
+
+@media (max-width: 767px) {
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"]):has(> section.category-banner[data-store="category-banner"]) {
+    margin-top: 24px;
+    border-radius: 10px 10px 0 0;
+  }
+  body:has(section.category-banner[data-store="category-banner"])
+  .container:has(> section.page-header[data-store="page-title"]):has(> section.category-banner[data-store="category-banner"])
+  + p.mt-2.mb-4 {
+    margin-bottom: 18px !important;
+    padding-bottom: 17px !important;
+    border-radius: 0 0 10px 10px;
+  }
+}
