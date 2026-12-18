@@ -271,7 +271,7 @@
     ready().then(function () {
       return loadJS("sager-home-testimonials-carousel-js-v2", "pagina-inicio/carrusel-testimonios.js");
     }).then(function () {
-      return loadCSS("sager-home-testimonials-carousel-css-v2", "pagina-inicio/carrusel-testimonios.css");
+      return loadCSS("sager-home-testimonials-carousel-css-v3", "pagina-inicio/carrusel-testimonios.css");
     }).catch(function (error) {
       console.warn("SAGER | No se pudo cargar el carrusel de testimonios.", error);
     });
