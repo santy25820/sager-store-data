@@ -609,3 +609,14 @@
     text-align: center;
   }
 }
+
+
+/* PC: corregir el ligero desplazamiento a la izquierda de Edad e Instrucciones. */
+@media (min-width: 992px) {
+  .sager-product-specs__item--age > .sager-product-specs__icon,
+  .sager-product-specs__item--age > .sager-product-specs__content,
+  .sager-product-specs__item--instructions > .sager-product-specs__icon,
+  .sager-product-specs__item--instructions > .sager-product-specs__content {
+    left: 0;
+  }
+}
