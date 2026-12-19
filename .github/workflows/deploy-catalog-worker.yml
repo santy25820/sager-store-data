@@ -1,6 +1,9 @@
 name: Desplegar Worker de catálogo LEGO (pruebas)
 
 on:
+  push:
+    branches:
+      - test/product-specs-automation
   workflow_dispatch:
 
 permissions:
@@ -8,6 +11,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Descargar repositorio
