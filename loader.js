@@ -324,4 +324,15 @@
     console.warn("SAGER | No se pudo cargar el estilo del título de ofertas.", error);
   });
 
+  // Carrusel de productos relacionados: barra de progreso y teclado cuando la sección está visible.
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-related-products-slider-css-v1", "productos/carrusel-relacionados.css");
+    }).then(function () {
+      return loadJS("sager-related-products-slider-js-v1", "productos/carrusel-relacionados.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el carrusel de productos similares.", error);
+    });
+  }
+
 })();
