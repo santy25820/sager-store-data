@@ -28,7 +28,7 @@
     var apiBase = window.SAGER_CATALOGO_API;
     if (!number || !apiBase) return Promise.resolve(null);
 
-    return fetch(apiBase.replace(/\\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
+    return fetch(apiBase.replace(/\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
       method: "GET",
       credentials: "omit",
       cache: "no-cache"
