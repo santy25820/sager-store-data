@@ -71,40 +71,54 @@
       return null;
     }
   }
-  function makeIcon(pathData) {
+  function makeIcon(type) {
     var ns = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     svg.classList.add("sager-product-specs__icon");
-    var path = document.createElementNS(ns, "path");
-    path.setAttribute("d", pathData);
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "1.7");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
-    svg.appendChild(path);
+
+    function add(tag, attrs) {
+      var node = document.createElementNS(ns, tag);
+      Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+      svg.appendChild(node);
+    }
+    if (type === "brick") {
+      add("rect", { x: "3", y: "9", width: "18", height: "12", rx: "2", fill: "currentColor" });
+      add("rect", { x: "5", y: "5", width: "4", height: "5", rx: "1", fill: "currentColor" });
+      add("rect", { x: "10", y: "5", width: "4", height: "5", rx: "1", fill: "currentColor" });
+      add("rect", { x: "15", y: "5", width: "4", height: "5", rx: "1", fill: "currentColor" });
+      add("path", { d: "M4 14h16", fill: "none", stroke: "#111", "stroke-opacity": ".28", "stroke-width": "1" });
+    } else {
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", type);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "1.7");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(path);
+    }
     return svg;
   }
-  function makeCard(kind, label, value, iconPath) {
+  function makeCard(kind, label, value, iconType) {
     var card = document.createElement("div");
     card.className = "sager-product-specs__item sager-product-specs__item--" + kind;
     var top = document.createElement("div");
     top.className = "sager-product-specs__item-top";
-    top.appendChild(makeIcon(iconPath));
+    top.appendChild(makeIcon(iconType));
     var caption = document.createElement("span");
     caption.className = "sager-product-specs__label";
     caption.textContent = label;
     top.appendChild(caption);
-    card.appendChild(top);
     if (value !== null && value !== undefined && value !== "") {
       var strong = document.createElement("strong");
       strong.className = "sager-product-specs__value";
       strong.textContent = String(value);
-      card.appendChild(strong);
+      top.appendChild(strong);
     }
+    card.appendChild(top);
     return card;
   }
   function createPanel(product) {
@@ -121,9 +135,9 @@
     var pieces = Number(product.pieces);
     grid.appendChild(makeCard("pieces", "Piezas",
       Number.isFinite(pieces) && pieces > 0 ? pieces.toLocaleString("es-EC") : "—",
-      "M7 7h4V3h2v4h4v4h4v2h-4v4h-4v4h-2v-4H7v-4H3v-2h4z"));
+      "brick"));
     grid.appendChild(makeCard("age", "Edad", product.age || "—",
-      "M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"));
+      "M8 21h8M12 17v4M7 17h10l-1-6H8l-1 6zM10 11V5m4 6V5M10 5c-1.2-1.2-1.2-2.4 0-3M14 5c1.2-1.2 1.2-2.4 0-3"));
 
     var instructions = Array.isArray(product.instructions) ? product.instructions : [];
     var links = instructions.map(function (item, index) {
@@ -137,6 +151,7 @@
 
     var instructionCard = makeCard("instructions", "Instrucciones", null,
       "M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6");
+    var instructionTop = instructionCard.querySelector(".sager-product-specs__item-top");
     if (links.length) {
       var details = document.createElement("details");
       details.className = "sager-product-specs__details";
@@ -144,6 +159,7 @@
       summary.className = "sager-product-specs__summary";
       summary.textContent = links.length > 1 ? "Ver " + links.length + " manuales" : "Ver manual PDF";
       details.appendChild(summary);
+      instructionTop.appendChild(details);
       var linkList = document.createElement("div");
       linkList.className = "sager-product-specs__links";
       links.forEach(function (item) {
@@ -158,12 +174,11 @@
         linkList.appendChild(link);
       });
       details.appendChild(linkList);
-      instructionCard.appendChild(details);
     } else {
       var unavailable = document.createElement("span");
       unavailable.className = "sager-product-specs__unavailable";
       unavailable.textContent = "No disponibles";
-      instructionCard.appendChild(unavailable);
+      instructionTop.appendChild(unavailable);
     }
     grid.appendChild(instructionCard);
     section.appendChild(grid);
