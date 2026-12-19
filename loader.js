@@ -148,6 +148,17 @@
     console.error("SAGER | Error al cargar los módulos externos.", error);
   });
 
+  // Descripción expandible: solo en fichas individuales, debajo de la galería y los botones sociales.
+  if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-product-description-css-v1", "productos/descripcion-expandible.css");
+    }).then(function () {
+      return loadJS("sager-product-description-js-v1", "productos/descripcion-expandible.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la descripción expandible del producto.", error);
+    });
+  }
+
   // Acciones de compra: módulo visual independiente, sin alterar el checkout nativo.
   ready().then(function () {
     return loadCSS("sager-acciones-compra-css-v5", "acciones-compra/acciones-compra.css");
