@@ -1,17 +1,15 @@
-name: Desplegar Worker de catálogo LEGO (pruebas)
+name: Preparar y desplegar Worker de catálogo LEGO (pruebas)
 
 on:
   push:
     branches:
       - test/product-specs-automation
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Descargar repositorio
@@ -27,9 +25,13 @@ jobs:
       - name: Validar sintaxis del Worker
         run: node --check workers/catalogo/src/index.js
 
-      - name: Desplegar Worker de pruebas
-        run: npx --yes wrangler@4 deploy --config workers/catalogo/wrangler.toml
+      - name: Desplegar Worker de pruebas si existen credenciales
+        run: |
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::notice::Worker validado. Falta configurar CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID para desplegar."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy --config workers/catalogo/wrangler.toml
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
