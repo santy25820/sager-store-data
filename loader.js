@@ -173,7 +173,7 @@
 
   // Encabezado y banner de páginas de categoría: tarjeta visual independiente.
   ready().then(function () {
-    return loadCSS("sager-category-detail-css-v5", "general/detalle-categoria.css");
+    return loadCSS("sager-category-detail-css-v6", "general/detalle-categoria.css");
   }).catch(function (error) {
     console.warn("SAGER | No se pudo cargar el diseño del encabezado de categoría.", error);
   });
