@@ -1,13 +1,8 @@
 /* Sager Store | Posición de las sugerencias del buscador en escritorio. */
 @media (min-width: 768px) {
-  /* El panel se ancla al bloque del buscador, no al inicio del campo de texto. */
-  .js-search-utility {
-    position: relative;
-  }
-
-  .js-search-utility .js-search-form-suggestions {
-    position: absolute !important;
-    top: calc(100% + 8px) !important;
+  /* Despeja el campo de búsqueda sin mover el formulario ni alterar su alineación. */
+  .js-search-form-suggestions {
+    transform: translateY(30px) !important;
     z-index: 1050 !important;
   }
 }
