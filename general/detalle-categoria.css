@@ -235,12 +235,21 @@ body:has(section.category-banner[data-store="category-banner"])
 /* Separador sutil entre las migas de pan y el título de categoría. */
 body:has(section.category-banner[data-store="category-banner"])
 .container:has(> section.page-header[data-store="page-title"])
+> .page-header .breadcrumbs {
+  position: relative;
+  padding-bottom: 13px;
+}
+
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
 > .page-header .breadcrumbs::after {
   content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
   display: block;
   width: 48%;
   max-width: 420px;
   height: 1px;
-  margin-top: 12px;
   background: rgba(255, 255, 255, 0.38);
 }
