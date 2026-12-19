@@ -157,6 +157,13 @@
     console.warn("SAGER | No se pudo cargar el módulo de acciones de compra.", error);
   });
 
+  // Sugerencias del buscador: separarlas del campo de texto únicamente en escritorio.
+  ready().then(function () {
+    return loadCSS("sager-search-suggestions-css-v1", "acciones-compra/buscador-sugerencias.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el ajuste de sugerencias del buscador.", error);
+  });
+
   // Textura global LEGO: capa fija detrás del contenido, en todas las páginas.
   ready().then(function () {
     return loadCSS("sager-global-lego-texture-css-v1", "general/fondo-textura.css");
