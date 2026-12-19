@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T23:59:11.036Z",
+  "updatedAt": "2026-12-19T23:59:36.291Z",
   "store": "Sager Store Ecuador",
-  "productCount": 815,
+  "productCount": 810,
   "lastRun": {
     "attempted": 4,
     "updated": 4,
@@ -1127,19 +1127,6 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/10447-ambulancia-y-conductor-rmv5i/"
     },
-    "10460": {
-      "setNumber": "10460",
-      "name": "Green Building Plate",
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:01.230Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/10460-base-de-construccion-verde-4nej8/"
-    },
     "10462": {
       "setNumber": "10462",
       "name": "Frozen Creative Box with Elsa and Olaf",
@@ -1973,45 +1960,6 @@
       "checkedAt": "2026-12-19T19:54:02.567Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/10954-tren-de-los-numeros-aprende-a-contar-10ffh/"
-    },
-    "11023": {
-      "setNumber": "11023",
-      "name": "Green Baseplate",
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T07:27:42.040Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/11023-base-verde-1sncs/"
-    },
-    "11024": {
-      "setNumber": "11024",
-      "name": "Gray Baseplate",
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T07:27:41.812Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/11024-base-gris-1y3fj/"
-    },
-    "11026": {
-      "setNumber": "11026",
-      "name": "White Baseplate",
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T07:27:42.135Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/11026-base-blanca-wfdop/"
     },
     "11036": {
       "setNumber": "11036",
@@ -6824,19 +6772,6 @@
       "checkedAt": "2026-12-19T19:56:49.221Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/40719-juego-de-ajedrez-clasico-j7wkw/"
-    },
-    "40724": {
-      "setNumber": "40724",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T07:27:38.106Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/40724-juega-con-el-braille-alfabeto-espanol-s2bkp/"
     },
     "40725": {
       "setNumber": "40725",
@@ -19663,7 +19598,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:59:11.016Z",
+      "checkedAt": "2026-12-19T23:59:36.124Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-dc-batman-adventures-in-gotham-city-1dk21/"
     },
@@ -19676,7 +19611,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:59:11.031Z",
+      "checkedAt": "2026-12-19T23:59:36.107Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/minecraft-dungeons-ii-deluxe-edition-play-station-5-fcts6/"
     },
@@ -19689,7 +19624,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:59:11.016Z",
+      "checkedAt": "2026-12-19T23:59:36.290Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/minecraft-dungeons-ii-deluxe-edition-x-box-series-x-s-kbshv/"
     },
@@ -19702,7 +19637,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:59:11.036Z",
+      "checkedAt": "2026-12-19T23:59:36.144Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/marvel-rivals-jeff-the-land-shark/"
     }
@@ -19749,7 +19684,6 @@
     "10427",
     "10428",
     "10447",
-    "10460",
     "10462",
     "10463",
     "10464",
@@ -19777,9 +19711,6 @@
     "10914",
     "10941",
     "10954",
-    "11023",
-    "11024",
-    "11026",
     "11036",
     "11039",
     "11041",
@@ -19990,7 +19921,6 @@
     "40649",
     "40713",
     "40719",
-    "40724",
     "40725",
     "40743",
     "40806",
