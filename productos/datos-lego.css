@@ -620,3 +620,14 @@
     left: 0;
   }
 }
+
+
+/* Móvil: corregir el desplazamiento óptico a la derecha en Piezas y Edad. */
+@media (max-width: 600px) {
+  .sager-product-specs__item--pieces > .sager-product-specs__icon,
+  .sager-product-specs__item--pieces > .sager-product-specs__content,
+  .sager-product-specs__item--age > .sager-product-specs__icon,
+  .sager-product-specs__item--age > .sager-product-specs__content {
+    left: -2px;
+  }
+}
