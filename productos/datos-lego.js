@@ -24,6 +24,25 @@
     return match ? match[1] : null;
   }
 
+  function loadProductFromWorker(number) {
+    var apiBase = window.SAGER_CATALOGO_API;
+    if (!number || !apiBase) return Promise.resolve(null);
+
+    return fetch(apiBase.replace(/\\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-cache"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (payload) {
+      return payload && payload.product ? payload.product : null;
+    }).catch(function (error) {
+      console.warn("SAGER | Worker de catálogo no disponible; se usará el respaldo estático.", error);
+      return null;
+    });
+  }
+
   function loadCatalog() {
     if (catalogPromise) return catalogPromise;
     catalogPromise = fetch(catalogUrl, {
@@ -150,8 +169,13 @@
   }
 
   function start() {
-    loadCatalog().then(function (catalog) {
-      var product = findProduct(catalog);
+    var number = setNumberFromPath();
+    loadProductFromWorker(number).then(function (product) {
+      if (product) return product;
+      return loadCatalog().then(function (catalog) {
+        return findProduct(catalog);
+      });
+    }).then(function (product) {
       if (!product) return;
       if (mount(product)) return;
 
