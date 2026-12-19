@@ -73,7 +73,7 @@ async function collectPublicStoreProductUrls() {
         : (handleValue && typeof handleValue === 'object'
           ? (handleValue.es || handleValue.name || '')
           : '');
-      const cleanHandle = String(handle).replace(/^\\/+|\\/+$/g, '');
+      const cleanHandle = String(handle).replace(/^\/+|\/+$/g, '');
       if (!cleanHandle) continue;
       urls.push(new URL('/productos/' + cleanHandle + '/', STORE_ORIGIN).href);
     }
