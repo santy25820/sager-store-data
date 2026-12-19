@@ -10,6 +10,7 @@ const LEGO_QUERY = 'query getSetBuildingInstructions($setNumber: String!) { cust
 const MAX_LOOKUPS = Math.max(1, Number(process.env.MAX_LOOKUPS || 300));
 const CONCURRENCY = Math.max(1, Math.min(6, Number(process.env.CONCURRENCY || 4)));
 const SUCCESS_TTL = 90 * 24 * 60 * 60 * 1000;
+const PARTIAL_TTL = 14 * 24 * 60 * 60 * 1000;
 const RETRY_TTL = 14 * 24 * 60 * 60 * 1000;
 const now = Date.now();
 
@@ -155,7 +156,8 @@ function isDue(record) {
   if (!record?.checkedAt) return true;
   const checked = Date.parse(record.checkedAt);
   if (!Number.isFinite(checked)) return true;
-  const ttl = record.status === 'ok' || record.status === 'partial' ? SUCCESS_TTL : RETRY_TTL;
+  const ttl = record.status === 'ok' ? SUCCESS_TTL :
+    record.status === 'partial' ? PARTIAL_TTL : RETRY_TTL;
   return now - checked >= ttl;
 }
 
@@ -203,6 +205,27 @@ async function lookupSet(setNumber) {
     checkedAt: new Date().toISOString(),
     source: 'LEGO'
   };
+}
+
+function mergeWithPreviousData(fresh, previous) {
+  const previousInstructions = Array.isArray(previous?.instructions) ? previous.instructions : [];
+  const freshInstructions = Array.isArray(fresh.instructions) ? fresh.instructions : [];
+  const merged = {
+    ...previous,
+    ...fresh,
+    name: fresh.name || previous?.name || null,
+    year: fresh.year || previous?.year || null,
+    theme: fresh.theme || previous?.theme || null,
+    pieces: fresh.pieces || previous?.pieces || null,
+    age: fresh.age || previous?.age || null,
+    instructions: freshInstructions.length ? freshInstructions : previousInstructions
+  };
+
+  const hasData = !!(merged.pieces || merged.age || merged.instructions.length);
+  merged.status = hasData
+    ? (merged.pieces && merged.age && merged.instructions.length ? 'ok' : 'partial')
+    : 'unavailable';
+  return merged;
 }
 
 async function runPool(items, worker, concurrency) {
@@ -277,7 +300,8 @@ log('Sets únicos detectados: ' + discovered.length + '; consultas LEGO en esta 
 let updated = 0;
 await runPool(due, async item => {
   try {
-    const data = await lookupSet(item.number);
+    const fresh = await lookupSet(item.number);
+    const data = mergeWithPreviousData(fresh, catalog.products[item.number]);
     data.productUrl = item.url;
     catalog.products[item.number] = data;
     updated++;
