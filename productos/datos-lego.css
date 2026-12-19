@@ -181,3 +181,59 @@
   .sager-product-specs__label { font-size: 8px; }
   .sager-product-specs__value { font-size: 15px; }
 }
+
+
+/* Ajuste fino: mantener visible el texto de instrucciones dentro de su tarjeta. */
+.sager-product-specs__item--instructions {
+  justify-content: center;
+  gap: 6px;
+  padding-right: 7px;
+  padding-left: 7px;
+}
+.sager-product-specs__item--instructions .sager-product-specs__icon {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+}
+.sager-product-specs__item--instructions .sager-product-specs__content {
+  flex: 1 1 0;
+  align-items: center;
+}
+.sager-product-specs__item--instructions .sager-product-specs__label {
+  width: 100%;
+  text-align: center;
+}
+.sager-product-specs__item--instructions .sager-product-specs__details {
+  align-self: center;
+  max-width: 100%;
+}
+.sager-product-specs__item--instructions .sager-product-specs__summary {
+  justify-content: center;
+  font-size: 10px;
+  letter-spacing: -.02em;
+}
+@media (max-width: 991px) {
+  .sager-product-specs__item--instructions .sager-product-specs__icon {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    font-size: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .sager-product-specs__item--instructions {
+    gap: 3px;
+    padding-right: 3px;
+    padding-left: 3px;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__icon {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    font-size: 8px;
+  }
+}
