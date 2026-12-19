@@ -18,7 +18,7 @@ async function fetchText(url) {
     headers: { 'user-agent': 'SagerStore-ProductDataBot/1.0 (+https://sagerstore.mitiendanube.com)' },
     signal: AbortSignal.timeout(30000)
   });
-  if (!response.ok) throw new Error(\`HTTP \${response.status} al consultar \${url}\`);
+  if (!response.ok) throw new Error('HTTP ' + response.status + ' al consultar ' + url);
   return response.text();
 }
 
@@ -52,8 +52,8 @@ function extractSetNumber(url) {
 
 async function discoverNumberFromPage(url) {
   const html = await fetchText(url);
-  const jsonLdBlocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
-  for (const block of jsonLdBlocks) {
+  const blocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+  for (const block of blocks) {
     try {
       const parsed = JSON.parse(block[1]);
       const nodes = Array.isArray(parsed) ? parsed : [parsed];
@@ -62,7 +62,7 @@ async function discoverNumberFromPage(url) {
         const match = String(sku || '').match(/\d{3,8}/);
         if (match) return match[0];
       }
-    } catch { /* JSON-LD no válido: continuar con otras señales. */ }
+    } catch { /* Continuar si el bloque JSON-LD no es válido. */ }
   }
   const patterns = [
     /"(?:sku|productID|product_id)"\s*:\s*"?(\\d{3,8})/i,
@@ -105,7 +105,7 @@ async function lookupSet(setNumber) {
     }),
     signal: AbortSignal.timeout(30000)
   });
-  if (!response.ok) throw new Error(\`LEGO HTTP \${response.status}\`);
+  if (!response.ok) throw new Error('LEGO HTTP ' + response.status);
   const json = await response.json();
   const result = json?.data?.customerService?.getBuildingInstructionsForSet;
   if (!result) throw new Error('Respuesta de LEGO sin datos de producto');
@@ -152,8 +152,8 @@ async function runPool(items, worker, concurrency) {
 }
 
 const productUrls = [...new Set(await collectProductUrls(SITEMAP_URL))];
-if (!productUrls.length) throw new Error(\`No se encontraron URLs de productos en \${SITEMAP_URL}\`);
-log(\`URLs de producto detectadas: \${productUrls.length}\`);
+if (!productUrls.length) throw new Error('No se encontraron URLs de productos en ' + SITEMAP_URL);
+log('URLs de producto detectadas: ' + productUrls.length);
 
 const productsByNumber = new Map();
 const unresolved = [];
@@ -165,13 +165,13 @@ for (const url of productUrls) {
 }
 
 if (unresolved.length) {
-  log(\`URLs sin número en el slug: \${unresolved.length}; intentando identificar SKU en la página.\`);
+  log('URLs sin número en el slug: ' + unresolved.length + '; intentando identificar SKU en la página.');
   await runPool(unresolved, async url => {
     try {
       const number = await discoverNumberFromPage(url);
       if (number && !productsByNumber.has(number)) productsByNumber.set(number, { number, url });
-      if (!number) log(\`No se pudo identificar el set en \${url}\`);
-    } catch (error) { log(\`No se pudo leer \${url}: \${error.message}\`); }
+      if (!number) log('No se pudo identificar el set en ' + url);
+    } catch (error) { log('No se pudo leer ' + url + ': ' + error.message); }
   }, CONCURRENCY);
 }
 
@@ -181,10 +181,14 @@ const discoveredNumbers = discovered.map(item => item.number).sort();
 const previousNumbers = Array.isArray(catalog.setNumbers) ? catalog.setNumbers : [];
 const due = discovered
   .filter(item => isDue(catalog.products[item.number]))
-  .sort((a, b) => Date.parse(catalog.products[a.number]?.checkedAt || 0) - Date.parse(catalog.products[b.number]?.checkedAt || 0))
+  .sort((a, b) => {
+    const aDate = Date.parse(catalog.products[a.number]?.checkedAt || '') || 0;
+    const bDate = Date.parse(catalog.products[b.number]?.checkedAt || '') || 0;
+    return aDate - bDate;
+  })
   .slice(0, MAX_LOOKUPS);
 
-log(\`Sets únicos detectados: \${discovered.length}; consultas LEGO en esta ejecución: \${due.length}\`);
+log('Sets únicos detectados: ' + discovered.length + '; consultas LEGO en esta ejecución: ' + due.length);
 
 let updated = 0;
 await runPool(due, async item => {
@@ -193,9 +197,10 @@ await runPool(due, async item => {
     data.productUrl = item.url;
     catalog.products[item.number] = data;
     updated++;
-    log(\`\${item.number}: \${data.status}, \${data.pieces ?? 'sin piezas'}, \${data.age ?? 'sin edad'}, \${data.instructions.length} manual(es)\`);
+    log(item.number + ': ' + data.status + ', ' + (data.pieces ?? 'sin piezas') + ', ' +
+      (data.age ?? 'sin edad') + ', ' + data.instructions.length + ' manual(es)');
   } catch (error) {
-    log(\`\${item.number}: error temporal: \${error.message}\`);
+    log(item.number + ': error temporal: ' + error.message);
   }
 }, CONCURRENCY);
 
@@ -209,7 +214,7 @@ if (updated > 0 || inventoryChanged || catalog.productCount !== discovered.lengt
   catalog.lastRun = { attempted: due.length, updated, maxLookups: MAX_LOOKUPS };
   await mkdir(dirname(OUTPUT), { recursive: true });
   await writeFile(OUTPUT, JSON.stringify(catalog, null, 2) + '\n');
-  log(\`Catálogo guardado. Registros actualizados: \${updated}.\`);
+  log('Catálogo guardado. Registros actualizados: ' + updated + '.');
 } else {
   log('No hay datos vencidos ni cambios en el catálogo; no se genera un commit.');
 }
