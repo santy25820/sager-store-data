@@ -109,7 +109,7 @@ async function collectProductUrls() {
 function extractSetNumber(url) {
   try {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
-    const tokens = slug.match(/\d{5,8}/g) || [];
+    const tokens = slug.match(/\d{5,}/g) || [];
     if (!tokens.length) return null;
 
     // Cuando Tienda Nube antepone un ID interno largo (normalmente 8 dígitos),
@@ -138,14 +138,14 @@ async function discoverNumberFromPage(url) {
       const nodes = Array.isArray(parsed) ? parsed : [parsed];
       for (const node of nodes) {
         const sku = node?.sku || node?.productID || node?.offers?.sku;
-        const match = String(sku || '').match(/\d{5,8}/);
+        const match = String(sku || '').match(/\d{5,}/);
         if (match) return match[0];
       }
     } catch { /* Continuar si el bloque JSON-LD no es válido. */ }
   }
   const patterns = [
-    /"(?:sku|productID|product_id)"\s*:\s*"?(\d{5,8})/i,
-    /(?:itemprop=["']sku["'][^>]*>\s*|data-product-sku=["'])(\d{5,8})/i
+    /"(?:sku|productID|product_id)"\s*:\s*"?(\d{5,})/i,
+    /(?:itemprop=["']sku["'][^>]*>\s*|data-product-sku=["'])(\d{5,})/i
   ];
   for (const pattern of patterns) {
     const match = html.match(pattern);
