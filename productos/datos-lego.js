@@ -1,6 +1,5 @@
 (function () {
   "use strict";
-
   if (!/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) return;
   if (window.__SAGER_PRODUCT_SPECS__) return;
   window.__SAGER_PRODUCT_SPECS__ = true;
@@ -15,23 +14,16 @@
   function currentPath() {
     return window.location.pathname.replace(/\/+$/, "") + "/";
   }
-
   function setNumberFromPath() {
     var slug = window.location.pathname.split("/").filter(Boolean).pop() || "";
-    // El identificador del set es el prefijo del slug; los números posteriores
-    // pueden formar parte del nombre del producto y no deben usarse como SKU.
     var match = slug.match(/^(\d{3,8})(?:-|$)/);
     return match ? match[1] : null;
   }
-
   function loadProductFromWorker(number) {
     var apiBase = window.SAGER_CATALOGO_API;
     if (!number || !apiBase) return Promise.resolve(null);
-
     return fetch(apiBase.replace(/\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
-      method: "GET",
-      credentials: "omit",
-      cache: "no-cache"
+      method: "GET", credentials: "omit", cache: "no-cache"
     }).then(function (response) {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
@@ -42,13 +34,10 @@
       return null;
     });
   }
-
   function loadCatalog() {
     if (catalogPromise) return catalogPromise;
     catalogPromise = fetch(catalogUrl, {
-      method: "GET",
-      credentials: "omit",
-      cache: "no-cache"
+      method: "GET", credentials: "omit", cache: "no-cache"
     }).then(function (response) {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
@@ -58,12 +47,10 @@
     });
     return catalogPromise;
   }
-
   function findProduct(catalog) {
     if (!catalog || !catalog.products) return null;
     var number = setNumberFromPath();
     if (number && catalog.products[number]) return catalog.products[number];
-
     var path = currentPath();
     var keys = Object.keys(catalog.products);
     for (var i = 0; i < keys.length; i++) {
@@ -76,7 +63,6 @@
     }
     return null;
   }
-
   function safePdfUrl(value) {
     try {
       var url = new URL(value);
@@ -85,60 +71,81 @@
       return null;
     }
   }
-
-  function addMetric(container, label, value) {
-    if (value === null || value === undefined || value === "") return;
-    var metric = document.createElement("div");
-    metric.className = "sager-product-specs__metric";
-
+  function makeIcon(pathData) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.classList.add("sager-product-specs__icon");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", pathData);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.7");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+    return svg;
+  }
+  function makeCard(kind, label, value, iconPath) {
+    var card = document.createElement("div");
+    card.className = "sager-product-specs__item sager-product-specs__item--" + kind;
+    var top = document.createElement("div");
+    top.className = "sager-product-specs__item-top";
+    top.appendChild(makeIcon(iconPath));
     var caption = document.createElement("span");
     caption.className = "sager-product-specs__label";
     caption.textContent = label;
-
-    var strong = document.createElement("strong");
-    strong.className = "sager-product-specs__value";
-    strong.textContent = String(value);
-
-    metric.appendChild(caption);
-    metric.appendChild(strong);
-    container.appendChild(metric);
+    top.appendChild(caption);
+    card.appendChild(top);
+    if (value !== null && value !== undefined && value !== "") {
+      var strong = document.createElement("strong");
+      strong.className = "sager-product-specs__value";
+      strong.textContent = String(value);
+      card.appendChild(strong);
+    }
+    return card;
   }
-
   function createPanel(product) {
     var section = document.createElement("section");
     section.className = "sager-product-specs";
     section.setAttribute("aria-label", "Datos técnicos del set LEGO");
-
     var heading = document.createElement("h3");
     heading.className = "sager-product-specs__heading";
     heading.textContent = "DATOS DEL SET";
     section.appendChild(heading);
 
-    var metrics = document.createElement("div");
-    metrics.className = "sager-product-specs__metrics";
-
+    var grid = document.createElement("div");
+    grid.className = "sager-product-specs__grid";
     var pieces = Number(product.pieces);
-    if (Number.isFinite(pieces) && pieces > 0) {
-      addMetric(metrics, "Piezas", pieces.toLocaleString("es-EC"));
-    }
-    if (product.age) addMetric(metrics, "Edad recomendada", product.age);
-    if (metrics.children.length) section.appendChild(metrics);
+    grid.appendChild(makeCard("pieces", "Piezas",
+      Number.isFinite(pieces) && pieces > 0 ? pieces.toLocaleString("es-EC") : "—",
+      "M7 7h4V3h2v4h4v4h4v2h-4v4h-4v4h-2v-4H7v-4H3v-2h4z"));
+    grid.appendChild(makeCard("age", "Edad", product.age || "—",
+      "M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"));
 
     var instructions = Array.isArray(product.instructions) ? product.instructions : [];
     var links = instructions.map(function (item, index) {
       var href = safePdfUrl(item && item.pdfUrl);
-      return href ? { href: href, sequence: Number(item.sequence) || index + 1, total: Number(item.total) || instructions.length } : null;
+      return href ? {
+        href: href,
+        sequence: Number(item.sequence) || index + 1,
+        total: Number(item.total) || instructions.length
+      } : null;
     }).filter(Boolean);
 
+    var instructionCard = makeCard("instructions", "Instrucciones", null,
+      "M6 3h8l4 4v14H6z M14 3v5h5 M9 12h6 M9 16h6");
     if (links.length) {
-      var linkGroup = document.createElement("div");
-      linkGroup.className = "sager-product-specs__instructions";
-
-      var label = document.createElement("span");
-      label.className = "sager-product-specs__label";
-      label.textContent = "Instrucciones oficiales LEGO";
-      linkGroup.appendChild(label);
-
+      var details = document.createElement("details");
+      details.className = "sager-product-specs__details";
+      var summary = document.createElement("summary");
+      summary.className = "sager-product-specs__summary";
+      summary.textContent = links.length > 1 ? "Ver " + links.length + " manuales" : "Ver manual PDF";
+      details.appendChild(summary);
+      var linkList = document.createElement("div");
+      linkList.className = "sager-product-specs__links";
       links.forEach(function (item) {
         var link = document.createElement("a");
         link.className = "sager-product-specs__link";
@@ -146,39 +153,41 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = links.length > 1
-          ? "Descargar manual " + item.sequence + " de " + item.total + " (PDF)"
-          : "Descargar instrucciones (PDF)";
-        linkGroup.appendChild(link);
+          ? "Manual " + item.sequence + " de " + item.total + " (PDF)"
+          : "Abrir instrucciones (PDF)";
+        linkList.appendChild(link);
       });
-      section.appendChild(linkGroup);
+      details.appendChild(linkList);
+      instructionCard.appendChild(details);
+    } else {
+      var unavailable = document.createElement("span");
+      unavailable.className = "sager-product-specs__unavailable";
+      unavailable.textContent = "No disponibles";
+      instructionCard.appendChild(unavailable);
     }
-
-    if (!metrics.children.length && !links.length) return null;
+    grid.appendChild(instructionCard);
+    section.appendChild(grid);
     return section;
   }
-
   function mount(product) {
     if (panel && panel.isConnected) return true;
-    var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
-    if (!price) return false;
-
+    var form = document.querySelector("#product_form.js-product-form");
+    if (!form) return false;
+    var quantityContainer = form.querySelector(".js-product-quantity-container");
+    var buyRow = quantityContainer && quantityContainer.closest(".row");
+    if (!buyRow || !form.contains(buyRow)) return false;
     panel = createPanel(product);
-    if (!panel) return true;
-    price.insertAdjacentElement("afterend", panel);
+    buyRow.insertAdjacentElement("afterend", panel);
     return true;
   }
-
   function start() {
     var number = setNumberFromPath();
     loadProductFromWorker(number).then(function (product) {
       if (product) return product;
-      return loadCatalog().then(function (catalog) {
-        return findProduct(catalog);
-      });
+      return loadCatalog().then(function (catalog) { return findProduct(catalog); });
     }).then(function (product) {
       if (!product) return;
       if (mount(product)) return;
-
       observer = new MutationObserver(function () {
         if (mount(product) && observer) {
           observer.disconnect();
@@ -188,7 +197,6 @@
       observer.observe(document.body, { childList: true, subtree: true });
     });
   }
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
