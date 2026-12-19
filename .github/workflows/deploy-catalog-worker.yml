@@ -1,6 +1,7 @@
 name: Preparar y desplegar Worker de catálogo LEGO (pruebas)
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - test/product-specs-automation
