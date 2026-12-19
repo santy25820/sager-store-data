@@ -18,8 +18,10 @@
 
   function setNumberFromPath() {
     var slug = window.location.pathname.split("/").filter(Boolean).pop() || "";
-    var matches = slug.match(/\d{3,8}/g);
-    return matches && matches.length ? matches[matches.length - 1] : null;
+    // El identificador del set es el prefijo del slug; los números posteriores
+    // pueden formar parte del nombre del producto y no deben usarse como SKU.
+    var match = slug.match(/^(\d{3,8})(?:-|$)/);
+    return match ? match[1] : null;
   }
 
   function loadCatalog() {
