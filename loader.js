@@ -149,7 +149,7 @@
   });
 
   // Descripción expandible: solo en fichas individuales, debajo de la galería y los botones sociales.
-  if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) {
+  if (window.location.pathname.indexOf("/productos/") === 0 && window.location.pathname.split("/").filter(Boolean).length === 2) {
     ready().then(function () {
       return loadCSS("sager-product-description-css-v1", "productos/descripcion-expandible.css");
     }).then(function () {
