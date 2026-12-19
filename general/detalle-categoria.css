@@ -230,3 +230,16 @@ body:has(section.category-banner[data-store="category-banner"])
     border-radius: 10px !important;
   }
 }
+
+
+/* Separador sutil entre las migas de pan y el título de categoría. */
+body:has(section.category-banner[data-store="category-banner"])
+.container:has(> section.page-header[data-store="page-title"])
+> .page-header .breadcrumbs::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.38);
+}
