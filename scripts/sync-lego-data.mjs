@@ -1,7 +1,9 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 
-const SITEMAP_URL = process.env.SAGER_SITEMAP_URL || 'https://sagerstore.mitiendanube.com/sitemap.xml';
+const STORE_ORIGIN = 'https://sagerstore.mitiendanube.com';
+const STORE_PRODUCTS_API = STORE_ORIGIN + '/api/2026-11/products';
+const SITEMAP_URL = process.env.SAGER_SITEMAP_URL || STORE_ORIGIN + '/sitemap.xml';
 const OUTPUT = resolve('productos/datos-lego.json');
 const LEGO_ENDPOINT = 'https://www.lego.com/api/graphql';
 const LEGO_QUERY = 'query getSetBuildingInstructions($setNumber: String!) { customerService { getBuildingInstructionsForSet(setNumber: $setNumber) { status data { name setNumber year ageRating setImage { src alt } setPieceCount theme { themeName } buildingInstructions { isAdditionalInfoBooklet sequence { total element } pdf { coverImage { src alt } pdfUrl fileSize } } } } } }';
@@ -27,19 +29,74 @@ function locations(xml) {
     .map(match => match[1].replaceAll('&amp;', '&').trim());
 }
 
-async function collectProductUrls(sitemapUrl, visited = new Set(), depth = 0) {
+async function collectSitemapProductUrls(sitemapUrl, visited = new Set(), depth = 0) {
   if (visited.has(sitemapUrl) || depth > 4) return [];
   visited.add(sitemapUrl);
   const xml = await fetchText(sitemapUrl);
   const locs = locations(xml);
   if (/<sitemapindex\b/i.test(xml)) {
-    const nested = await Promise.all(locs.map(url => collectProductUrls(url, visited, depth + 1)));
+    const nested = await Promise.all(locs.map(url => collectSitemapProductUrls(url, visited, depth + 1)));
     return nested.flat();
   }
   return locs.filter(url => {
     try { return new URL(url).pathname.replace(/\/+$/, '').includes('/productos/'); }
     catch { return false; }
   });
+}
+
+async function collectPublicStoreProductUrls() {
+  const urls = [];
+  const perPage = 100;
+  let totalPages = 1;
+
+  for (let page = 1; page <= totalPages && page <= 100; page++) {
+    const endpoint = new URL(STORE_PRODUCTS_API);
+    endpoint.searchParams.set('per_page', String(perPage));
+    endpoint.searchParams.set('page', String(page));
+    endpoint.searchParams.set('fields', 'id,name,handle');
+
+    const response = await fetch(endpoint, {
+      headers: { 'accept': 'application/json' },
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok) throw new Error('Catálogo público HTTP ' + response.status);
+    const payload = await response.json();
+    const products = Array.isArray(payload.data) ? payload.data : [];
+    const pagination = payload.pagination || {};
+    const reportedPages = Number(pagination.total_pages);
+    if (Number.isFinite(reportedPages) && reportedPages > 0) totalPages = reportedPages;
+
+    for (const product of products) {
+      const handleValue = product?.handle;
+      const handle = typeof handleValue === 'string'
+        ? handleValue
+        : (handleValue && typeof handleValue === 'object'
+          ? (handleValue.es || handleValue.name || '')
+          : '');
+      const cleanHandle = String(handle).replace(/^\\/+|\\/+$/g, '');
+      if (!cleanHandle) continue;
+      urls.push(new URL('/productos/' + cleanHandle + '/', STORE_ORIGIN).href);
+    }
+
+    if (!products.length || products.length < perPage) break;
+  }
+
+  return [...new Set(urls)];
+}
+
+async function collectProductUrls() {
+  let publicUrls = [];
+  try {
+    publicUrls = await collectPublicStoreProductUrls();
+    if (!publicUrls.length) throw new Error('El catálogo público no devolvió handles.');
+    log('Productos detectados desde el catálogo público de la tienda: ' + publicUrls.length);
+  } catch (error) {
+    log('No se pudo consultar el catálogo público; se usará el sitemap como respaldo: ' + error.message);
+  }
+
+  const sitemapUrls = await collectSitemapProductUrls(SITEMAP_URL);
+  log('URLs de producto detectadas en sitemap: ' + sitemapUrls.length);
+  return [...new Set([...publicUrls, ...sitemapUrls])];
 }
 
 function extractSetNumber(url) {
@@ -153,7 +210,7 @@ async function runPool(items, worker, concurrency) {
   await Promise.all(workers);
 }
 
-const productUrls = [...new Set(await collectProductUrls(SITEMAP_URL))];
+const productUrls = await collectProductUrls();
 if (!productUrls.length) throw new Error('No se encontraron URLs de productos en ' + SITEMAP_URL);
 log('URLs de producto detectadas: ' + productUrls.length);
 
