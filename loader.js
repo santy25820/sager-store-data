@@ -335,4 +335,15 @@
     });
   }
 
+  // Datos técnicos LEGO: piezas, edad e instrucciones oficiales en cada ficha.
+  if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-product-specs-css-v1", "productos/datos-lego.css");
+    }).then(function () {
+      return loadJS("sager-product-specs-js-v1", "productos/datos-lego.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudieron cargar los datos técnicos LEGO.", error);
+    });
+  }
+
 })();
