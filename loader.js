@@ -159,7 +159,7 @@
 
   // Sugerencias del buscador: separarlas del campo de texto únicamente en escritorio.
   ready().then(function () {
-    return loadCSS("sager-search-suggestions-css-v1", "acciones-compra/buscador-sugerencias.css");
+    return loadCSS("sager-search-suggestions-css-v2", "acciones-compra/buscador-sugerencias.css");
   }).catch(function (error) {
     console.warn("SAGER | No se pudo cargar el ajuste de sugerencias del buscador.", error);
   });
