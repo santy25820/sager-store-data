@@ -112,12 +112,13 @@ function extractSetNumber(url) {
     const tokens = slug.match(/\d{5,}/g) || [];
     if (!tokens.length) return null;
 
-    // Cuando Tienda Nube antepone un ID interno largo (normalmente 8 dígitos),
-    // priorizar el código LEGO que aparece después en el slug.
+    // Cuando Tienda Nube antepone un ID interno de 8 dígitos,
+    // usar el siguiente bloque numérico como código LEGO.
+    // Si no existe otro bloque, dejarlo pendiente para revisar el SKU de la página.
     const startsWithNumericId = /^\d{8}-/.test(slug);
-    if (startsWithNumericId && tokens.length > 1) return tokens[1];
+    if (startsWithNumericId) return tokens.length > 1 ? tokens[1] : null;
 
-    // En los demás casos, el primer bloque de 5 a 8 dígitos es el candidato.
+    // En los demás casos, el primer bloque de 5 o más dígitos es el candidato.
     return tokens[0];
   } catch { return null; }
 }
@@ -125,12 +126,18 @@ function extractSetNumber(url) {
 function isNotApplicableProduct(url) {
   try {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
-    return /(?:^|[-_])(llavero|peluche|libro|books?|novela|revista|mochila|bolso|bolsa|etiqueta-para-equipaje|cabeza-para-almacenamiento|cabeza-de-esqueleto|manta|lonchera|bol[ií]grafo|lapiz|botella|taza|ropa|camiseta|videojuego|playstation|nintendo-switch|xbox|control-remoto|bateria|fuente-de-alimentacion|motor-de-tren|vias?|cambios-de-agujas|hub|luz)(?:[-_]|$)/i.test(slug);
+    return /(?:^|[-_])(llavero|peluche|libro|books?|novela|revista|mochila|bolso|bolsa|etiqueta-para-equipaje|cabeza-para-almacenamiento|cabeza-de-esqueleto|manta|lonchera|bol[ií]grafo|lapiz|botella|taza|ropa|camiseta|videojuego|playstation|nintendo-switch|xbox|control-remoto|bateria|fuente-de-alimentacion|motor-de-tren|vias?|cambios-de-agujas|hub|luz|dictionary|guide|visual-history|character-guide|how-to-build|the-force-of-creativity|serious-play)(?:[-_]|$)/i.test(slug);
   } catch { return false; }
 }
 
 async function discoverNumberFromPage(url) {
   const html = await fetchText(url);
+  const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
+  const internalId = /^\d{8}-/.test(slug) ? slug.match(/^(\d{8})-/)?.[1] : null;
+  const validSku = value => {
+    const candidates = String(value || '').match(/\d{5,}/g) || [];
+    return candidates.find(candidate => candidate !== internalId) || null;
+  };
   const blocks = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
   for (const block of blocks) {
     try {
@@ -138,8 +145,8 @@ async function discoverNumberFromPage(url) {
       const nodes = Array.isArray(parsed) ? parsed : [parsed];
       for (const node of nodes) {
         const sku = node?.sku || node?.productID || node?.offers?.sku;
-        const match = String(sku || '').match(/\d{5,}/);
-        if (match) return match[0];
+        const match = validSku(sku);
+        if (match) return match;
       }
     } catch { /* Continuar si el bloque JSON-LD no es válido. */ }
   }
@@ -149,7 +156,10 @@ async function discoverNumberFromPage(url) {
   ];
   for (const pattern of patterns) {
     const match = html.match(pattern);
-    if (match) return match[1];
+    if (match) {
+      const number = validSku(match[1]);
+      if (number) return number;
+    }
   }
   return null;
 }
