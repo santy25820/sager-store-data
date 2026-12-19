@@ -34,7 +34,7 @@
 .sager-product-specs__item {
   display: flex;
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
   justify-content: flex-start;
   gap: 10px;
   min-width: 0;
@@ -46,20 +46,11 @@
   border-radius: 8px;
   overflow: visible;
 }
-.sager-product-specs__item-top {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 5px;
-  min-width: 0;
-}
 .sager-product-specs__icon {
   display: block;
-  flex: 0 0 21px;
-  width: 21px;
-  height: 21px;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
   background-color: #f5a623;
   -webkit-mask-image: var(--sager-icon-url);
   mask-image: var(--sager-icon-url);
@@ -70,9 +61,18 @@
   -webkit-mask-size: contain;
   mask-size: contain;
 }
+.sager-product-specs__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+}
 .sager-product-specs__label {
   display: block;
-  flex: 0 0 auto;
   min-width: 0;
   color: rgba(255, 255, 255, .72);
   font-size: 11px;
@@ -81,7 +81,6 @@
 }
 .sager-product-specs__value {
   display: block;
-  flex: 0 0 auto;
   max-width: 100%;
   min-width: 0;
   color: #fff;
@@ -162,8 +161,7 @@
   .sager-product-specs { padding: 12px; }
   .sager-product-specs__grid { gap: 7px; }
   .sager-product-specs__item { padding: 10px 8px; gap: 8px; }
-  .sager-product-specs__item-top { gap: 5px; }
-  .sager-product-specs__icon { flex-basis: 18px; width: 18px; height: 18px; }
+  .sager-product-specs__icon { flex-basis: 28px; width: 28px; height: 28px; }
   .sager-product-specs__label { font-size: 10px; }
   .sager-product-specs__value { font-size: 18px; }
   .sager-product-specs__summary,
@@ -173,8 +171,7 @@
   .sager-product-specs { padding: 10px 8px; }
   .sager-product-specs__grid { gap: 5px; }
   .sager-product-specs__item { padding: 8px 5px; gap: 5px; }
-  .sager-product-specs__item-top { gap: 4px; }
-  .sager-product-specs__icon { flex-basis: 16px; width: 16px; height: 16px; }
+  .sager-product-specs__icon { flex-basis: 22px; width: 22px; height: 22px; }
   .sager-product-specs__label { font-size: 9px; }
   .sager-product-specs__value { font-size: 15px; }
 }
