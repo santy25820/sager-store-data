@@ -980,3 +980,10 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     align-items: flex-start !important;
   }
 }
+
+/* Prueba tablet | Quitar el espacio reservado para comentarios y reseñas no utilizados. */
+@media (min-width: 768px) and (max-width: 991px) {
+  [data-store^="product-info-"] > [data-store^="product-description-"] {
+    display: none !important;
+  }
+}
