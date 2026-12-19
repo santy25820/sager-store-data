@@ -972,3 +972,11 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     text-align: left !important;
   }
 }
+
+
+/* Prueba tablet | Evitar que Flexbox estire la galería hasta la altura de la columna de compra. */
+@media (min-width: 768px) and (max-width: 991px) {
+  .row:has(> .col-md-7.pb-3.pr-md-2) {
+    align-items: flex-start !important;
+  }
+}
