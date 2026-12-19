@@ -21,7 +21,7 @@
   var currentScript = document.currentScript;
   var scriptUrl = currentScript && currentScript.src ? currentScript.src : "";
   var BASE = scriptUrl.replace(/loader\.js(?:\?.*)?$/, "");
-  var CATALOGO_API = "https://sager-catalogo.santy25820.workers.dev";
+  var CATALOGO_API = "https://sager-catalogo-pruebas.santy25820.workers.dev";
 
   if (!BASE || BASE === scriptUrl) {
     window[STATE_KEY] = "failed";
@@ -332,6 +332,17 @@
       return loadJS("sager-related-products-slider-js-v1", "productos/carrusel-relacionados.js");
     }).catch(function (error) {
       console.warn("SAGER | No se pudo cargar el carrusel de productos similares.", error);
+    });
+  }
+
+  // Datos técnicos LEGO: piezas, edad e instrucciones oficiales en cada ficha.
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-product-specs-css-v1", "productos/datos-lego.css");
+    }).then(function () {
+      return loadJS("sager-product-specs-js-v1", "productos/datos-lego.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudieron cargar los datos técnicos LEGO.", error);
     });
   }
 
