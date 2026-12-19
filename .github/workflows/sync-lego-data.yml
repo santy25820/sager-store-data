@@ -28,6 +28,11 @@ jobs:
         with:
           node-version: 20
 
+      - name: Validar sintaxis de los módulos
+        run: |
+          node --check scripts/sync-lego-data.mjs
+          node --check productos/datos-lego.js
+
       - name: Consultar catálogo y datos oficiales LEGO
         run: node scripts/sync-lego-data.mjs
         env:
