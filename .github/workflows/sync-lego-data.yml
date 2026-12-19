@@ -1,0 +1,44 @@
+name: Actualizar datos LEGO de Sager Store
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */2 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sager-lego-data-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Consultar catálogo y datos oficiales LEGO
+        run: node scripts/sync-lego-data.mjs
+        env:
+          MAX_LOOKUPS: 300
+          CONCURRENCY: 4
+
+      - name: Guardar cambios del catálogo
+        run: |
+          if git diff --quiet -- productos/datos-lego.json; then
+            echo "El catálogo no tuvo cambios."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add productos/datos-lego.json
+          git commit -m "Actualiza datos automáticos de productos LEGO"
+          git push
