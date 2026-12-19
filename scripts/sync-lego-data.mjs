@@ -65,8 +65,8 @@ async function discoverNumberFromPage(url) {
     } catch { /* Continuar si el bloque JSON-LD no es válido. */ }
   }
   const patterns = [
-    /"(?:sku|productID|product_id)"\s*:\s*"?(\\d{3,8})/i,
-    /(?:itemprop=["']sku["'][^>]*>\s*|data-product-sku=["'])(\\d{3,8})/i
+    /"(?:sku|productID|product_id)"\s*:\s*"?(\d{3,8})/i,
+    /(?:itemprop=["']sku["'][^>]*>\s*|data-product-sku=["'])(\d{3,8})/i
   ];
   for (const pattern of patterns) {
     const match = html.match(pattern);
