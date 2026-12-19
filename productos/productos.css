@@ -972,3 +972,26 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     text-align: left !important;
   }
 }
+
+/* Prueba tablet | Adaptar el botón sin alterar las columnas nativas ni invadir el icono. */
+@media (min-width: 768px) and (max-width: 991px) {
+  [data-store^="product-info-"] .js-buy-button-container {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  [data-store^="product-info-"] .js-buy-button-container > input[data-store="product-buy-button"],
+  [data-store^="product-info-"] .js-buy-button-container > input[data-component="product.add-to-cart"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 10px 8px 10px 43px !important;
+    background-position: 12px 50% !important;
+    background-size: 19px 19px !important;
+    background-repeat: no-repeat !important;
+    font-size: clamp(12px, 1.45vw, 13px) !important;
+    line-height: 1.25 !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+  }
+}
