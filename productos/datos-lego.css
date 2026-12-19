@@ -322,3 +322,44 @@
     font-size: 8px;
   }
 }
+
+
+/* Centrar el contenido para aprovechar visualmente el ancho de cada tarjeta. */
+.sager-product-specs__grid {
+  gap: 6px;
+}
+.sager-product-specs__item {
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 4px;
+}
+.sager-product-specs__content {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: calc(100% - 29px);
+}
+.sager-product-specs__item--instructions .sager-product-specs__content {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: calc(100% - 29px);
+}
+.sager-product-specs__item--pieces .sager-product-specs__content,
+.sager-product-specs__item--age .sager-product-specs__content {
+  align-items: flex-start;
+}
+@media (max-width: 991px) {
+  .sager-product-specs__grid { gap: 5px; }
+  .sager-product-specs__item { gap: 4px; padding: 6px 3px; }
+  .sager-product-specs__content,
+  .sager-product-specs__item--instructions .sager-product-specs__content {
+    max-width: calc(100% - 26px);
+  }
+}
+@media (max-width: 380px) {
+  .sager-product-specs__grid { gap: 4px; }
+  .sager-product-specs__item { gap: 3px; padding: 5px 2px; }
+  .sager-product-specs__content,
+  .sager-product-specs__item--instructions .sager-product-specs__content {
+    max-width: calc(100% - 24px);
+  }
+}
