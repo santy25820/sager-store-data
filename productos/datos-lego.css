@@ -237,3 +237,30 @@
     font-size: 8px;
   }
 }
+
+/* El resumen de instrucciones ocupa dos líneas centradas en tarjetas estrechas. */
+.sager-product-specs__item--instructions .sager-product-specs__summary {
+  display: block;
+  width: 68px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.sager-product-specs__item--instructions .sager-product-specs__summary::after {
+  display: inline;
+  margin-left: 3px;
+  font-size: 12px;
+}
+@media (max-width: 991px) {
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    width: 62px;
+  }
+}
+@media (max-width: 380px) {
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    width: 56px;
+  }
+}
