@@ -238,7 +238,8 @@ body:has(section.category-banner[data-store="category-banner"])
 > .page-header .breadcrumbs::after {
   content: "";
   display: block;
-  width: 100%;
+  width: 48%;
+  max-width: 420px;
   height: 1px;
   margin-top: 12px;
   background: rgba(255, 255, 255, 0.38);
