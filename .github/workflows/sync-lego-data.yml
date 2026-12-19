@@ -1,6 +1,9 @@
 name: Actualizar datos LEGO de Sager Store
 
 on:
+  push:
+    branches:
+      - test/product-specs-automation
   workflow_dispatch:
   schedule:
     - cron: '23 */2 * * *'
