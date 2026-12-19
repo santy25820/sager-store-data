@@ -86,20 +86,25 @@
   function makeCard(kind, label, value, iconType) {
     var card = document.createElement("div");
     card.className = "sager-product-specs__item sager-product-specs__item--" + kind;
-    var top = document.createElement("div");
-    top.className = "sager-product-specs__item-top";
-    top.appendChild(makeIcon(iconType));
+
+    card.appendChild(makeIcon(iconType));
+
+    var content = document.createElement("div");
+    content.className = "sager-product-specs__content";
+
     var caption = document.createElement("span");
     caption.className = "sager-product-specs__label";
     caption.textContent = label;
-    top.appendChild(caption);
-    card.appendChild(top);
+    content.appendChild(caption);
+
     if (value !== null && value !== undefined && value !== "") {
       var strong = document.createElement("strong");
       strong.className = "sager-product-specs__value";
       strong.textContent = String(value);
-      card.appendChild(strong);
+      content.appendChild(strong);
     }
+
+    card.appendChild(content);
     return card;
   }
   function createPanel(product) {
@@ -131,6 +136,7 @@
     }).filter(Boolean);
 
     var instructionCard = makeCard("instructions", "Instrucciones", null, "instructions");
+    var instructionContent = instructionCard.querySelector(".sager-product-specs__content");
     if (links.length) {
       var details = document.createElement("details");
       details.className = "sager-product-specs__details";
@@ -138,7 +144,7 @@
       summary.className = "sager-product-specs__summary";
       summary.textContent = links.length > 1 ? "Ver\u00A0" + links.length + "\u00A0manuales" : "Ver manual PDF";
       details.appendChild(summary);
-      instructionCard.appendChild(details);
+      instructionContent.appendChild(details);
       var linkList = document.createElement("div");
       linkList.className = "sager-product-specs__links";
       links.forEach(function (item) {
@@ -157,7 +163,7 @@
       var unavailable = document.createElement("span");
       unavailable.className = "sager-product-specs__unavailable";
       unavailable.textContent = "No disponibles";
-      instructionCard.appendChild(unavailable);
+      instructionContent.appendChild(unavailable);
     }
     grid.appendChild(instructionCard);
     section.appendChild(grid);
