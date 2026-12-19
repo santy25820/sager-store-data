@@ -462,3 +462,67 @@
     font-size: 8px;
   }
 }
+
+
+/* Ajustes exclusivos para tablets: equilibrar Edad y dar más espacio a Instrucciones. */
+@media (min-width: 601px) and (max-width: 991px) {
+  .sager-product-specs__item--age > .sager-product-specs__icon,
+  .sager-product-specs__item--age > .sager-product-specs__content {
+    left: 0;
+  }
+  .sager-product-specs__item--age {
+    padding-left: 5px;
+    padding-right: 2px;
+  }
+
+  .sager-product-specs__item--instructions {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-content: stretch;
+    column-gap: 4px;
+    row-gap: 3px;
+    padding: 5px 4px;
+  }
+  .sager-product-specs__item--instructions > .sager-product-specs__icon {
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    justify-self: center;
+    align-self: center;
+  }
+  .sager-product-specs__item--instructions > .sager-product-specs__content {
+    display: contents;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    position: static;
+    text-align: center;
+    font-size: 8px;
+    line-height: 1.15;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__details,
+  .sager-product-specs__item--instructions .sager-product-specs__unavailable {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    position: static;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    width: 100%;
+    max-width: 100%;
+    font-size: 8px;
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    text-align: center;
+  }
+}
