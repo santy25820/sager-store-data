@@ -1,0 +1,59 @@
+/* Sager Store | Descripción expandible debajo de la galería en escritorio y tablet. */
+@media (min-width: 768px) {
+  .sager-product-description-panel {
+    width: 100%;
+    margin: 24px 0 28px;
+    padding: 20px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, .2);
+    color: #fff;
+    text-align: left;
+    box-sizing: border-box;
+  }
+
+  .sager-product-description-copy {
+    max-height: 9.5em;
+    overflow: hidden;
+    position: relative;
+    color: #fff;
+    text-align: left;
+    line-height: 1.55;
+  }
+
+  .sager-product-description-copy,
+  .sager-product-description-copy p,
+  .sager-product-description-copy li,
+  .sager-product-description-copy ul,
+  .sager-product-description-copy ol {
+    text-align: left !important;
+  }
+
+  .sager-product-description-panel.sager-description-expanded .sager-product-description-copy {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .sager-product-description-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    margin-top: 12px;
+    padding: 6px 13px;
+    border: 1px solid #E87524;
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  .sager-product-description-toggle:hover,
+  .sager-product-description-toggle:focus-visible {
+    background: #E87524;
+    color: #fff;
+    outline: none;
+  }
+}

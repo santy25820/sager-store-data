@@ -94,6 +94,35 @@
     window.addEventListener("resize", refresh, { passive: true });
   }
 
+
+  // Selección exclusiva de carrusel para teclado: solo responde el más cercano al centro visible.
+  function findPromotionalSliderRoot() {
+    const known = document.querySelector(".js-swiper-banners-promotional");
+    if (known) return known;
+    const controls = document.querySelector(".js-swiper-banners-promotional-controls");
+    let node = controls;
+    for (let i = 0; node && i < 6; i++, node = node.parentElement) {
+      if (node.querySelector && node.querySelector(".swiper-slide")) return node;
+    }
+    return null;
+  }
+
+  function visibleScore(root) {
+    if (!root || !root.getBoundingClientRect) return Infinity;
+    const rect = root.getBoundingClientRect();
+    const top = Math.max(0, rect.top);
+    const bottom = Math.min(window.innerHeight, rect.bottom);
+    if (bottom <= top || rect.width <= 0) return Infinity;
+    const visibleCenter = (top + bottom) / 2;
+    return Math.abs(visibleCenter - window.innerHeight / 2);
+  }
+
+  function isMainSliderActive(root) {
+    const mainScore = visibleScore(root);
+    const discoverScore = visibleScore(findPromotionalSliderRoot());
+    return Number.isFinite(mainScore) && mainScore <= discoverScore;
+  }
+
   function navigateWithKeyboard(event) {
     if (window.matchMedia("(max-width: 767px)").matches) return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -101,6 +130,7 @@
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
     const root = findSliderRoot();
+    if (!isMainSliderActive(root)) return;
     const swiper = root?.swiper;
     if (swiper && !swiper.destroyed) {
       event.preventDefault();

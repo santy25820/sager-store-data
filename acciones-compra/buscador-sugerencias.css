@@ -1,0 +1,8 @@
+/* Sager Store | Posición de las sugerencias del buscador en escritorio. */
+@media (min-width: 768px) {
+  /* Despeja el campo de búsqueda sin mover el formulario ni alterar su alineación. */
+  .js-search-form-suggestions {
+    transform: translateY(30px) !important;
+    z-index: 1050 !important;
+  }
+}

@@ -259,6 +259,17 @@
     });
   }
 
+  function updateProductDetailButton() {
+    if (!isProductPage) return;
+    var button = document.querySelector(
+      'input[data-store="product-buy-button"], input[data-component="product.add-to-cart"]'
+    );
+    if (!button) return;
+    button.value = "Añadir al carrito";
+    button.setAttribute("aria-label", "Añadir al carrito");
+    button.setAttribute("title", "Añadir al carrito");
+  }
+
   function hasProductLinks(root) {
     if (!root || !root.querySelector) return false;
     return !!root.querySelector('a[href*="/productos/"]');
