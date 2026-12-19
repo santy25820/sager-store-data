@@ -264,3 +264,61 @@
     width: 56px;
   }
 }
+
+
+/* Ajuste equilibrado: tres tarjetas compactas y del mismo ancho/altura base. */
+.sager-product-specs__item {
+  min-height: 54px;
+  padding: 6px 5px;
+  gap: 5px;
+}
+.sager-product-specs__icon {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+}
+.sager-product-specs__label {
+  font-size: 9px;
+}
+.sager-product-specs__value {
+  font-size: 17px;
+}
+.sager-product-specs__item--instructions .sager-product-specs__icon {
+  flex-basis: 24px;
+  width: 24px;
+  height: 24px;
+}
+.sager-product-specs__item--instructions .sager-product-specs__summary {
+  width: 60px;
+  max-width: 100%;
+  font-size: 9px;
+  white-space: normal;
+  text-align: center;
+}
+.sager-product-specs__item--instructions .sager-product-specs__summary::after {
+  margin-left: 2px;
+  font-size: 11px;
+}
+@media (max-width: 991px) {
+  .sager-product-specs__item {
+    padding: 6px 4px;
+    gap: 4px;
+  }
+  .sager-product-specs__icon {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+  .sager-product-specs__value {
+    font-size: 16px;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__icon {
+    flex-basis: 22px;
+    width: 22px;
+    height: 22px;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    width: 58px;
+    font-size: 8px;
+  }
+}
