@@ -94,8 +94,14 @@ async function collectProductUrls() {
     log('No se pudo consultar el catálogo público; se usará el sitemap como respaldo: ' + error.message);
   }
 
-  const sitemapUrls = await collectSitemapProductUrls(SITEMAP_URL);
-  log('URLs de producto detectadas en sitemap: ' + sitemapUrls.length);
+  let sitemapUrls = [];
+  try {
+    sitemapUrls = await collectSitemapProductUrls(SITEMAP_URL);
+    log('URLs de producto detectadas en sitemap: ' + sitemapUrls.length);
+  } catch (error) {
+    if (!publicUrls.length) throw error;
+    log('Sitemap no disponible; se conserva el catálogo público como fuente de descubrimiento: ' + error.message);
+  }
   return [...new Set([...publicUrls, ...sitemapUrls])];
 }
 
