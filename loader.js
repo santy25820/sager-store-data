@@ -336,7 +336,7 @@
   }
 
   // Datos técnicos LEGO: piezas, edad e instrucciones oficiales en cada ficha.
-  if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) {
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
     ready().then(function () {
       return loadCSS("sager-product-specs-css-v1", "productos/datos-lego.css");
     }).then(function () {
