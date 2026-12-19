@@ -142,7 +142,7 @@
       details.className = "sager-product-specs__details";
       var summary = document.createElement("summary");
       summary.className = "sager-product-specs__summary";
-      summary.textContent = links.length > 1 ? "Ver\u00A0" + links.length + "\u00A0manuales" : "Ver manual PDF";
+      summary.textContent = links.length > 1 ? "Ver " + links.length + " manuales" : "Ver manual PDF";
       details.appendChild(summary);
       instructionContent.appendChild(details);
       var linkList = document.createElement("div");
