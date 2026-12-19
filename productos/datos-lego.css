@@ -168,7 +168,7 @@
   .sager-product-specs__grid { gap: 7px; }
   .sager-product-specs__item { padding: 7px 6px; gap: 6px; }
   .sager-product-specs__icon { flex-basis: 28px; width: 28px; height: 28px; }
-  .sager-product-specs__label { font-size: 8px; }
+  .sager-product-specs__label { font-size: 9px; }
   .sager-product-specs__value { font-size: 18px; }
   .sager-product-specs__summary,
   .sager-product-specs__link { font-size: 9px; }
@@ -178,6 +178,6 @@
   .sager-product-specs__grid { gap: 4px; }
   .sager-product-specs__item { padding: 6px 4px; gap: 4px; }
   .sager-product-specs__icon { flex-basis: 22px; width: 22px; height: 22px; }
-  .sager-product-specs__label { font-size: 9px; }
+  .sager-product-specs__label { font-size: 8px; }
   .sager-product-specs__value { font-size: 15px; }
 }
