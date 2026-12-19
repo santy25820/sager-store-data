@@ -109,11 +109,24 @@ async function collectProductUrls() {
 function extractSetNumber(url) {
   try {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
-    // El número de set de Sager Store va al inicio del slug.
-    // No usar grupos numéricos posteriores: pueden pertenecer al nombre del producto.
-    const match = slug.match(/^(\d{3,8})(?:-|$)/);
-    return match?.[1] || null;
+    const tokens = slug.match(/\d{5,8}/g) || [];
+    if (!tokens.length) return null;
+
+    // Cuando Tienda Nube antepone un ID interno largo (normalmente 8 dígitos),
+    // priorizar el código LEGO que aparece después en el slug.
+    const startsWithNumericId = /^\d{8}-/.test(slug);
+    if (startsWithNumericId && tokens.length > 1) return tokens[1];
+
+    // En los demás casos, el primer bloque de 5 a 8 dígitos es el candidato.
+    return tokens[0];
   } catch { return null; }
+}
+
+function isNotApplicableProduct(url) {
+  try {
+    const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
+    return /(?:^|[-_])(llavero|peluche|libro|books?|novela|revista|mochila|bolso|bolsa|etiqueta-para-equipaje|cabeza-para-almacenamiento|cabeza-de-esqueleto|manta|lonchera|bol[ií]grafo|lapiz|botella|taza|ropa|camiseta|videojuego|playstation|nintendo-switch|xbox|control-remoto|bateria|fuente-de-alimentacion|motor-de-tren|vias?|cambios-de-agujas|hub|luz)(?:[-_]|$)/i.test(slug);
+  } catch { return false; }
 }
 
 async function discoverNumberFromPage(url) {
@@ -245,12 +258,18 @@ log('URLs de producto detectadas: ' + productUrls.length);
 
 const productsByNumber = new Map();
 const unresolved = [];
+const notApplicableUrls = [];
 for (const url of productUrls) {
+  if (isNotApplicableProduct(url)) {
+    notApplicableUrls.push(url);
+    continue;
+  }
   const number = extractSetNumber(url);
   if (number) {
     if (!productsByNumber.has(number)) productsByNumber.set(number, { number, url });
   } else unresolved.push(url);
 }
+log('Productos sin especificaciones de construcción por tipo de artículo: ' + notApplicableUrls.length);
 
 if (unresolved.length) {
   log('URLs sin número en el slug: ' + unresolved.length + '; intentando identificar SKU en la página.');
