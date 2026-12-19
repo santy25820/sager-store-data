@@ -412,3 +412,53 @@
     gap: 4px;
   }
 }
+
+
+/* Corrección óptica: desplazar el grupo hacia el centro real de cada tarjeta. */
+.sager-product-specs__item {
+  padding-left: 1px;
+  padding-right: 5px;
+}
+.sager-product-specs__item > .sager-product-specs__icon,
+.sager-product-specs__item > .sager-product-specs__content {
+  position: relative;
+  left: -2px;
+}
+@media (max-width: 991px) {
+  .sager-product-specs__item {
+    padding-left: 0;
+    padding-right: 5px;
+    gap: 2px;
+  }
+  .sager-product-specs__item > .sager-product-specs__icon,
+  .sager-product-specs__item > .sager-product-specs__content {
+    left: -3px;
+  }
+  .sager-product-specs__item--instructions > .sager-product-specs__content {
+    max-width: calc(100% - 24px);
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    width: 52px;
+    font-size: 8px;
+    letter-spacing: -.03em;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__icon {
+    flex-basis: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 600px) {
+  .sager-product-specs__item {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .sager-product-specs__item > .sager-product-specs__icon,
+  .sager-product-specs__item > .sager-product-specs__content {
+    left: 0;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    width: 58px;
+    font-size: 8px;
+  }
+}
