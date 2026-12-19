@@ -363,3 +363,52 @@
     max-width: calc(100% - 24px);
   }
 }
+
+
+/* Refinar proporciones y centrado, especialmente en tabletas. */
+.sager-product-specs__grid {
+  width: 92%;
+  max-width: 560px;
+  margin-right: auto;
+  margin-left: auto;
+  gap: 8px;
+}
+.sager-product-specs__item {
+  justify-content: center;
+  padding: 6px 3px;
+  gap: 4px;
+}
+.sager-product-specs__content,
+.sager-product-specs__item--instructions .sager-product-specs__content {
+  align-items: center;
+  text-align: center;
+}
+.sager-product-specs__label,
+.sager-product-specs__value {
+  text-align: center;
+}
+.sager-product-specs__item--instructions .sager-product-specs__label {
+  text-align: center;
+}
+@media (max-width: 991px) {
+  .sager-product-specs__grid {
+    width: 96%;
+    max-width: 500px;
+    gap: 6px;
+  }
+  .sager-product-specs__item {
+    padding: 6px 2px;
+    gap: 3px;
+  }
+}
+@media (max-width: 600px) {
+  .sager-product-specs__grid {
+    width: 100%;
+    gap: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .sager-product-specs__grid {
+    gap: 4px;
+  }
+}
