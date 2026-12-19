@@ -407,11 +407,6 @@
     gap: 5px;
   }
 }
-@media (max-width: 380px) {
-  .sager-product-specs__grid {
-    gap: 4px;
-  }
-}
 
 
 /* Corrección óptica: desplazar el grupo hacia el centro real de cada tarjeta. */
@@ -464,42 +459,35 @@
 }
 
 
-/* Ajustes exclusivos para tablets: equilibrar Edad y dar más espacio a Instrucciones. */
+/* Ajustes exclusivos para tablets: centrar Edad y simplificar Instrucciones. */
 @media (min-width: 601px) and (max-width: 991px) {
+  .sager-product-specs__item--age {
+    padding-left: 2px;
+    padding-right: 5px;
+  }
   .sager-product-specs__item--age > .sager-product-specs__icon,
   .sager-product-specs__item--age > .sager-product-specs__content {
-    left: 0;
-  }
-  .sager-product-specs__item--age {
-    padding-left: 5px;
-    padding-right: 2px;
+    left: -1px;
   }
 
   .sager-product-specs__item--instructions {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     align-content: center;
     justify-content: stretch;
-    column-gap: 4px;
-    row-gap: 3px;
+    column-gap: 0;
+    row-gap: 4px;
     padding: 5px 4px;
   }
   .sager-product-specs__item--instructions > .sager-product-specs__icon {
-    grid-column: 1;
-    grid-row: 2;
-    position: static;
-    width: 20px;
-    height: 20px;
-    flex: none;
-    justify-self: center;
-    align-self: center;
+    display: none;
   }
   .sager-product-specs__item--instructions > .sager-product-specs__content {
     display: contents;
   }
   .sager-product-specs__item--instructions .sager-product-specs__label {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 1;
     width: 100%;
     position: static;
@@ -509,7 +497,7 @@
   }
   .sager-product-specs__item--instructions .sager-product-specs__details,
   .sager-product-specs__item--instructions .sager-product-specs__unavailable {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
     align-self: center;
     justify-self: center;
