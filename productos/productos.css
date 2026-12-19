@@ -958,3 +958,17 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   object-fit: cover !important;
   object-position: center center !important;
 }
+
+/* PR32 | Descripción de producto alineada a la izquierda en móviles. */
+@media (max-width: 767px) {
+  [data-store^="product-description-"] > .user-content {
+    text-align: left !important;
+  }
+
+  [data-store^="product-description-"] > .user-content p,
+  [data-store^="product-description-"] > .user-content li,
+  [data-store^="product-description-"] > .user-content ul,
+  [data-store^="product-description-"] > .user-content ol {
+    text-align: left !important;
+  }
+}
