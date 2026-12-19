@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T23:58:31.545Z",
+  "updatedAt": "2026-12-19T23:59:11.036Z",
   "store": "Sager Store Ecuador",
-  "productCount": 823,
+  "productCount": 815,
   "lastRun": {
     "attempted": 4,
     "updated": 4,
@@ -19433,32 +19433,6 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/80123-barco-de-la-fiesta-de-la-primavera/"
     },
-    "2000414": {
-      "setNumber": "2000414",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:56:41.924Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/2000414-kit-de-introduccion-a-lego-serious-play-szu8f/"
-    },
-    "2000430": {
-      "setNumber": "2000430",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:56:42.122Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/2000430-kit-identidad-y-paisajes-de-lego-serious-play-sx4tz/"
-    },
     "2000431": {
       "setNumber": "2000431",
       "name": null,
@@ -19511,19 +19485,6 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/5006152-expositor-negro-para-8-minifiguras-c6w6m/"
     },
-    "5007213": {
-      "setNumber": "5007213",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T07:27:42.447Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5007213-how-to-build-lego-houses-hlnxw/"
-    },
     "5007524": {
       "setNumber": "5007524",
       "name": null,
@@ -19550,19 +19511,6 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/5007627-ferrari-daytona-sp3-the-sense-of-perfection-1i46r/"
     },
-    "5008315": {
-      "setNumber": "5008315",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:08.970Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5008315-visual-dictionary-u0x0p/"
-    },
     "5008982": {
       "setNumber": "5008982",
       "name": null,
@@ -19575,32 +19523,6 @@
       "checkedAt": "2026-12-19T19:54:10.865Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/5008982-kit-pen-pal-de-harry-potter-1eux2/"
-    },
-    "5009141": {
-      "setNumber": "5009141",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T07:27:33.042Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5009141-the-force-of-creativity-edicion-estandar-gxwwt/"
-    },
-    "5009217": {
-      "setNumber": "5009217",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:16.822Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5009217-lego-ninjago-dragons-rising-character-guide-gkz9o/"
     },
     "5009386": {
       "setNumber": "5009386",
@@ -19693,19 +19615,6 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/5010068-world-builder-1he7v/"
     },
-    "5010069": {
-      "setNumber": "5010069",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:56:43.562Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010069-a-visual-history-5bsvs/"
-    },
     "5010070": {
       "setNumber": "5010070",
       "name": null,
@@ -19732,19 +19641,6 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/5010071-skeleton-quest-4l48x/"
     },
-    "5010321": {
-      "setNumber": "5010321",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:06.416Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010321-lego-minecraft-visual-dictionary-1shks/"
-    },
     "5010377": {
       "setNumber": "5010377",
       "name": null,
@@ -19767,7 +19663,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:58:31.545Z",
+      "checkedAt": "2026-12-19T23:59:11.016Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-dc-batman-adventures-in-gotham-city-1dk21/"
     },
@@ -19780,7 +19676,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:58:31.540Z",
+      "checkedAt": "2026-12-19T23:59:11.031Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/minecraft-dungeons-ii-deluxe-edition-play-station-5-fcts6/"
     },
@@ -19793,7 +19689,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:58:31.533Z",
+      "checkedAt": "2026-12-19T23:59:11.016Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/minecraft-dungeons-ii-deluxe-edition-x-box-series-x-s-kbshv/"
     },
@@ -19806,7 +19702,7 @@
       "age": null,
       "instructions": [],
       "status": "unavailable",
-      "checkedAt": "2026-12-19T23:58:31.533Z",
+      "checkedAt": "2026-12-19T23:59:11.036Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/marvel-rivals-jeff-the-land-shark/"
     }
@@ -19957,8 +19853,6 @@
     "11535",
     "11536",
     "11537",
-    "2000414",
-    "2000430",
     "2000431",
     "21034",
     "21042",
@@ -20287,13 +20181,9 @@
     "5004892",
     "5006151",
     "5006152",
-    "5007213",
     "5007524",
     "5007627",
-    "5008315",
     "5008982",
-    "5009141",
-    "5009217",
     "5009386",
     "5009387",
     "5009819",
@@ -20301,10 +20191,8 @@
     "5010054",
     "5010067",
     "5010068",
-    "5010069",
     "5010070",
     "5010071",
-    "5010321",
     "5010377",
     "60304",
     "60312",
