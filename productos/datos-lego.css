@@ -33,24 +33,26 @@
 }
 .sager-product-specs__item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: stretch;
   justify-content: flex-start;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
   min-height: 86px;
+  height: auto;
   padding: 12px;
   background: rgba(255, 255, 255, .045);
   border: 1px solid rgba(255, 255, 255, .08);
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
 }
 .sager-product-specs__item-top {
   display: flex;
-  flex-flow: row nowrap;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
   min-width: 0;
 }
 .sager-product-specs__icon {
@@ -70,7 +72,7 @@
 }
 .sager-product-specs__label {
   display: block;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   color: rgba(255, 255, 255, .72);
   font-size: 11px;
@@ -79,6 +81,7 @@
 }
 .sager-product-specs__value {
   display: block;
+  flex: 0 0 auto;
   max-width: 100%;
   min-width: 0;
   color: #fff;
@@ -92,8 +95,10 @@
   white-space: nowrap;
 }
 .sager-product-specs__details {
+  align-self: flex-end;
   min-width: 0;
   max-width: 100%;
+  flex: 0 1 auto;
 }
 .sager-product-specs__summary {
   display: inline-flex;
@@ -146,6 +151,7 @@
 }
 .sager-product-specs__link:hover { color: #ffd07a; }
 .sager-product-specs__unavailable {
+  align-self: flex-end;
   min-width: 0;
   color: rgba(255, 255, 255, .42);
   font-size: 11px;
@@ -166,7 +172,7 @@
 @media (max-width: 380px) {
   .sager-product-specs { padding: 10px 8px; }
   .sager-product-specs__grid { gap: 5px; }
-  .sager-product-specs__item { padding: 8px 5px; gap: 7px; }
+  .sager-product-specs__item { padding: 8px 5px; gap: 5px; }
   .sager-product-specs__item-top { gap: 4px; }
   .sager-product-specs__icon { flex-basis: 16px; width: 16px; height: 16px; }
   .sager-product-specs__label { font-size: 9px; }
