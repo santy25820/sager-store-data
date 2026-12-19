@@ -972,3 +972,74 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     text-align: left !important;
   }
 }
+
+
+/* PR32 | Mejorar la adaptabilidad de la columna de compra en tablets.
+   Mantiene la descripción expandible a ancho completo debajo de la ficha. */
+@media (min-width: 768px) and (max-width: 991px) {
+  [data-store^="product-info-"] .js-product-name {
+    font-size: clamp(20px, 2.7vw, 25px) !important;
+    line-height: 1.2 !important;
+  }
+
+  [data-store^="product-info-"] .price-container,
+  [data-store^="product-info-"] .js-price-container {
+    font-size: clamp(23px, 3vw, 29px) !important;
+    line-height: 1.15 !important;
+  }
+
+  [data-store^="product-info-"] .price-container .js-price-display,
+  [data-store^="product-info-"] .js-price-container .js-price-display {
+    font-size: inherit !important;
+  }
+
+  [data-store^="product-info-"] form.js-product-form {
+    margin-top: 16px !important;
+  }
+
+  [data-store^="product-info-"] form.js-product-form > .row.mb-3 {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+
+  [data-store^="product-info-"] .js-product-quantity-container {
+    flex: 0 0 31% !important;
+    width: 31% !important;
+    max-width: 31% !important;
+    padding-right: 8px !important;
+  }
+
+  [data-store^="product-info-"] .js-buy-button-container {
+    flex: 0 0 69% !important;
+    width: 69% !important;
+    max-width: 69% !important;
+    padding-left: 4px !important;
+  }
+
+  [data-store^="product-info-"] .js-buy-button-container .js-addtocart,
+  [data-store^="product-info-"] .js-buy-button-container .js-addtocart-placeholder,
+  [data-store^="product-info-"] .js-buy-button-container input[data-store="product-buy-button"],
+  [data-store^="product-info-"] .js-buy-button-container input[data-component="product.add-to-cart"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+    font-size: clamp(12px, 1.45vw, 14px) !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    box-sizing: border-box !important;
+  }
+
+  [data-store^="product-info-"] .form-quantity-product {
+    max-width: 100% !important;
+  }
+
+  [data-store^="product-info-"] .sager-import-notice {
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+  }
+}
