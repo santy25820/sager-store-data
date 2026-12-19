@@ -514,3 +514,40 @@
     text-align: center;
   }
 }
+
+
+/* Refinamiento por orientación: icono en tablets verticales y centrado de Piezas en horizontal. */
+@media (min-width: 601px) and (max-width: 768px) {
+  .sager-product-specs__item--instructions {
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 4px;
+    row-gap: 3px;
+  }
+  .sager-product-specs__item--instructions > .sager-product-specs__icon {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    position: static;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    justify-self: center;
+    align-self: center;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .sager-product-specs__item--instructions .sager-product-specs__details,
+  .sager-product-specs__item--instructions .sager-product-specs__unavailable {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 991px) {
+  .sager-product-specs__item--pieces > .sager-product-specs__icon,
+  .sager-product-specs__item--pieces > .sager-product-specs__content {
+    left: 0;
+  }
+}
