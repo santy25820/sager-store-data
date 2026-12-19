@@ -45,8 +45,10 @@ async function collectProductUrls(sitemapUrl, visited = new Set(), depth = 0) {
 function extractSetNumber(url) {
   try {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
-    const matches = slug.match(/\d{3,8}/g);
-    return matches?.at(-1) || null;
+    // El número de set de Sager Store va al inicio del slug.
+    // No usar grupos numéricos posteriores: pueden pertenecer al nombre del producto.
+    const match = slug.match(/^(\d{3,8})(?:-|$)/);
+    return match?.[1] || null;
   } catch { return null; }
 }
 
@@ -179,6 +181,25 @@ const catalog = await readExisting();
 const discovered = [...productsByNumber.values()];
 const discoveredNumbers = discovered.map(item => item.number).sort();
 const previousNumbers = Array.isArray(catalog.setNumbers) ? catalog.setNumbers : [];
+
+// Reindexar el catálogo anterior usando el número inicial de la URL del producto.
+// Esto elimina claves falsas como 101 para el set 43269 y conserva solo registros
+// cuyo número LEGO coincide con el producto detectado.
+const normalizedProducts = {};
+for (const [key, record] of Object.entries(catalog.products || {})) {
+  const canonical = record?.productUrl ? extractSetNumber(record.productUrl) : String(key);
+  if (!canonical || !productsByNumber.has(canonical)) continue;
+  if (record?.setNumber && String(record.setNumber) !== canonical) continue;
+  normalizedProducts[canonical] = {
+    ...record,
+    setNumber: canonical,
+    productUrl: productsByNumber.get(canonical).url
+  };
+}
+const normalizedChanged = Object.keys(normalizedProducts).length !== Object.keys(catalog.products || {}).length ||
+  Object.keys(normalizedProducts).some(key => !catalog.products[key]);
+catalog.products = normalizedProducts;
+
 const due = discovered
   .filter(item => isDue(catalog.products[item.number]))
   .sort((a, b) => {
@@ -205,7 +226,7 @@ await runPool(due, async item => {
 }, CONCURRENCY);
 
 const inventoryChanged = JSON.stringify(discoveredNumbers) !== JSON.stringify(previousNumbers);
-if (updated > 0 || inventoryChanged || catalog.productCount !== discovered.length) {
+if (updated > 0 || inventoryChanged || normalizedChanged || catalog.productCount !== discovered.length) {
   catalog.version = 1;
   catalog.updatedAt = new Date().toISOString();
   catalog.store = 'Sager Store Ecuador';
