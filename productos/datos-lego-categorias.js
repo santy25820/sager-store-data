@@ -130,9 +130,23 @@
   function applyCard(card) {
     if (!card || !card.matches || !card.matches(".js-item-product")) return;
     var number = productNumber(card);
-    if (!number) return;
 
-    if (!catalogReady) return;
+    // Algunas fichas de Tiendanube tienen slugs sin el número LEGO.
+    // En esos casos, identificar el producto por la URL guardada en el catálogo.
+    if (!number && catalogReady) {
+      var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
+      var path = link && normalizeProductPath(link.href);
+      if (path) {
+        Object.keys(products).some(function (key) {
+          if (normalizeProductPath(products[key] && products[key].productUrl) === path) {
+            number = key;
+            return true;
+          }
+          return false;
+        });
+      }
+    }
+    if (!number || !catalogReady) return;
     if (products[number] && (Number(products[number].pieces) > 0 || String(products[number].age || "").trim())) {
       renderCard(card, products[number]);
       return;
