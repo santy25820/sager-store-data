@@ -141,7 +141,7 @@
         return loadJS("sager-productos-js-v10", "productos/productos.js");
       })
       .then(function () {
-        if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) return;
+        if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) return;
         return loadCSS("sager-category-specs-css-v1", "productos/datos-lego-categorias.css")
           .catch(function (error) {
             console.warn("SAGER | No se pudo cargar el estilo de datos LEGO en tarjetas.", error);
