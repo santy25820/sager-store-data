@@ -587,7 +587,8 @@
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
     }
-    applyLabel(container, product && product.launchMonth ? product.launchMonth : null, "card", temporarilyOut);
+    // Las etiquetas de categorías se gestionan por separado leyendo el HTML público de cada ficha.
+    // Las fichas individuales conservan su lógica original en applyProductPage().
   }
 
   function applyCardsIn(root, products) {
