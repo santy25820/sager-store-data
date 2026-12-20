@@ -649,3 +649,285 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* Sager Store | Datos técnicos compactos: siempre una sola fila, también en móviles. */
+.sager-product-specs {
+  margin: 10px 0 14px;
+  padding: 9px 10px;
+  border-radius: 8px;
+}
+
+.sager-product-specs__heading {
+  margin-bottom: 7px;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+
+.sager-product-specs__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  max-width: none !important;
+  gap: 5px;
+  align-items: stretch;
+}
+
+.sager-product-specs__item,
+.sager-product-specs__item--instructions {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  gap: 4px;
+  padding: 5px 4px !important;
+  overflow: hidden;
+}
+
+.sager-product-specs__item > .sager-product-specs__icon,
+.sager-product-specs__item--instructions > .sager-product-specs__icon {
+  display: block !important;
+  position: static !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  left: auto !important;
+}
+
+.sager-product-specs__item > .sager-product-specs__content,
+.sager-product-specs__item--instructions > .sager-product-specs__content {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 0;
+  max-width: 100% !important;
+  gap: 2px;
+  position: static !important;
+  left: auto !important;
+  text-align: center;
+}
+
+.sager-product-specs__label {
+  width: 100%;
+  font-size: 8px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sager-product-specs__value {
+  font-size: 15px;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.sager-product-specs__details {
+  align-self: center !important;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sager-product-specs__summary,
+.sager-product-specs__item--instructions .sager-product-specs__summary {
+  display: block;
+  width: auto !important;
+  max-width: 100%;
+  font-size: 8px !important;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sager-product-specs__summary::after {
+  margin-left: 2px;
+  font-size: 10px;
+}
+
+.sager-product-specs__links {
+  gap: 5px;
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+.sager-product-specs__link {
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .sager-product-specs {
+    padding: 8px 7px;
+  }
+
+  .sager-product-specs__grid {
+    gap: 3px;
+  }
+
+  .sager-product-specs__item,
+  .sager-product-specs__item--instructions {
+    min-height: 39px;
+    gap: 2px;
+    padding: 4px 2px !important;
+  }
+
+  .sager-product-specs__item > .sager-product-specs__icon,
+  .sager-product-specs__item--instructions > .sager-product-specs__icon {
+    flex-basis: 15px !important;
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .sager-product-specs__label {
+    font-size: 7px;
+  }
+
+  .sager-product-specs__value {
+    font-size: 13px;
+  }
+
+  .sager-product-specs__summary,
+  .sager-product-specs__item--instructions .sager-product-specs__summary {
+    font-size: 7px !important;
+  }
+}
+
+
+/* Refinamiento visual: iconos proporcionados al contenido e instrucciones sin icono. */
+.sager-product-specs__item {
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 6px 7px !important;
+}
+
+.sager-product-specs__item > .sager-product-specs__icon {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  align-self: center;
+}
+
+.sager-product-specs__item > .sager-product-specs__content {
+  flex: 1 1 0 !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  min-width: 0;
+}
+
+.sager-product-specs__label,
+.sager-product-specs__value {
+  text-align: left !important;
+}
+
+.sager-product-specs__item--instructions > .sager-product-specs__icon {
+  display: none !important;
+}
+
+.sager-product-specs__item--instructions {
+  justify-content: center !important;
+  gap: 0 !important;
+  padding-right: 5px !important;
+  padding-left: 5px !important;
+}
+
+.sager-product-specs__item--instructions > .sager-product-specs__content {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.sager-product-specs__item--instructions .sager-product-specs__label,
+.sager-product-specs__item--instructions .sager-product-specs__summary {
+  text-align: center !important;
+}
+
+@media (max-width: 600px) {
+  .sager-product-specs__item {
+    gap: 5px !important;
+    padding-right: 4px !important;
+    padding-left: 4px !important;
+  }
+  .sager-product-specs__item > .sager-product-specs__icon {
+    flex-basis: 25px !important;
+    width: 25px !important;
+    height: 25px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .sager-product-specs__item {
+    gap: 3px !important;
+    padding-right: 2px !important;
+    padding-left: 2px !important;
+  }
+  .sager-product-specs__item > .sager-product-specs__icon {
+    flex-basis: 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+  }
+}
+
+
+/* Centrado real del conjunto icono + contenido en las tres tarjetas. */
+.sager-product-specs__item {
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.sager-product-specs__item > .sager-product-specs__content {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 36px) !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.sager-product-specs__item > .sager-product-specs__content .sager-product-specs__label,
+.sager-product-specs__item > .sager-product-specs__content .sager-product-specs__value {
+  width: auto;
+  text-align: center !important;
+}
+
+.sager-product-specs__item--instructions > .sager-product-specs__icon {
+  display: block !important;
+}
+
+.sager-product-specs__item--instructions > .sager-product-specs__content {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 36px) !important;
+}
+
+@media (min-width: 601px) and (max-width: 991px) {
+  .sager-product-specs__item--instructions > .sager-product-specs__icon {
+    display: none !important;
+  }
+  .sager-product-specs__item--instructions > .sager-product-specs__content {
+    max-width: 100% !important;
+  }
+}
+
+
+/* Microajuste óptico: desplazar el conjunto icono + texto ligeramente a la izquierda. */
+.sager-product-specs__item--pieces,
+.sager-product-specs__item--age {
+  padding-left: 3px !important;
+  padding-right: 9px !important;
+}
+
+@media (max-width: 600px) {
+  .sager-product-specs__item--pieces,
+  .sager-product-specs__item--age {
+    padding-left: 1px !important;
+    padding-right: 7px !important;
+  }
+}

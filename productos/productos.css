@@ -1030,3 +1030,12 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     height: 3px;
   }
 }
+
+/* Móvil | Evitar que el widget invisible de Facebook Comments ensanche la ficha. */
+@media (max-width: 767px) {
+  #single-product .fb-comments {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+}
