@@ -1199,3 +1199,42 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   top: auto !important;
   margin-top: 6px !important;
 }
+
+
+/* Solo fichas sin precio | Alineación real a la izquierda y compactación de espacios. */
+#single-product .js-product-form:has(.sager-no-price-notices) > .row.mb-3 {
+  margin-bottom: 0 !important;
+}
+
+#single-product .js-product-form:has(.sager-no-price-notices) .sager-no-price-notices {
+  margin-top: 4px !important;
+  margin-bottom: 0 !important;
+}
+
+#single-product .js-product-form:has(.sager-no-price-notices) .sager-no-price-import-notice {
+  display: inline-block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  margin: 0 auto 0 0 !important;
+  text-align: left !important;
+}
+
+#single-product .js-product-form:has(.sager-no-price-notices) .sager-no-price-shipping-column #sager-shipping-cost-notice {
+  display: flex !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  margin: 0 auto 0 0 !important;
+}
+
+#single-product .js-product-form:has(.sager-no-price-notices) .sager-no-price-shipping-column .sager-shipping-cost-notice__box {
+  justify-content: flex-start !important;
+  margin: 0 auto 0 0 !important;
+}
+
+#single-product .js-product-form:has(.sager-no-price-notices) .sager-no-price-shipping-column .sager-shipping-cost-notice__box span {
+  text-align: left !important;
+}
+
+#single-product .js-product-form:has(.sager-no-price-notices) > .sager-product-specs {
+  margin-top: 3px !important;
+}
