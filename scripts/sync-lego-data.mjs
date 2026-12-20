@@ -194,7 +194,7 @@ function isDue(record) {
   const checked = Date.parse(record.checkedAt);
   if (!Number.isFinite(checked)) return true;
   const ttl = record.status === 'ok' ? SUCCESS_TTL :
-    record.status === 'partial' ? PARTIAL_TTL : RETRY_TTL;
+    (record.status === 'partial' || record.status === 'pending_instructions') ? PARTIAL_TTL : RETRY_TTL;
   return now - checked >= ttl;
 }
 
@@ -230,6 +230,9 @@ async function lookupSet(setNumber) {
   const pieces = Number(data.setPieceCount) || null;
   const age = data.ageRating || null;
   const hasData = !!(pieces || age || instructions.length);
+  const status = pieces && age
+    ? (instructions.length ? 'ok' : 'pending_instructions')
+    : (hasData ? 'partial' : 'unavailable');
   return {
     setNumber: String(data.setNumber || setNumber),
     name: data.name || null,
@@ -238,7 +241,7 @@ async function lookupSet(setNumber) {
     pieces,
     age,
     instructions,
-    status: hasData ? (pieces && age && instructions.length ? 'ok' : 'partial') : 'unavailable',
+    status,
     checkedAt: new Date().toISOString(),
     source: 'LEGO'
   };
@@ -259,9 +262,9 @@ function mergeWithPreviousData(fresh, previous) {
   };
 
   const hasData = !!(merged.pieces || merged.age || merged.instructions.length);
-  merged.status = hasData
-    ? (merged.pieces && merged.age && merged.instructions.length ? 'ok' : 'partial')
-    : 'unavailable';
+  merged.status = merged.pieces && merged.age
+    ? (merged.instructions.length ? 'ok' : 'pending_instructions')
+    : (hasData ? 'partial' : 'unavailable');
   return merged;
 }
 
@@ -319,14 +322,23 @@ for (const [key, record] of Object.entries(catalog.products || {})) {
   const canonical = record?.productUrl ? extractSetNumber(record.productUrl) : String(key);
   if (!canonical || !productsByNumber.has(canonical)) continue;
   if (record?.setNumber && String(record.setNumber) !== canonical) continue;
+  const pieces = Number(record?.pieces) || null;
+  const age = record?.age || null;
+  const instructions = Array.isArray(record?.instructions) ? record.instructions : [];
+  const hasData = !!(pieces || age || instructions.length);
+  const status = pieces && age
+    ? (instructions.length ? 'ok' : 'pending_instructions')
+    : (hasData ? 'partial' : 'unavailable');
   normalizedProducts[canonical] = {
     ...record,
     setNumber: canonical,
-    productUrl: productsByNumber.get(canonical).url
+    productUrl: productsByNumber.get(canonical).url,
+    status
   };
 }
 const normalizedChanged = Object.keys(normalizedProducts).length !== Object.keys(catalog.products || {}).length ||
-  Object.keys(normalizedProducts).some(key => !catalog.products[key]);
+  Object.keys(normalizedProducts).some(key => !catalog.products[key] ||
+    catalog.products[key]?.status !== normalizedProducts[key]?.status);
 catalog.products = normalizedProducts;
 
 const due = discovered
