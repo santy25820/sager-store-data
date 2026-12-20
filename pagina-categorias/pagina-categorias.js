@@ -9,7 +9,7 @@
   // En /categorias/ usamos nuestro encabezado propio como único H1.
   document.querySelectorAll("h1").forEach((heading) => {
     if (root.contains(heading) || heading.closest("nav")) return;
-    const text = (heading.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es");
+    const text = (heading.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
     if (text === "categorías") heading.remove();
   });
 
