@@ -641,6 +641,8 @@
     Promise.all([fetchCatalog(), fetchAgotados()]).then(function (results) {
       var products = results[0];
       applyProductPage(products);
+      applyAvailabilityNotice();
+      applyShippingCostNotice();
       applyCardsIn(document, products);
     });
   }
