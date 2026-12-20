@@ -476,37 +476,43 @@
   // El aviso ocupa una fila real debajo del botón, sin transformaciones
   // que lo superpongan al botón ni al contenido siguiente.
   function applyShippingCostNotice() {
-    if (!isProductPage || document.getElementById("sager-shipping-cost-notice")) return;
+    if (!isProductPage) return;
 
     var buyButton = document.querySelector(".js-buy-button-container");
-    var row = buyButton && buyButton.closest(".row.mb-3");
-    if (!buyButton || !row) return;
+    if (!buyButton) return;
 
-    var notice = document.createElement("div");
-    notice.id = "sager-shipping-cost-notice";
-    // Detectar el selector dentro de esta ficha, no en tarjetas de productos relacionados.
+    // Reutilizar un aviso preexistente y volver a colocarlo si el tema reconstruyó el formulario.
+    var notice = document.getElementById("sager-shipping-cost-notice");
     var productForm = buyButton.closest("form");
     var hasQuantityColumn = !!(productForm &&
       productForm.querySelector(".js-product-quantity-container"));
+
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "sager-shipping-cost-notice";
+      var box = document.createElement("div");
+      box.className = "sager-shipping-cost-notice__box";
+      box.innerHTML =
+        '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M2 8h17v16H2z"></path>' +
+          '<path d="M19 14h6l5 5v5H19z"></path>' +
+          '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+          '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+          '<path d="M22 14v5h8"></path>' +
+        '</svg>' +
+        '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
+      notice.appendChild(box);
+    }
+
     notice.className = (hasQuantityColumn
       ? "col-8 offset-4 pl-md-0"
       : productNoticeColumnClasses(buyButton)) + " sager-shipping-cost-position";
     notice.dataset.sagerShippingCostNotice = "true";
 
-    var box = document.createElement("div");
-    box.className = "sager-shipping-cost-notice__box";
-    box.innerHTML =
-      '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M2 8h17v16H2z"></path>' +
-        '<path d="M19 14h6l5 5v5H19z"></path>' +
-        '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
-        '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
-        '<path d="M22 14v5h8"></path>' +
-      '</svg>' +
-      '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
-
-    notice.appendChild(box);
-    buyButton.insertAdjacentElement("afterend", notice);
+    // Asegurar que quede inmediatamente debajo del botón y dentro de su fila.
+    if (buyButton.nextElementSibling !== notice) {
+      buyButton.insertAdjacentElement("afterend", notice);
+    }
   }
 
   function applyProductPage(products) {
