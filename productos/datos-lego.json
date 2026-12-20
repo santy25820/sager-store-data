@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T00:36:24.485Z",
+  "updatedAt": "2026-12-20T00:47:41.384Z",
   "store": "Sager Store Ecuador",
-  "productCount": 800,
+  "productCount": 797,
   "lastRun": {
-    "attempted": 4,
-    "updated": 4,
+    "attempted": 1,
+    "updated": 1,
     "maxLookups": 300
   },
   "products": {
@@ -12977,6 +12977,19 @@
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-marvel-spider-man-3-logotipo-2-en-1-67022/"
     },
+    "67023": {
+      "setNumber": "67023",
+      "name": "Marvel Rivals: Jeff the Land Shark",
+      "year": "2027",
+      "theme": "LEGO® Marvel™",
+      "pieces": 495,
+      "age": "12+",
+      "instructions": [],
+      "status": "partial",
+      "checkedAt": "2026-12-20T00:47:41.383Z",
+      "source": "LEGO",
+      "productUrl": "https://sagerstore.mitiendanube.com/productos/marvel-rivals-jeff-the-land-shark/"
+    },
     "71043": {
       "setNumber": "71043",
       "name": "Hogwarts™ Castle",
@@ -19458,58 +19471,6 @@
       "checkedAt": "2026-12-19T19:53:57.480Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/5010377-lego-batman-el-legado-del-caballero-oscuro-playstation5-1j365/"
-    },
-    "360135881": {
-      "setNumber": "360135881",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-20T00:36:24.397Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-dc-batman-adventures-in-gotham-city-1dk21/"
-    },
-    "371131805": {
-      "setNumber": "371131805",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-20T00:36:24.350Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/minecraft-dungeons-ii-deluxe-edition-play-station-5-fcts6/"
-    },
-    "371131833": {
-      "setNumber": "371131833",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-20T00:36:24.485Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/minecraft-dungeons-ii-deluxe-edition-x-box-series-x-s-kbshv/"
-    },
-    "383567111": {
-      "setNumber": "383567111",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-20T00:36:24.434Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/marvel-rivals-jeff-the-land-shark/"
     }
   },
   "setNumbers": [
@@ -19776,10 +19737,6 @@
     "34104",
     "34105",
     "34106",
-    "360135881",
-    "371131805",
-    "371131833",
-    "383567111",
     "40460",
     "40478",
     "40518",
@@ -20052,6 +20009,7 @@
     "67012",
     "67021",
     "67022",
+    "67023",
     "71043",
     "71053",
     "71054",
