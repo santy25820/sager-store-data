@@ -1,0 +1,167 @@
+(function () {
+  "use strict";
+
+  // Este módulo solo complementa tarjetas de listados; las fichas individuales
+  // siguen utilizando productos/datos-lego.js sin modificaciones.
+  if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) return;
+  if (window.__SAGER_CATEGORY_SPECS__) return;
+  window.__SAGER_CATEGORY_SPECS__ = true;
+
+  var scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
+  var assetBase = scriptUrl.slice(0, scriptUrl.lastIndexOf("productos/"));
+  var catalogUrl = assetBase + "productos/datos-lego.json";
+  var apiBase = window.SAGER_CATALOGO_API || "";
+  var products = Object.create(null);
+  var pending = Object.create(null);
+  var requested = Object.create(null);
+
+  function productNumber(card) {
+    var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
+    if (!link) return null;
+    try {
+      var slug = new URL(link.href, window.location.origin).pathname.split("/").filter(Boolean).pop() || "";
+      var match = /^(\\d{3,8})(?:-|$)/.exec(slug);
+      return match ? match[1] : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function formatPieces(value) {
+    var number = Number(value);
+    return Number.isFinite(number) && number > 0
+      ? number.toLocaleString("es-EC") + " piezas"
+      : "";
+  }
+
+  function makeItem(kind, value) {
+    var item = document.createElement("span");
+    item.className = "sager-category-specs__item sager-category-specs__item--" + kind;
+
+    var icon = document.createElement("span");
+    icon.className = "sager-category-specs__icon";
+    icon.setAttribute("aria-hidden", "true");
+    item.appendChild(icon);
+
+    var text = document.createElement("span");
+    text.className = "sager-category-specs__value";
+    text.textContent = value;
+    item.appendChild(text);
+    return item;
+  }
+
+  function renderCard(card, product) {
+    if (!card || !product) return;
+    var description = card.querySelector(".item-description");
+    var name = description && description.querySelector(".js-item-name");
+    if (!description || !name) return;
+
+    var pieces = formatPieces(product.pieces);
+    var age = product.age === null || product.age === undefined ? "" : String(product.age).trim();
+    var existing = description.querySelector(":scope > .sager-category-specs");
+
+    if (!pieces && !age) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    var row = existing || document.createElement("div");
+    row.className = "sager-category-specs";
+    row.setAttribute("aria-label", "Edad recomendada y cantidad de piezas");
+
+    while (row.firstChild) row.removeChild(row.firstChild);
+    if (pieces) row.appendChild(makeItem("pieces", pieces));
+    if (age) row.appendChild(makeItem("age", age));
+
+    if (existing) {
+      if (existing.nextElementSibling !== name) name.parentNode.insertBefore(existing, name);
+    } else {
+      name.parentNode.insertBefore(row, name);
+    }
+  }
+
+  function loadWorkerProduct(number) {
+    if (!number || !apiBase) return Promise.resolve(null);
+    if (pending[number]) return pending[number];
+    if (requested[number]) return Promise.resolve(null);
+    requested[number] = true;
+
+    pending[number] = fetch(apiBase.replace(/\\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-cache"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (payload) {
+      return payload && payload.product ? payload.product : null;
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudieron completar los datos LEGO de la tarjeta " + number + ".", error);
+      return null;
+    }).then(function (product) {
+      delete pending[number];
+      return product;
+    });
+
+    return pending[number];
+  }
+
+  function applyCard(card) {
+    if (!card || !card.matches || !card.matches(".js-item-product")) return;
+    var number = productNumber(card);
+    if (!number) return;
+
+    if (products[number]) {
+      renderCard(card, products[number]);
+      return;
+    }
+
+    loadWorkerProduct(number).then(function (product) {
+      if (product) {
+        products[number] = product;
+        renderCard(card, product);
+      }
+    });
+  }
+
+  function applyWithin(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches(".js-item-product")) applyCard(root);
+    if (root.closest && root.closest(".js-item-product")) applyCard(root.closest(".js-item-product"));
+    root.querySelectorAll(".js-item-product").forEach(applyCard);
+  }
+
+  function start() {
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) applyWithin(node);
+        });
+      });
+    });
+    if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+
+    fetch(catalogUrl, {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-cache"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (catalog) {
+      products = catalog && catalog.products && typeof catalog.products === "object"
+        ? catalog.products
+        : Object.create(null);
+      applyWithin(document);
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo consultar el catálogo técnico de LEGO para las tarjetas.", error);
+      applyWithin(document);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
