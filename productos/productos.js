@@ -462,7 +462,8 @@
     if (!buyButton || !row) return;
 
     var notice = document.createElement("div");
-    notice.className = productNoticeColumnClasses(buyButton) + " sager-import-notice sager-product-import-notice";
+    // Sin selector de cantidad, el aviso ocupa solo el ancho de su contenido.
+    notice.className = "sager-import-notice sager-product-import-notice";
     notice.dataset.sagerProductImportNotice = "true";
     notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
     buyButton.insertAdjacentElement("beforebegin", notice);
@@ -479,7 +480,12 @@
 
     var notice = document.createElement("div");
     notice.id = "sager-shipping-cost-notice";
-    notice.className = productNoticeColumnClasses(buyButton) + " sager-shipping-cost-position";
+    // Con selector de cantidad, alinear el aviso debajo de la columna del botón.
+    // Sin selector (productos sin precio), utilizar todo el ancho disponible.
+    var hasQuantityColumn = !!document.querySelector(".js-product-quantity-container");
+    notice.className = (hasQuantityColumn
+      ? "col-8 offset-4 pl-md-0"
+      : "col-12") + " sager-shipping-cost-position";
     notice.dataset.sagerShippingCostNotice = "true";
 
     var box = document.createElement("div");
