@@ -14,7 +14,7 @@
     "/contacto", "/account/login", "/account/register"
   ]);
 
-  const cleanText = (value) => (value || "").replace(/\\s+/g, " ").trim();
+  const cleanText = (value) => (value || "").replace(/\s+/g, " ").trim();
 
   function getCategoryLinks() {
     const selectors = [
@@ -35,9 +35,9 @@
       if (!name || url.origin !== BASE) return;
       url.hash = "";
       url.search = "";
-      const path = url.pathname.replace(/\\/+$/, "") || "/";
+      const path = url.pathname.replace(/\/+$/, "") || "/";
       if (EXCLUDED_PATHS.has(path)) return;
-      if (/^\\/(account|productos)(\\/|$)/.test(path)) return;
+      if (/^\/(account|productos)(\/|$)/.test(path)) return;
       if (path.split("/").filter(Boolean).length !== 1) return;
       found.set(url.origin + path, { name, url: url.origin + path + "/" });
     });
@@ -55,7 +55,7 @@
     if (!img) return "";
     const srcset = img.getAttribute("srcset") || img.getAttribute("data-srcset") || "";
     const candidates = srcset.split(",").map((entry) => {
-      const parts = entry.trim().split(/\\s+/);
+      const parts = entry.trim().split(/\s+/);
       if (!parts[0]) return null;
       const width = parts[1] && parts[1].endsWith("w")
         ? parseInt(parts[1], 10) : 0;
