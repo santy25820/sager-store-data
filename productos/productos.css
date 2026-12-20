@@ -1043,8 +1043,11 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 
 /* Avisos de envío en la ficha: cada uno ocupa su propia fila del formulario. */
 .sager-product-import-notice {
-  width: fit-content;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: max-content;
   max-width: 100%;
+  box-sizing: border-box;
   margin: 0 0 8px;
   padding: 4px 6px;
   border: 1px solid #d9dedb;
@@ -1059,6 +1062,7 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 }
 
 .sager-shipping-cost-position {
+  align-self: flex-start;
   margin-top: 8px;
   transform: none !important;
 }
