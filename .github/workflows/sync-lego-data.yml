@@ -3,6 +3,7 @@ name: Actualizar datos LEGO de Sager Store
 on:
   push:
     branches:
+      - main
       - test/product-specs-automation
   workflow_dispatch:
   schedule:
