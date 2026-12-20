@@ -71,6 +71,7 @@
 #sager-categories-page .sager-categories__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
   gap: 22px;
 }
 #sager-categories-page .sager-category-card {
