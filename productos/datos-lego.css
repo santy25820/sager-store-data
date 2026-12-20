@@ -642,3 +642,10 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 105px), 1fr));
   }
 }
+
+/* Tablets: mantener las tres tarjetas de datos en una sola fila horizontal. */
+@media (min-width: 601px) and (max-width: 991px) {
+  .sager-product-specs__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
