@@ -544,50 +544,41 @@
   }
 
   function applyCard(card, products) {
-    if (!card || !card.matches || !card.matches('a[href*="/productos/"]')) return;
-    if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+    if (!card || !card.matches) return;
 
-    var path = getPathKey(card.href);
+    // En Morelia, la unidad real de cada producto es .js-item-product.
+    // También se admiten enlaces individuales para conservar compatibilidad.
+    var link = card.matches('a[href*="/productos/"]')
+      ? card
+      : card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
+    if (!link || link.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+
+    var path = getPathKey(link.href);
     var product = findCatalogProduct(products, path);
     var temporarilyOut = !!(path && AGOTADOS[path]);
 
-    // La tarjeta completa contiene tanto la imagen como el formulario
-    // nativo de compra en el listado de productos de Tienda Nube.
-    var productItem = card.closest(
-      ".js-product-item-private, .product-item, .js-product-container, .js-item-product"
-    ) || card;
+    var productItem = card.matches(".js-item-product")
+      ? card
+      : (link.closest(".js-item-product, .js-product-item-private, .product-item, .js-product-container") || card);
 
-    // Mostrar el plazo también en las tarjetas, justo encima del botón nativo.
+    // Mostrar el plazo encima del botón nativo, dentro de la tarjeta completa.
     var buyButton = productItem.querySelector(
       'input[data-component="product-list-item.add-to-cart"], button[data-component="product-list-item.add-to-cart"]'
     );
-    if (buyButton) {
-      var notice = productItem.querySelector(":scope .sager-card-import-notice");
-      if (!notice) {
-        notice = document.createElement("div");
-        notice.className = "sager-import-notice sager-card-import-notice";
-        notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
-        buyButton.insertAdjacentElement("beforebegin", notice);
-      }
+    if (buyButton && !productItem.querySelector(".sager-card-import-notice")) {
+      var notice = document.createElement("div");
+      notice.className = "sager-import-notice sager-card-import-notice";
+      notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
+      buyButton.insertAdjacentElement("beforebegin", notice);
     }
 
-    // La etiqueta de lanzamiento se coloca sobre la imagen solo cuando
-    // el producto tiene un mes de lanzamiento registrado en el catálogo.
-    var image = card.querySelector("img");
+    var image = link.querySelector("img");
     if (!image) return;
 
     var container = image.closest(
       ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
     );
-
-    if (
-      !container ||
-      container.tagName === "IMG" ||
-      !container.contains(image) ||
-      !productItem.contains(container)
-    ) {
-      return;
-    }
+    if (!container || !productItem.contains(container)) return;
 
     productItem.querySelectorAll(".sager-product-label--card").forEach(function (existing) {
       if (existing.parentElement !== container) existing.remove();
@@ -596,21 +587,30 @@
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
     }
-    if (product && product.launchMonth) {
-      applyLabel(container, product.launchMonth, "card", temporarilyOut);
-    } else {
-      applyLabel(container, null, "card", temporarilyOut);
-    }
+    applyLabel(container, product && product.launchMonth ? product.launchMonth : null, "card", temporarilyOut);
   }
 
   function applyCardsIn(root, products) {
     if (!root || !root.querySelectorAll) return;
 
-    if (root.matches && root.matches('a[href*="/productos/"]')) {
-      applyCard(root, products);
+    var cards = new Set();
+    function addCard(card) {
+      if (card && card.matches && card.matches(".js-item-product, a[href*='/productos/']")) {
+        cards.add(card);
+      }
     }
 
-    root.querySelectorAll('a[href*="/productos/"]').forEach(function (card) {
+    if (root.matches) {
+      addCard(root);
+      if (!root.matches(".js-item-product") && root.closest) addCard(root.closest(".js-item-product"));
+    }
+
+    root.querySelectorAll(".js-item-product").forEach(addCard);
+    root.querySelectorAll('a[href*="/productos/"]').forEach(function (link) {
+      if (!link.closest(".js-item-product")) addCard(link);
+    });
+
+    cards.forEach(function (card) {
       applyCard(card, products);
     });
   }
