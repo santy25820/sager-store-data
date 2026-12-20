@@ -488,7 +488,7 @@
     noticesColumns.appendChild(importColumn);
     noticesColumns.appendChild(shippingColumn);
     noticesRow.appendChild(noticesColumns);
-    buyButton.insertAdjacentElement("beforebegin", noticesRow);
+    buyButton.insertAdjacentElement("afterend", noticesRow);
   }
 
   // En fichas con precio se conserva la posición aprobada del aviso de costo.
