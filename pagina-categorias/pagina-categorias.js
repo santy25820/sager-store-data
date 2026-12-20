@@ -6,6 +6,13 @@
   if (!root || root.dataset.sagerLoaded === "true") return;
   root.dataset.sagerLoaded = "true";
 
+  // En /categorias/ usamos nuestro encabezado propio como único H1.
+  document.querySelectorAll("h1").forEach((heading) => {
+    if (root.contains(heading) || heading.closest("nav")) return;
+    const text = (heading.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es");
+    if (text === "categorías") heading.remove();
+  });
+
   const BASE = window.location.origin;
   const CACHE_KEY = "sager-categories-page-v1";
   const CACHE_TTL = 30 * 60 * 1000;
