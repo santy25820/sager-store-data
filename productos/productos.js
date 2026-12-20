@@ -429,47 +429,82 @@
   }
 
   function applyAvailabilityNotice() {
-    var buyContainer = document.querySelector(".js-buy-button-container");
-    if (!buyContainer) return;
+    var form = document.querySelector("#product_form.js-product-form");
+    var quantityContainer = form && form.querySelector(".js-product-quantity-container");
+    var buyContainer = form && form.querySelector(".js-buy-button-container");
+    if (!quantityContainer || !buyContainer || !buyContainer.parentElement) return;
 
-    var notices = buyContainer.querySelector(":scope > .sager-product-purchase-notices");
-    if (!notices) {
-      notices = document.createElement("div");
-      notices.className = "sager-product-purchase-notices";
-      notices.setAttribute("aria-label", "Información de envío");
+    var buyRow = buyContainer.parentElement;
+    if (!buyRow.contains(quantityContainer)) return;
+
+    // Mantener el aviso de plazo debajo del selector de cantidad.
+    var stock = quantityContainer.querySelector(
+      '[data-sager-import-notice="true"], .font-smallest.py-2.text-center.sager-card-import-notice'
+    ) || quantityContainer.querySelector(".font-smallest.py-2.text-center");
+
+    if (!stock) {
+      stock = document.createElement("div");
+      stock.className = "font-smallest py-2 text-center";
+      quantityContainer.appendChild(stock);
     }
 
-    var stock = document.querySelector(
-      ".js-product-quantity-container .font-smallest.py-2.text-center"
-    ) || notices.querySelector(".sager-card-import-notice");
+    stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    stock.classList.add("sager-import-notice", "sager-card-import-notice");
+    stock.dataset.sagerImportNotice = "true";
 
-    if (stock) {
-      stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
-      stock.classList.add("sager-import-notice", "sager-card-import-notice");
-      stock.dataset.sagerImportNotice = "true";
-      if (stock.parentElement !== notices) notices.appendChild(stock);
+    // La segunda tarjeta vive en una columna hermana; nunca dentro del contenedor del botón.
+    var column = buyRow.querySelector(":scope > #sager-shipping-cost-column");
+    if (!column) {
+      column = document.createElement("div");
+      column.id = "sager-shipping-cost-column";
+      column.className = "col-8 offset-4 pl-md-0";
     }
 
-    var cost = notices.querySelector(".sager-shipping-cost-notice");
+    var cost = column.querySelector(".sager-shipping-cost-notice");
     if (!cost) {
       cost = document.createElement("div");
       cost.className = "sager-shipping-cost-notice";
-      cost.textContent = "EL COSTO DE ENVÍO SE CALCULA AL PAGAR";
+      cost.setAttribute("role", "note");
       cost.setAttribute("aria-label", "El costo de envío se calcula al momento de pagar");
-      notices.appendChild(cost);
+      cost.innerHTML =
+        '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M2 8h17v16H2z"></path>' +
+          '<path d="M19 14h6l5 5v5H19z"></path>' +
+          '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+          '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+          '<path d="M22 14v5h8"></path>' +
+        '</svg>' +
+        '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
+      column.appendChild(cost);
     }
 
-    var placeholder = buyContainer.querySelector(":scope > .js-addtocart-placeholder");
-    var nativeButton = buyContainer.querySelector(
-      ':scope > input[data-store="product-buy-button"], :scope > input[data-component="product.add-to-cart"]'
+    if (column.parentElement !== buyRow || column.previousElementSibling !== buyContainer) {
+      buyContainer.insertAdjacentElement("afterend", column);
+    }
+
+    // Igualar ancho y alto de la tarjeta al botón y al aviso original, sin tocar sus estilos.
+    var button = buyContainer.querySelector(
+      'input[data-store="product-buy-button"], input[data-component="product.add-to-cart"]'
     );
-    var anchor = placeholder || nativeButton;
+    var placeholder = buyContainer.querySelector(":scope > .js-addtocart-placeholder");
+    var visibleButton = button && button.getBoundingClientRect().width
+      ? button
+      : placeholder;
+    var buttonWidth = visibleButton ? visibleButton.getBoundingClientRect().width : 0;
+    var noticeHeight = stock.getBoundingClientRect().height || 44;
 
-    if (anchor && notices.previousElementSibling !== anchor) {
-      anchor.insertAdjacentElement("afterend", notices);
-    } else if (!notices.parentElement) {
-      buyContainer.appendChild(notices);
+    if (buttonWidth > 0) {
+      cost.style.width = buttonWidth + "px";
+      cost.style.maxWidth = buttonWidth + "px";
     }
+    cost.style.height = noticeHeight + "px";
+    cost.style.minHeight = noticeHeight + "px";
+    cost.style.boxSizing = "border-box";
+
+    // Alinear por arriba ambas tarjetas, aunque el tema cambie el alto de sus columnas.
+    var verticalDifference =
+      column.getBoundingClientRect().top - stock.getBoundingClientRect().top;
+    column.style.transform = "translateY(" + (-verticalDifference) + "px)";
   }
 
   function applyProductPage(products) {
