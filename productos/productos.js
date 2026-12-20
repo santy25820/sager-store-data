@@ -448,7 +448,9 @@
       quantityContainer.appendChild(stock);
     }
 
-    stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    if (stock.textContent !== "ENVÍO DE 7 A 15 DÍAS") {
+      stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    }
     stock.classList.add("sager-import-notice", "sager-card-import-notice");
     stock.dataset.sagerImportNotice = "true";
 
