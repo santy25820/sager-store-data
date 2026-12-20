@@ -50,12 +50,15 @@
 
     cards.forEach(function (card) {
       var slider = card.querySelector(".js-product-item-slider-container-private.swiper-container");
-      if (!slider) return;
+      // Algunas tarjetas de Tienda Nube tienen una sola imagen y no crean un Swiper.
+      // La detección de proporción debe funcionar también en esos productos.
+      var imageHost = slider || card.querySelector(".js-item-image-padding") || card;
+      var imageSelector = slider
+        ? '.js-product-item-slider-slide-private[data-image-position="0"] img, .js-product-item-slider-slide-private img'
+        : ".js-product-item-image-private, .js-item-image-padding img";
 
       function classifyFirstCardImage() {
-        var firstImage = slider.querySelector(
-          '.js-product-item-slider-slide-private[data-image-position="0"] img'
-        ) || slider.querySelector(".js-product-item-slider-slide-private img");
+        var firstImage = imageHost.querySelector(imageSelector);
         if (!firstImage) return;
 
         // Usar primero las dimensiones reales y, antes de que termine la carga,
@@ -81,23 +84,25 @@
       }
 
       classifyFirstCardImage();
-      scheduleProductCardSliderRefresh(card);
+      if (slider) scheduleProductCardSliderRefresh(card);
 
-      if (slider.dataset.sagerLayoutObserved === "true") return;
-      slider.dataset.sagerLayoutObserved = "true";
+      if (imageHost.dataset.sagerLayoutObserved === "true") return;
+      imageHost.dataset.sagerLayoutObserved = "true";
 
-      // Las imágenes lazy pueden cambiar el tamaño/estado después de inicializar Swiper.
-      slider.addEventListener("load", function (event) {
-        if (event.target && event.target.tagName === "IMG") classifyFirstCardImage();
-        scheduleProductCardSliderRefresh(card);
+      // Las imágenes lazy pueden cambiar sus dimensiones al terminar de cargar.
+      imageHost.addEventListener("load", function (event) {
+        if (event.target && event.target.tagName === "IMG") {
+          classifyFirstCardImage();
+          if (slider) scheduleProductCardSliderRefresh(card);
+        }
       }, true);
 
       if ("ResizeObserver" in window) {
         var resizeObserver = new ResizeObserver(function () {
           classifyFirstCardImage();
-          scheduleProductCardSliderRefresh(card);
+          if (slider) scheduleProductCardSliderRefresh(card);
         });
-        resizeObserver.observe(slider);
+        resizeObserver.observe(imageHost);
       }
     });
   }
