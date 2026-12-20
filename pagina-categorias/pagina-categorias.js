@@ -14,7 +14,7 @@
     "/contacto", "/account/login", "/account/register"
   ]);
 
-  const cleanText = (value) => (value || "").replace(/\s+/g, " ").trim();
+  const cleanText = (value) => (value || "").replace(/\\s+/g, " ").trim();
 
   function getCategoryLinks() {
     const selectors = [
@@ -35,9 +35,9 @@
       if (!name || url.origin !== BASE) return;
       url.hash = "";
       url.search = "";
-      const path = url.pathname.replace(/\/+$/, "") || "/";
+      const path = url.pathname.replace(/\\/+$/, "") || "/";
       if (EXCLUDED_PATHS.has(path)) return;
-      if (/^\/(account|productos)(\/|$)/.test(path)) return;
+      if (/^\\/(account|productos)(\\/|$)/.test(path)) return;
       if (path.split("/").filter(Boolean).length !== 1) return;
       found.set(url.origin + path, { name, url: url.origin + path + "/" });
     });
@@ -55,7 +55,7 @@
     if (!img) return "";
     const srcset = img.getAttribute("srcset") || img.getAttribute("data-srcset") || "";
     const candidates = srcset.split(",").map((entry) => {
-      const parts = entry.trim().split(/\s+/);
+      const parts = entry.trim().split(/\\s+/);
       if (!parts[0]) return null;
       const width = parts[1] && parts[1].endsWith("w")
         ? parseInt(parts[1], 10) : 0;
@@ -128,6 +128,52 @@
         categories
       }));
     } catch (_) {}
+  }
+
+  function syncPlaceholderHeights(grid) {
+    const rows = new Map();
+
+    [...grid.children].forEach((card) => {
+      if (card.hidden) return;
+      const top = Math.round(card.getBoundingClientRect().top);
+      if (!rows.has(top)) rows.set(top, []);
+      rows.get(top).push(card);
+    });
+
+    rows.forEach((cards) => {
+      const imageHeights = cards
+        .filter((card) => card.querySelector(".sager-category-card__media img"))
+        .map((card) => card.querySelector(".sager-category-card__media").getBoundingClientRect().height)
+        .filter((height) => height > 0);
+      const rowHeight = imageHeights.length
+        ? Math.max(...imageHeights)
+        : 0;
+
+      cards.forEach((card) => {
+        const media = card.querySelector(".sager-category-card__media");
+        if (!media?.querySelector(".sager-category-card__placeholder")) return;
+        const targetHeight = rowHeight || media.getBoundingClientRect().width;
+        media.style.height = targetHeight > 0 ? targetHeight + "px" : "";
+      });
+    });
+  }
+
+  function observePlaceholderHeights(grid) {
+    const sync = () => syncPlaceholderHeights(grid);
+    sync();
+
+    grid.querySelectorAll(".sager-category-card__media img").forEach((img) => {
+      img.addEventListener("load", sync);
+      img.addEventListener("error", sync);
+    });
+
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(sync);
+      grid.querySelectorAll(".sager-category-card__media img").forEach((img) => {
+        observer.observe(img);
+      });
+    }
+    window.addEventListener("resize", sync, { passive: true });
   }
 
   function render(categories) {
@@ -207,10 +253,12 @@
       });
       empty.hidden = visible !== 0;
       count.textContent = visible + (visible === 1 ? " categoría" : " categorías");
+      syncPlaceholderHeights(grid);
     });
 
     section.append(intro, tools, grid, empty);
     root.appendChild(section);
+    observePlaceholderHeights(grid);
   }
 
   function renderError() {
