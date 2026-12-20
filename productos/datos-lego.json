@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T00:50:35.508Z",
+  "updatedAt": "2026-12-20T01:12:50.808Z",
   "store": "Sager Store Ecuador",
   "productCount": 791,
   "lastRun": {
@@ -2089,7 +2089,7 @@
       "pieces": 333,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.977Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-classic-jardin-flores-animales-11046/"
@@ -2102,7 +2102,7 @@
       "pieces": 40,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.648Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-princesa-bella-castillo-encantado-11088/"
@@ -2115,7 +2115,7 @@
       "pieces": 15,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.860Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-guarderia-animales-granja-11091/"
@@ -2128,7 +2128,7 @@
       "pieces": 80,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.124Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-parque-bomberos-camion-escalera-11092/"
@@ -2141,7 +2141,7 @@
       "pieces": 25,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.889Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-f1-f1-academy-coches-carreras-11093/"
@@ -2154,7 +2154,7 @@
       "pieces": 47,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.181Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-animales-granja-granero-tractor-11094/"
@@ -2167,7 +2167,7 @@
       "pieces": 61,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.070Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-animales-salvajes-bebes-3-en-1-11096/"
@@ -2180,7 +2180,7 @@
       "pieces": 21,
       "age": "1½+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.882Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-torre-hopsy-apilar-contar-11098/"
@@ -2193,7 +2193,7 @@
       "pieces": 16,
       "age": "1½+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.853Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-diversion-bano-animales-flotadores-11100/"
@@ -2206,7 +2206,7 @@
       "pieces": 23,
       "age": "2+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.651Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-duplo-aeropuerto-primera-vez-avion-11102/"
@@ -2583,7 +2583,7 @@
       "pieces": 133,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.811Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-gabbys-dollhouse-casas-gabby-doozie-11227/"
@@ -3114,7 +3114,7 @@
       "pieces": 3264,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.622Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-icons-torre-del-reloj-modular-11391/"
@@ -3127,7 +3127,7 @@
       "pieces": 1837,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.810Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"
@@ -3140,7 +3140,7 @@
       "pieces": 1417,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.538Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-icons-cachorro-bulldog-frances-11394/"
@@ -3487,7 +3487,7 @@
       "pieces": 633,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.020Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11515-ramo-de-peonias/"
@@ -3500,7 +3500,7 @@
       "pieces": 405,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.182Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11516-ramas-de-cerezo-en-flor/"
@@ -3513,7 +3513,7 @@
       "pieces": 274,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.544Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-botanicals-plantas-adorables-11518/"
@@ -3526,7 +3526,7 @@
       "pieces": 606,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.285Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11519-orquidea-silvestre/"
@@ -3539,7 +3539,7 @@
       "pieces": 650,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.042Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11522-ramo-de-flores-universo-pastel/"
@@ -3552,7 +3552,7 @@
       "pieces": 78,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.702Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11532-flores-de-ranunculo/"
@@ -3565,7 +3565,7 @@
       "pieces": 56,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.409Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11533-flores-de-malva/"
@@ -3578,7 +3578,7 @@
       "pieces": 57,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.729Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11534-flores-de-campanilla/"
@@ -3591,7 +3591,7 @@
       "pieces": 69,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.561Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11535-flores-de-guisante-de-olor/"
@@ -3604,7 +3604,7 @@
       "pieces": 75,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.465Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11536-flores-de-capuchina/"
@@ -3617,7 +3617,7 @@
       "pieces": 73,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.652Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/11537-flores-de-achicoria/"
@@ -4206,7 +4206,7 @@
       "pieces": 1226,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:54:14.064Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/21370-e-t-the-extra-terrestrial-19d1g/"
@@ -4745,7 +4745,7 @@
       "pieces": 66,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:10.572Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-ataque-en-el-bosque-21599/"
@@ -4758,7 +4758,7 @@
       "pieces": 175,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:10.296Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-ataque-esqueletos-fuerte-selva-21600/"
@@ -4771,7 +4771,7 @@
       "pieces": 205,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:10.377Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-casa-del-lobo-bebe-21601/"
@@ -4784,7 +4784,7 @@
       "pieces": 182,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:10.221Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-arena-combate-blaze-21602/"
@@ -4797,7 +4797,7 @@
       "pieces": 347,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.957Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-expedicion-cueva-pozo-mina-21603/"
@@ -4810,7 +4810,7 @@
       "pieces": 397,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:10.068Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-el-cerdo-21604/"
@@ -4823,7 +4823,7 @@
       "pieces": 433,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.946Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-fortaleza-del-nether-21605/"
@@ -4836,7 +4836,7 @@
       "pieces": 442,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:10.127Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minecraft-la-justa-del-castillo-21606/"
@@ -4849,7 +4849,7 @@
       "pieces": 9,
       "age": "1½+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:49.771Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30712-pastel-de-celebracion-x08vy/"
@@ -4862,7 +4862,7 @@
       "pieces": 23,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.853Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30713-restaurante-elegante-con-bingo-hadfc/"
@@ -4875,7 +4875,7 @@
       "pieces": 79,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.108Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30714-gato-naranja-1k24d/"
@@ -4888,7 +4888,7 @@
       "pieces": 71,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.135Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30717-divertido-esqueleto-de-halloween-8d94y/"
@@ -4901,7 +4901,7 @@
       "pieces": 48,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.242Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30719-piloto-de-go-kart-1wywl/"
@@ -4914,7 +4914,7 @@
       "pieces": 39,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.770Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30720-divertido-cumpleanos-musical-de-ariel-y-flounder-1jyjb/"
@@ -4927,7 +4927,7 @@
       "pieces": 46,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.531Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30722-casa-jardin-del-conejo-1knce/"
@@ -4940,7 +4940,7 @@
       "pieces": 42,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.015Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30724-la-oficina-de-dumbledore-con-harry-potter-6dk9m/"
@@ -4953,7 +4953,7 @@
       "pieces": 31,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:49.931Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30725-spider-man-vs-anti-venom-1men5/"
@@ -4966,7 +4966,7 @@
       "pieces": 35,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:49.910Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30726-bruce-wayne-y-el-traje-de-batman-9o1s8/"
@@ -4979,7 +4979,7 @@
       "pieces": 68,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.213Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30727-tie-avanzado-mini-construccion-1bdhu/"
@@ -4992,7 +4992,7 @@
       "pieces": 74,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.755Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30728-the-razor-crest-mini-construccion-90pl3/"
@@ -5005,7 +5005,7 @@
       "pieces": 46,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.541Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30729-bola-premier-e8mk4/"
@@ -5018,7 +5018,7 @@
       "pieces": 56,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.486Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30730-suministros-para-entrenadores-kl76g/"
@@ -5031,7 +5031,7 @@
       "pieces": 31,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:50.281Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/30732-conflicto-en-el-campamento-de-alex-bjzmp/"
@@ -5656,7 +5656,7 @@
       "pieces": 2903,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.517Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-art-vincent-van-gogh-almendro-en-flor-31222/"
@@ -6315,7 +6315,7 @@
       "pieces": 190,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.385Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-pinguinos-bebe-31395/"
@@ -6328,7 +6328,7 @@
       "pieces": 245,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.502Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-sirena-magica-31396/"
@@ -6341,7 +6341,7 @@
       "pieces": 274,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.187Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-caja-bento-kawaii-31397/"
@@ -6354,7 +6354,7 @@
       "pieces": 222,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.966Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-super-robot-meca-31398/"
@@ -6367,7 +6367,7 @@
       "pieces": 126,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.109Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-micro-nave-espacial-cibernetica-31399/"
@@ -6380,7 +6380,7 @@
       "pieces": 244,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.446Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-conejito-jugueton-31400/"
@@ -6393,7 +6393,7 @@
       "pieces": 326,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.609Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-guacamayo-tropical-31401/"
@@ -6406,7 +6406,7 @@
       "pieces": 244,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.169Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-monopatin-decorado-31403/"
@@ -6419,7 +6419,7 @@
       "pieces": 394,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.399Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-guitarra-rosa-31404/"
@@ -6432,7 +6432,7 @@
       "pieces": 231,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.202Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-creator-3-en-1-bonitas-mariposas-flor-31411/"
@@ -6445,7 +6445,7 @@
       "pieces": 146,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.763Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-cutelings-melodii-unicornia-musical-34101/"
@@ -6458,7 +6458,7 @@
       "pieces": 146,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.669Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-cutelings-sunnii-conejita-floral-34102/"
@@ -6471,7 +6471,7 @@
       "pieces": 135,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.651Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-cutelings-charlii-gatita-a-la-ultima-34103/"
@@ -6484,7 +6484,7 @@
       "pieces": 137,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.896Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-cutelings-swiftii-perrita-aventurera-34104/"
@@ -6497,7 +6497,7 @@
       "pieces": 139,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.834Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-cutelings-yummii-panda-picnic-34105/"
@@ -6510,7 +6510,7 @@
       "pieces": 149,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.925Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-cutelings-spriinkles-elefanta-cumpleanera-34106/"
@@ -7837,7 +7837,7 @@
       "pieces": 411,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:55.403Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/40976-leon-de-la-prosperidad/"
@@ -7850,7 +7850,7 @@
       "pieces": 380,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.419Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-harry-potter-figuras-harry-draco-hagrid-40992/"
@@ -7863,7 +7863,7 @@
       "pieces": 333,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.339Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-brickheadz-stitch-hawaiano-experimento-626-40993/"
@@ -7876,7 +7876,7 @@
       "pieces": 482,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.318Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-brickheadz-batman-10-aniversario-40994/"
@@ -7889,7 +7889,7 @@
       "pieces": 530,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.413Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-brickheadz-senor-de-los-anillos-heroes-villanos-40995/"
@@ -8748,7 +8748,7 @@
       "pieces": 48,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.617Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-maquinas-poderosas-serie-2-42243/"
@@ -8761,7 +8761,7 @@
       "pieces": 113,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.726Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-buggy-de-las-arenas-42244/"
@@ -8774,7 +8774,7 @@
       "pieces": 133,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.629Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-helicoptero-azul-42245/"
@@ -8787,7 +8787,7 @@
       "pieces": 320,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.850Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-monster-jam-classroom-crusher-42246/"
@@ -8800,7 +8800,7 @@
       "pieces": 249,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.856Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-monster-jam-dinospike-42247/"
@@ -8813,7 +8813,7 @@
       "pieces": 2689,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.375Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-ferrari-f80-42248/"
@@ -8826,7 +8826,7 @@
       "pieces": 410,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.596Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-monster-jam-grave-digger-wheelie-42249/"
@@ -8839,7 +8839,7 @@
       "pieces": 675,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.499Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-bmw-m-1000-rr-42250/"
@@ -8852,7 +8852,7 @@
       "pieces": 572,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.357Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-technic-sistema-solar-orbita-42254/"
@@ -9527,7 +9527,7 @@
       "pieces": 81,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.686Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-parque-juegos-bebes-panda-42706/"
@@ -9540,7 +9540,7 @@
       "pieces": 184,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.923Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-picnic-primaveral-conejitos-42708/"
@@ -9553,7 +9553,7 @@
       "pieces": 366,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.728Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-centro-atencion-juegos-mascotas-42709/"
@@ -9566,7 +9566,7 @@
       "pieces": 110,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.128Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-tienda-bolsos-complementos-42711/"
@@ -9579,7 +9579,7 @@
       "pieces": 225,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.848Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-desfile-moda-canina-42712/"
@@ -9592,7 +9592,7 @@
       "pieces": 94,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.712Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-furgoneta-donuts-42713/"
@@ -9605,7 +9605,7 @@
       "pieces": 158,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.916Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-cupcake-cumpleanos-42714/"
@@ -9618,7 +9618,7 @@
       "pieces": 372,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.410Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-tienda-chocolates-golosinas-42715/"
@@ -9631,7 +9631,7 @@
       "pieces": 212,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.051Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-casa-munecas-familiar-42717/"
@@ -9644,7 +9644,7 @@
       "pieces": 676,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.504Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-party-bus-amistad-42718/"
@@ -9657,7 +9657,7 @@
       "pieces": 843,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.626Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-centro-comercial-heartlake-city-42719/"
@@ -9670,7 +9670,7 @@
       "pieces": 313,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.045Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-cumpleanos-pijamas-42726/"
@@ -9683,7 +9683,7 @@
       "pieces": 711,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.333Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-friends-escuela-arte-diseno-heartlake-city-42728/"
@@ -10206,7 +10206,7 @@
       "pieces": 1006,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.168Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-editions-f1-calendario-carreras-2027-43057/"
@@ -10219,7 +10219,7 @@
       "pieces": 740,
       "age": "14+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.426Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-f1-ferrari-sf-26-43058/"
@@ -10232,7 +10232,7 @@
       "pieces": 712,
       "age": "14+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.282Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-f1-cadillac-mac-26-43059/"
@@ -11181,7 +11181,7 @@
       "pieces": 98,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.386Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-frozen-elsa-munecos-nieve-bailarines-43308/"
@@ -11194,7 +11194,7 @@
       "pieces": 97,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.107Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-frozen-olaf-bruni-bailarines-43309/"
@@ -11207,7 +11207,7 @@
       "pieces": 132,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.665Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-princess-mini-castillo-aurora-43310/"
@@ -11220,7 +11220,7 @@
       "pieces": 116,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.605Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-princess-mini-palacio-jasmine-43311/"
@@ -11233,7 +11233,7 @@
       "pieces": 117,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.446Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-princess-palacio-submarino-ariel-43313/"
@@ -11246,7 +11246,7 @@
       "pieces": 283,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.337Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-castillo-magico-mascotas-43314/"
@@ -11259,7 +11259,7 @@
       "pieces": 97,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.396Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-frozen-aventura-elsa-nokk-43315/"
@@ -11272,7 +11272,7 @@
       "pieces": 1044,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:04.978Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-la-dama-y-el-vagabundo-43324/"
@@ -11285,7 +11285,7 @@
       "pieces": 560,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.073Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-zootopia-judy-nick-43332/"
@@ -11298,7 +11298,7 @@
       "pieces": 1052,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:05.229Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-disney-pixar-monstruos-sa-sulley-mike-boo-43340/"
@@ -12595,7 +12595,7 @@
       "pieces": 70,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.179Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-furgoneta-reparto-60513/"
@@ -12608,7 +12608,7 @@
       "pieces": 62,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.254Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-camion-reciclaje-60514/"
@@ -12621,7 +12621,7 @@
       "pieces": 136,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.416Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-tuc-tuc-palomitas-60515/"
@@ -12634,7 +12634,7 @@
       "pieces": 79,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.667Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-avion-acrobatico-verde-60516/"
@@ -12647,7 +12647,7 @@
       "pieces": 107,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.964Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-volquete-buldocer-hormigonera-60517/"
@@ -12660,7 +12660,7 @@
       "pieces": 118,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.617Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-camion-todoterreno-monster-truck-60518/"
@@ -12673,7 +12673,7 @@
       "pieces": 215,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.682Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-camion-de-los-helados-60519/"
@@ -12686,7 +12686,7 @@
       "pieces": 309,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.697Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-autobus-turistico-panda-60520/"
@@ -12699,7 +12699,7 @@
       "pieces": 249,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.464Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-coche-carreras-vs-lancha-motora-60521/"
@@ -12712,7 +12712,7 @@
       "pieces": 99,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.889Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-f1-alpine-cadillac-coches-carreras-60526/"
@@ -12725,7 +12725,7 @@
       "pieces": 528,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.042Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-f1-williams-aston-martin-muro-boxes-60527/"
@@ -12738,7 +12738,7 @@
       "pieces": 1276,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.899Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-f1-camion-transporte-rb22-vcarb-haas-60528/"
@@ -12751,7 +12751,7 @@
       "pieces": 86,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.038Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-mercedes-amg-f1-60530/"
@@ -12764,7 +12764,7 @@
       "pieces": 103,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.688Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-persecucion-coche-policia-60532/"
@@ -12777,7 +12777,7 @@
       "pieces": 211,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.813Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-fuga-helicoptero-policia-60533/"
@@ -12790,7 +12790,7 @@
       "pieces": 563,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.798Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-camion-policia-coche-encubierto-60534/"
@@ -12803,7 +12803,7 @@
       "pieces": 1124,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.558Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-comisaria-policia-modular-60535/"
@@ -12816,7 +12816,7 @@
       "pieces": 1205,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.104Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-tren-electrico-alta-velocidad-60536/"
@@ -12829,7 +12829,7 @@
       "pieces": 263,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:03.378Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-lanzadera-espacial-interestelar-60539/"
@@ -12842,7 +12842,7 @@
       "pieces": 274,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.820Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-city-desfile-bomberos-policia-construccion-60541/"
@@ -12855,7 +12855,7 @@
       "pieces": 82,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.853Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-marvel-spider-man-vs-demogoblin-67001/"
@@ -12868,7 +12868,7 @@
       "pieces": 146,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.060Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-marvel-armadura-robotica-arana-escarlata-67002/"
@@ -12881,7 +12881,7 @@
       "pieces": 240,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.817Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-marvel-spider-man-vs-duende-verde-67004/"
@@ -12894,7 +12894,7 @@
       "pieces": 814,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.273Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/67005-doctor-strange-supreme-de-marvel-que-pasaria-si-1o4b0/"
@@ -12907,7 +12907,7 @@
       "pieces": 1261,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:52.837Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/67006-horizonte-de-marvel-j3ags/"
@@ -12920,7 +12920,7 @@
       "pieces": 672,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:52.770Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/67008-batmovil-y-pato-de-batman-regresa-1mnn8/"
@@ -12933,7 +12933,7 @@
       "pieces": 317,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:52.698Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/67009-batmovil-de-arkham-batman-1yycb/"
@@ -12946,7 +12946,7 @@
       "pieces": 1849,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:52.577Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/67012-arte-mural-portada-de-comic-de-the-joker-kh75a/"
@@ -12959,7 +12959,7 @@
       "pieces": 1421,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.571Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-marvel-doctor-doom-edicion-coleccionistas-67021/"
@@ -12972,7 +12972,7 @@
       "pieces": 480,
       "age": "12+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.860Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-marvel-spider-man-3-logotipo-2-en-1-67022/"
@@ -12985,7 +12985,7 @@
       "pieces": 495,
       "age": "12+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-20T00:47:41.383Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/marvel-rivals-jeff-the-land-shark/"
@@ -13066,7 +13066,7 @@
       "pieces": 9,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.563Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-minifiguras-serie-30-71054/"
@@ -13079,7 +13079,7 @@
       "pieces": 36,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.782Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-f1-coches-coleccionables-segunda-edicion-71055/"
@@ -13644,7 +13644,7 @@
       "pieces": 58,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:52.955Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/71873-spinner-cole-vs-cole-malvado-1pv6z/"
@@ -13657,7 +13657,7 @@
       "pieces": 153,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.056Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/71875-batalla-de-spinners-lloyd-vs-ras-njinj/"
@@ -13670,7 +13670,7 @@
       "pieces": 191,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.028Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-dragon-fuego-rojo-kai-71876/"
@@ -13683,7 +13683,7 @@
       "pieces": 365,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.067Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-jet-transformable-jay-71877/"
@@ -13696,7 +13696,7 @@
       "pieces": 491,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.084Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-meca-transformable-zane-71879/"
@@ -13709,7 +13709,7 @@
       "pieces": 108,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.010Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-moto-transformable-arin-71880/"
@@ -13722,7 +13722,7 @@
       "pieces": 370,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.289Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-coches-carreras-kai-71881/"
@@ -13735,7 +13735,7 @@
       "pieces": 757,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.256Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-gardoz-dragon-transformable-71882/"
@@ -13748,7 +13748,7 @@
       "pieces": 1282,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.824Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-botin-del-destino-71883/"
@@ -13761,7 +13761,7 @@
       "pieces": 1326,
       "age": "12+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.802Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-meca-demonio-oni-71887/"
@@ -13774,7 +13774,7 @@
       "pieces": 3495,
       "age": "14+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.261Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/71888-dojo-ninja-de-ivo/"
@@ -13787,7 +13787,7 @@
       "pieces": 733,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.236Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-ninjago-unidad-combate-meca-tierra-71889/"
@@ -13888,7 +13888,7 @@
       "pieces": 61,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.593Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72052-salto-de-tuberia-de-mario-afbri/"
@@ -13901,7 +13901,7 @@
       "pieces": 84,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.801Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72054-mario-kart-carrera-con-mario-yuwe0/"
@@ -13914,7 +13914,7 @@
       "pieces": 196,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.505Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72055-aventuras-de-mario-en-la-playa-16kg0/"
@@ -13927,7 +13927,7 @@
       "pieces": 104,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.115Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72056-mario-kart-carrera-entre-luigi-y-bowsy-19cce/"
@@ -13940,7 +13940,7 @@
       "pieces": 147,
       "age": "4+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.045Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72057-yoshi-en-la-casa-de-mario-zh9km/"
@@ -13953,7 +13953,7 @@
       "pieces": 409,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.309Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72058-mario-kart-carrera-caotica-de-bowser-oh4sj/"
@@ -13966,7 +13966,7 @@
       "pieces": 850,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.731Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72060-mario-de-fuego-en-el-castillo-de-bowser-k4yqj/"
@@ -13979,7 +13979,7 @@
       "pieces": 241,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:51.605Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/72061-luigi-de-fuego-contra-koopa-nj5l5/"
@@ -15278,7 +15278,7 @@
       "pieces": 885,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T07:27:31.796Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75426-smart-play-halcon-milenario-uq80n/"
@@ -16009,7 +16009,7 @@
       "pieces": 120,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.060Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-star-wars-microfighters-ala-x-luke-skywalker-75463/"
@@ -16022,7 +16022,7 @@
       "pieces": 160,
       "age": "5+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.290Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-star-wars-caza-jedi-anakin-skywalker-75464/"
@@ -16035,7 +16035,7 @@
       "pieces": 628,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.599Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75466-arte-mural-darth-vader-2-en-1/"
@@ -16048,7 +16048,7 @@
       "pieces": 3209,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.381Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75467-poster-cine-una-nueva-esperanza/"
@@ -16061,7 +16061,7 @@
       "pieces": 372,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.748Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75470-duelo-en-mustafar/"
@@ -16074,7 +16074,7 @@
       "pieces": 168,
       "age": "6+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:02.103Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-star-wars-pack-combate-endor-75476/"
@@ -16087,7 +16087,7 @@
       "pieces": 676,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.792Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75478-caza-estelar-rebelde-ala-y/"
@@ -16100,7 +16100,7 @@
       "pieces": 718,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.763Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75480-duelo-en-bespin/"
@@ -16113,7 +16113,7 @@
       "pieces": 981,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.894Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75482-minifigura-gigante-luke-skywalker/"
@@ -16126,7 +16126,7 @@
       "pieces": 832,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:53.542Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75495-casco-soldado-asalto-arte-conceptual/"
@@ -17827,7 +17827,7 @@
       "pieces": 102,
       "age": "7+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.345Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-harry-potter-primer-encuentro-harry-dobby-76479/"
@@ -17840,7 +17840,7 @@
       "pieces": 545,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.538Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-harry-potter-privet-drive-76481/"
@@ -17853,7 +17853,7 @@
       "pieces": 738,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:01.627Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-harry-potter-sala-comun-gryffindor-76482/"
@@ -17866,7 +17866,7 @@
       "pieces": 773,
       "age": "8+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.595Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-harry-potter-primer-ano-castillo-hogwarts-76483/"
@@ -17879,7 +17879,7 @@
       "pieces": 771,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:07.331Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-harry-potter-expreso-hogwarts-anden-9-3-4-76487/"
@@ -18212,7 +18212,7 @@
       "pieces": 1103,
       "age": "14+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.343Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-fortnite-b-1000-banano-77084/"
@@ -18225,7 +18225,7 @@
       "pieces": 193,
       "age": "14+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:06.442Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-fortnite-tacos-de-guaco-77088/"
@@ -18702,7 +18702,7 @@
       "pieces": 230,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.099Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-ferrari-sf-26-f1-77267/"
@@ -18715,7 +18715,7 @@
       "pieces": 203,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.305Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-red-bull-racing-rb22-f1-77268/"
@@ -18728,7 +18728,7 @@
       "pieces": 198,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.004Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-mclaren-mcl40-f1-77269/"
@@ -18741,7 +18741,7 @@
       "pieces": 216,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.501Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-mercedes-amg-petronas-w17-77270/"
@@ -18754,7 +18754,7 @@
       "pieces": 199,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.420Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-aston-martin-amr26-f1-77271/"
@@ -18767,7 +18767,7 @@
       "pieces": 231,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.645Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-williams-fw48-f1-77272/"
@@ -18780,7 +18780,7 @@
       "pieces": 206,
       "age": "18+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.437Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-visa-cash-app-rb-vcarb-03-77273/"
@@ -18793,7 +18793,7 @@
       "pieces": 212,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.735Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-alpine-a526-f1-77274/"
@@ -18806,7 +18806,7 @@
       "pieces": 209,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.239Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-haas-vf-26-f1-77275/"
@@ -18819,7 +18819,7 @@
       "pieces": 215,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.129Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-audi-revolut-r26-f1-77276/"
@@ -18832,7 +18832,7 @@
       "pieces": 212,
       "age": "10+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:08.532Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-cadillac-mac-26-f1-77277/"
@@ -18845,7 +18845,7 @@
       "pieces": 280,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T23:58:09.382Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-lamborghini-fenomeno-77280/"
@@ -19328,7 +19328,7 @@
       "pieces": 736,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:47.297Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/80120-salto-de-la-carpa-sobre-la-puerta-del-dragon-s59h2/"
@@ -19363,7 +19363,7 @@
       "pieces": 879,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.983Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/80122-pixiu-auspicioso-arbol-de-la-fortuna/"
@@ -19376,7 +19376,7 @@
       "pieces": 1529,
       "age": "9+",
       "instructions": [],
-      "status": "partial",
+      "status": "pending_instructions",
       "checkedAt": "2026-12-19T19:56:54.827Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/80123-barco-de-la-fiesta-de-la-primavera/"
