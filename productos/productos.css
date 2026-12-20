@@ -740,13 +740,16 @@ input[data-component="product.add-to-cart"] {
 
 
 /* Corrección de posición: botón original y placeholder comparten una única celda.
-   Así el estado de carga reemplaza al botón en el mismo sitio, nunca aparece a su lado. */
+   La columna se limita al ancho disponible para evitar desbordes por contenido largo. */
 .js-buy-button-container {
   display: grid !important;
-  grid-template-columns: max-content;
-  grid-template-rows: 44px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 44px auto;
   align-items: stretch;
   justify-items: stretch;
+  min-width: 0 !important;
+  max-width: 100%;
+  box-sizing: border-box;
   position: relative !important;
 }
 
@@ -1044,11 +1047,13 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 /* Sager Store | Avisos de plazo y cálculo de envío debajo del botón de compra. */
 .js-buy-button-container > .sager-product-purchase-notices {
   display: grid;
+  grid-column: 1;
+  grid-row: 2;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 7px;
-  clear: both;
   width: 100%;
+  min-width: 0;
   max-width: 100%;
   margin-top: 10px;
   box-sizing: border-box;
