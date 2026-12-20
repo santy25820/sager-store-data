@@ -1039,3 +1039,50 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     overflow: hidden !important;
   }
 }
+
+
+/* Aviso de cálculo de envío en la ficha: reproducción del diseño aprobado. */
+.sager-shipping-cost-position {
+  transform: translateY(-60px);
+}
+
+.sager-shipping-cost-notice__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 178.609px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  gap: 7px;
+  padding: 4px 8px;
+  border: 1px solid #d9dedb;
+  border-radius: 3px;
+  background: #292d30;
+  color: #fff;
+}
+
+.sager-shipping-cost-notice__box svg {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+}
+
+.sager-shipping-cost-notice__box span {
+  color: #fff;
+  font-size: 8px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .sager-shipping-cost-position {
+    transform: translateY(-60px);
+  }
+
+  .sager-shipping-cost-notice__box {
+    max-width: 100%;
+  }
+}
