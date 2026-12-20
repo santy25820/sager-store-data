@@ -1306,3 +1306,13 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   max-height: 44px !important;
   box-sizing: border-box !important;
 }
+
+
+/* Sager | Las etiquetas de estado deben quedar por encima de los slots de Tienda Nube. */
+.js-product-item-image-container-private > .sager-product-label--card,
+.product-item-image-container > .sager-product-label--card,
+.item-image-slider > .sager-product-label--card {
+  z-index: 120 !important;
+  position: absolute !important;
+  pointer-events: none !important;
+}
