@@ -1044,61 +1044,59 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 }
 
 
-/* Sager Store | Avisos de plazo y cálculo de envío debajo del botón de compra. */
-.js-buy-button-container > .sager-product-purchase-notices {
-  display: grid;
-  grid-column: 1;
-  grid-row: 2;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 7px;
-  width: 100%;
+/* Sager Store | Tarjetas de información de envío en dos columnas independientes. */
+#sager-shipping-cost-column {
   min-width: 0;
-  max-width: 100%;
-  margin-top: 10px;
-  box-sizing: border-box;
+  padding-left: 0;
 }
 
-.js-buy-button-container .sager-product-purchase-notices .sager-card-import-notice,
-.js-buy-button-container .sager-product-purchase-notices .sager-shipping-cost-notice {
+#sager-shipping-cost-column .sager-shipping-cost-notice {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-width: 0;
-  min-height: 43px;
+  gap: 7px;
+  width: 178.609px;
   max-width: 100%;
-  margin: 0 !important;
-  padding: 7px 6px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 8px;
   border: 1px solid #d9dedb;
   border-radius: 4px;
   background: #292d30;
-  color: #62c58a !important;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  line-height: 1.3;
-  text-align: center;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  color: #fff;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.js-buy-button-container .sager-product-purchase-notices .sager-shipping-cost-notice {
-  color: #e6e8e9 !important;
+#sager-shipping-cost-column .sager-shipping-cost-notice svg {
+  display: block;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  color: #fff;
+}
+
+#sager-shipping-cost-column .sager-shipping-cost-notice span {
+  display: block;
+  min-width: 0;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 480px) {
-  .js-buy-button-container > .sager-product-purchase-notices {
-    gap: 5px;
-    margin-top: 9px;
+  #sager-shipping-cost-column .sager-shipping-cost-notice {
+    gap: 7px;
+    height: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
   }
 
-  .js-buy-button-container .sager-product-purchase-notices .sager-card-import-notice,
-  .js-buy-button-container .sager-product-purchase-notices .sager-shipping-cost-notice {
-    min-height: 42px;
-    padding: 6px 4px;
+  #sager-shipping-cost-column .sager-shipping-cost-notice span {
     font-size: 8px;
-    letter-spacing: 0;
   }
 }
