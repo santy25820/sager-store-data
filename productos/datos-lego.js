@@ -177,7 +177,9 @@
     var form = document.querySelector("#product_form.js-product-form");
     if (!form) return false;
     var quantityContainer = form.querySelector(".js-product-quantity-container");
+    var buyButtonContainer = form.querySelector(".js-buy-button-container");
     var buyRow = quantityContainer && quantityContainer.closest(".row");
+    if (!buyRow && buyButtonContainer) buyRow = buyButtonContainer.closest(".row");
     if (!buyRow || !form.contains(buyRow)) return false;
     panel = createPanel(product);
     if (!panel) return true;
