@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T00:47:41.384Z",
+  "updatedAt": "2026-12-20T00:50:35.508Z",
   "store": "Sager Store Ecuador",
-  "productCount": 797,
+  "productCount": 791,
   "lastRun": {
-    "attempted": 1,
-    "updated": 1,
+    "attempted": 0,
+    "updated": 0,
     "maxLookups": 300
   },
   "products": {
@@ -19393,84 +19393,6 @@
       "checkedAt": "2026-12-19T19:56:42.003Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/2000431-connections-kit-1bs34/"
-    },
-    "5010054": {
-      "setNumber": "5010054",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:16.812Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010054-ultimate-ninja-1ryo3/"
-    },
-    "5010067": {
-      "setNumber": "5010067",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:16.606Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010067-world-builder-1y9cu/"
-    },
-    "5010068": {
-      "setNumber": "5010068",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:56:46.188Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010068-world-builder-1he7v/"
-    },
-    "5010070": {
-      "setNumber": "5010070",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:06.581Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010070-alex-vs-creeper-1bw5f/"
-    },
-    "5010071": {
-      "setNumber": "5010071",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:54:06.782Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010071-skeleton-quest-4l48x/"
-    },
-    "5010377": {
-      "setNumber": "5010377",
-      "name": null,
-      "year": null,
-      "theme": null,
-      "pieces": null,
-      "age": null,
-      "instructions": [],
-      "status": "unavailable",
-      "checkedAt": "2026-12-19T19:53:57.480Z",
-      "source": "LEGO",
-      "productUrl": "https://sagerstore.mitiendanube.com/productos/5010377-lego-batman-el-legado-del-caballero-oscuro-playstation5-1j365/"
     }
   },
   "setNumbers": [
@@ -19935,12 +19857,6 @@
     "45201",
     "45202",
     "45203",
-    "5010054",
-    "5010067",
-    "5010068",
-    "5010070",
-    "5010071",
-    "5010377",
     "60304",
     "60312",
     "60367",
