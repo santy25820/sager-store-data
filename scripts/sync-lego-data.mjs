@@ -128,7 +128,7 @@ function isNotApplicableProduct(url) {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
     // La familia 500xxxx corresponde a artículos LEGO de merchandising,
     // libros y accesorios, no a sets de construcción del catálogo técnico.
-    if (/^500\\d{4}-/i.test(slug)) return true;
+    if (/^500\d{4}-/i.test(slug)) return true;
     return /(?:^|[-_])(llavero|peluche|libro|books?|novela|revista|mochila|bolso|bolsa|etiqueta-para-equipaje|cabeza-para-almacenamiento|cabeza-de-esqueleto|manta|lonchera|bol[ií]grafo|lapiz|botella|taza|ropa|camiseta|videojuego|playstation|nintendo-switch|xbox|control-remoto|bateria|fuente-de-alimentacion|motor-de-tren|vias?|cambios-de-agujas|hub|luz|dictionary|guide|visual-history|character-guide|how-to-build|the-force-of-creativity|serious-play|baseplate|base-de-construccion|base-verde|base-gris|base-blanca|braille)(?:[-_]|$)/i.test(slug);
   } catch { return false; }
 }
