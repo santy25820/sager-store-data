@@ -428,21 +428,48 @@
     }
   }
 
+  // Reutilizar la misma columna Bootstrap del botón para alinear los avisos
+  // tanto si el producto tiene selector de cantidad como si no tiene precio.
+  function productNoticeColumnClasses(element) {
+    var classes = element ? Array.prototype.filter.call(element.classList, function (name) {
+      return /^(col|offset|pl|pr)(-|$)/.test(name);
+    }) : [];
+    return classes.length ? classes.join(" ") : "col-12";
+  }
+
   function applyAvailabilityNotice() {
     var stock = document.querySelector(
       ".js-product-quantity-container .font-smallest.py-2.text-center"
     );
-    if (!stock || stock.dataset.sagerImportNotice === "true") return;
 
-    // Marcar antes de modificar el DOM para que el observador no repita el trabajo.
-    stock.dataset.sagerImportNotice = "true";
-    if (stock.textContent !== "ENVÍO DE 7 A 15 DÍAS") {
-      stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    if (stock) {
+      if (stock.dataset.sagerImportNotice === "true") return;
+
+      // En productos con precio, mantener el aviso dentro de la columna de cantidad.
+      stock.dataset.sagerImportNotice = "true";
+      if (stock.textContent !== "ENVÍO DE 7 A 15 DÍAS") {
+        stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+      }
+      stock.classList.add("sager-import-notice", "sager-card-import-notice");
+      return;
     }
-    stock.classList.add("sager-import-notice", "sager-card-import-notice");
+
+    // Los productos sin precio no tienen selector de cantidad: crear el aviso
+    // como una fila propia inmediatamente encima del botón de consulta.
+    if (!isProductPage || document.querySelector("[data-sager-product-import-notice]")) return;
+    var buyButton = document.querySelector(".js-buy-button-container");
+    var row = buyButton && buyButton.closest(".row.mb-3");
+    if (!buyButton || !row) return;
+
+    var notice = document.createElement("div");
+    notice.className = productNoticeColumnClasses(buyButton) + " sager-import-notice sager-product-import-notice";
+    notice.dataset.sagerProductImportNotice = "true";
+    notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    buyButton.insertAdjacentElement("beforebegin", notice);
   }
 
-  // Aviso de cálculo del envío: conserva la posición y las dimensiones aprobadas.
+  // El aviso ocupa una fila real debajo del botón, sin transformaciones
+  // que lo superpongan al botón ni al contenido siguiente.
   function applyShippingCostNotice() {
     if (!isProductPage || document.getElementById("sager-shipping-cost-notice")) return;
 
@@ -452,7 +479,7 @@
 
     var notice = document.createElement("div");
     notice.id = "sager-shipping-cost-notice";
-    notice.className = "col-8 offset-4 pl-md-0 sager-shipping-cost-position";
+    notice.className = productNoticeColumnClasses(buyButton) + " sager-shipping-cost-position";
     notice.dataset.sagerShippingCostNotice = "true";
 
     var box = document.createElement("div");
