@@ -3,7 +3,7 @@
 
   // Este módulo solo complementa tarjetas de listados; las fichas individuales
   // siguen utilizando productos/datos-lego.js sin modificaciones.
-  if (/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) return;
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) return;
   if (window.__SAGER_CATEGORY_SPECS__) return;
   window.__SAGER_CATEGORY_SPECS__ = true;
 
@@ -14,13 +14,14 @@
   var products = Object.create(null);
   var pending = Object.create(null);
   var requested = Object.create(null);
+  var catalogReady = false;
 
   function productNumber(card) {
     var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
     if (!link) return null;
     try {
       var slug = new URL(link.href, window.location.origin).pathname.split("/").filter(Boolean).pop() || "";
-      var match = /^(\\d{3,8})(?:-|$)/.exec(slug);
+      var match = /^(\d{3,8})(?:-|$)/.exec(slug);
       return match ? match[1] : null;
     } catch (error) {
       return null;
@@ -58,7 +59,7 @@
 
     var pieces = formatPieces(product.pieces);
     var age = product.age === null || product.age === undefined ? "" : String(product.age).trim();
-    var existing = description.querySelector(":scope > .sager-category-specs");
+    var existing = description.querySelector(".sager-category-specs");
 
     if (!pieces && !age) {
       if (existing) existing.remove();
@@ -86,7 +87,7 @@
     if (requested[number]) return Promise.resolve(null);
     requested[number] = true;
 
-    pending[number] = fetch(apiBase.replace(/\\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
+    pending[number] = fetch(apiBase.replace(/\/+$/, "") + "/v1/sets/" + encodeURIComponent(number), {
       method: "GET",
       credentials: "omit",
       cache: "no-cache"
@@ -111,7 +112,8 @@
     var number = productNumber(card);
     if (!number) return;
 
-    if (products[number]) {
+    if (!catalogReady) return;
+    if (products[number] && (Number(products[number].pieces) > 0 || String(products[number].age || "").trim())) {
       renderCard(card, products[number]);
       return;
     }
@@ -152,9 +154,11 @@
       products = catalog && catalog.products && typeof catalog.products === "object"
         ? catalog.products
         : Object.create(null);
+      catalogReady = true;
       applyWithin(document);
     }).catch(function (error) {
       console.warn("SAGER | No se pudo consultar el catálogo técnico de LEGO para las tarjetas.", error);
+      catalogReady = true;
       applyWithin(document);
     });
   }
