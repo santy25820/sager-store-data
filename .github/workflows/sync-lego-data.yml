@@ -32,10 +32,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validar sintaxis de los módulos
+      - name: Validar sintaxis y estructura del proyecto
         run: |
-          node --check scripts/sync-lego-data.mjs
+          node --check loader.js
+          node --check productos/productos.js
           node --check productos/datos-lego.js
+          node --check scripts/sync-lego-data.mjs
+          node --check workers/catalogo/src/index.js
+          node -e "JSON.parse(require('node:fs').readFileSync('productos/datos-lego.json', 'utf8'))"
 
       - name: Consultar catálogo y datos oficiales LEGO
         run: node scripts/sync-lego-data.mjs
