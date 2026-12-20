@@ -931,3 +931,10 @@
     padding-right: 7px !important;
   }
 }
+
+
+/* Posición aprobada: subir el bloque de datos del set 74 px. */
+.sager-product-specs {
+  position: relative;
+  top: -74px;
+}
