@@ -915,3 +915,19 @@
     max-width: 100% !important;
   }
 }
+
+
+/* Microajuste óptico: centrar el conjunto icono + texto de Piezas y Edad. */
+.sager-product-specs__item--pieces,
+.sager-product-specs__item--age {
+  padding-left: 9px !important;
+  padding-right: 3px !important;
+}
+
+@media (max-width: 600px) {
+  .sager-product-specs__item--pieces,
+  .sager-product-specs__item--age {
+    padding-left: 7px !important;
+    padding-right: 1px !important;
+  }
+}
