@@ -429,14 +429,47 @@
   }
 
   function applyAvailabilityNotice() {
+    var buyContainer = document.querySelector(".js-buy-button-container");
+    if (!buyContainer) return;
+
+    var notices = buyContainer.querySelector(":scope > .sager-product-purchase-notices");
+    if (!notices) {
+      notices = document.createElement("div");
+      notices.className = "sager-product-purchase-notices";
+      notices.setAttribute("aria-label", "Información de envío");
+    }
+
     var stock = document.querySelector(
       ".js-product-quantity-container .font-smallest.py-2.text-center"
-    );
-    if (!stock || stock.dataset.sagerImportNotice === "true") return;
+    ) || notices.querySelector(".sager-card-import-notice");
 
-    stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
-    stock.classList.add("sager-import-notice", "sager-card-import-notice");
-    stock.dataset.sagerImportNotice = "true";
+    if (stock) {
+      stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+      stock.classList.add("sager-import-notice", "sager-card-import-notice");
+      stock.dataset.sagerImportNotice = "true";
+      if (stock.parentElement !== notices) notices.appendChild(stock);
+    }
+
+    var cost = notices.querySelector(".sager-shipping-cost-notice");
+    if (!cost) {
+      cost = document.createElement("div");
+      cost.className = "sager-shipping-cost-notice";
+      cost.textContent = "EL COSTO DE ENVÍO SE CALCULA AL PAGAR";
+      cost.setAttribute("aria-label", "El costo de envío se calcula al momento de pagar");
+      notices.appendChild(cost);
+    }
+
+    var placeholder = buyContainer.querySelector(":scope > .js-addtocart-placeholder");
+    var nativeButton = buyContainer.querySelector(
+      ':scope > input[data-store="product-buy-button"], :scope > input[data-component="product.add-to-cart"]'
+    );
+    var anchor = placeholder || nativeButton;
+
+    if (anchor && notices.previousElementSibling !== anchor) {
+      anchor.insertAdjacentElement("afterend", notices);
+    } else if (!notices.parentElement) {
+      buyContainer.appendChild(notices);
+    }
   }
 
   function applyProductPage(products) {
