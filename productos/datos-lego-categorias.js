@@ -44,6 +44,9 @@
     var icon = document.createElement("span");
     icon.className = "sager-category-specs__icon";
     icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = kind === "pieces"
+      ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2V8.2Z M4.3 8.3 12 12.5l7.7-4.2 M12 12.5V20 M8 6.1l8 4.2" /></svg>'
+      : '<svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 14.3 8l5.2.8-3.8 3.7.9 5.3-4.6-2.5-4.6 2.5.9-5.3-3.8-3.7L9.7 8 12 3.2Z" /></svg>';
     item.appendChild(icon);
 
     var text = document.createElement("span");
