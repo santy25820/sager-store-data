@@ -1,68 +1,46 @@
-/* Datos LEGO compactos para tarjetas de categorías y listados sobre fondo negro. */
+/* Especificaciones LEGO: iconografía SVG naranja y datos claros sobre fondo negro. */
 .sager-category-specs {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: nowrap;
-  column-gap: 14px;
+  gap: clamp(8px, 1.2vw, 14px);
   width: 100%;
-  min-height: 19px;
+  min-height: 20px;
   margin: 0 0 8px;
   color: #e5e5e5;
   font-size: 11px;
   line-height: 1.2;
   white-space: nowrap;
+  overflow: hidden;
 }
-
 .sager-category-specs__item {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   flex: 0 0 auto;
-  gap: 5px;
-  min-width: 0;
+  gap: 4px;
   white-space: nowrap;
 }
-
-.sager-category-specs__icon {
-  display: inline-block;
-  flex: 0 0 17px;
+.sager-category-specs__icon,
+.sager-category-specs__icon svg {
+  display: block;
   width: 17px;
   height: 17px;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  filter: brightness(0) saturate(100%) invert(57%) sepia(76%) saturate(1100%) hue-rotate(343deg) brightness(98%) contrast(94%);
-  opacity: 1;
 }
-
+.sager-category-specs__icon svg {
+  fill: none;
+  stroke: #f28c28;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .sager-category-specs__value {
   color: #e5e5e5 !important;
   font-weight: 650;
   white-space: nowrap;
 }
 
-/* Mantener alineadas las tarjetas aunque los nombres tengan distinta longitud. */
-.js-item-product {
-  display: flex !important;
-  align-items: stretch !important;
-}
-
-.js-item-product .js-product-container {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  min-width: 0;
-  height: 100% !important;
-}
-
-.js-item-product .item-description {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  min-width: 0;
-}
-
+/* Igualar únicamente el espacio reservado al título; conservar el layout nativo Morelia. */
 .js-item-product .item-description .js-item-name {
   display: -webkit-box !important;
   -webkit-box-orient: vertical;
@@ -72,32 +50,15 @@
   max-height: 3.6em;
   line-height: 1.2em !important;
 }
-
-.js-item-product .item-description .sager-category-specs {
-  flex: 0 0 auto;
-}
-
-.js-item-product .item-description .sager-card-import-notice {
-  margin-top: auto;
-}
-
-@media (max-width: 380px) {
-  .sager-category-specs {
-    column-gap: 8px;
-    font-size: 10px;
-  }
-
-  .sager-category-specs__icon {
-    flex-basis: 15px;
-    width: 15px;
-    height: 15px;
-  }
-}
-
 @media (min-width: 768px) {
   .js-item-product .item-description .js-item-name {
-    -webkit-line-clamp: 2;
-    min-height: 2.4em;
-    max-height: 2.4em;
+    -webkit-line-clamp: 3;
+    min-height: 3.6em;
+    max-height: 3.6em;
   }
+}
+@media (max-width: 380px) {
+  .sager-category-specs { gap: 7px; font-size: 10px; }
+  .sager-category-specs__icon,
+  .sager-category-specs__icon svg { width: 15px; height: 15px; }
 }
