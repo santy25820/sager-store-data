@@ -1,0 +1,50 @@
+/* Sager Store | Carrusel de productos similares en fichas individuales. */
+
+/* Ocultar únicamente la fila de flechas nativas de este carrusel. */
+.products-section-slider-controls-container:has(.js-swiper-related-prev):has(.js-swiper-related-next) {
+  display: none !important;
+}
+
+/* Barra de progreso con el mismo lenguaje visual de los carruseles de Sager. */
+.sager-related-products-progress {
+  position: relative;
+  width: 92px;
+  height: 3px;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .22);
+  pointer-events: none;
+}
+
+.sager-related-products-progress__segment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 19px;
+  height: 3px;
+  border-radius: 99px;
+  background: #f5a623;
+  will-change: transform, width;
+  transition: transform .35s ease, width .25s ease;
+}
+
+@media (max-width: 767px) {
+  .sager-related-products-progress {
+    width: 76px;
+    height: 2px;
+    margin-top: 9px;
+  }
+
+  .sager-related-products-progress__segment {
+    width: 16px;
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sager-related-products-progress__segment {
+    transition: none;
+  }
+}

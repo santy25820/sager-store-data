@@ -118,7 +118,7 @@
       return loadJS("sager-footer-js-v2", "checkout/footer.js");
     });
   }).then(function () {
-    return loadCSS("sager-general-css-v1", "general.css")
+    return loadCSS("sager-general-css-v5", "general.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS general de interfaz.", error);
       });
@@ -133,12 +133,12 @@
   }).then(function () {
     if (!hasProductContent() || isCheckoutPage()) return;
 
-    return loadCSS("sager-productos-css-v9", "productos/productos.css")
+    return loadCSS("sager-productos-css-v24", "productos/productos.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
       .then(function () {
-        return loadJS("sager-productos-js-v6", "productos/productos.js");
+        return loadJS("sager-productos-js-v10", "productos/productos.js");
       });
   }).then(function () {
     window[STATE_KEY] = "loaded";
@@ -147,6 +147,17 @@
     window[STATE_KEY] = "failed";
     console.error("SAGER | Error al cargar los módulos externos.", error);
   });
+
+  // Descripción expandible: solo en fichas individuales, debajo de la galería y los botones sociales.
+  if (window.location.pathname.indexOf("/productos/") === 0 && window.location.pathname.split("/").filter(Boolean).length === 2) {
+    ready().then(function () {
+      return loadCSS("sager-product-description-css-v1", "productos/descripcion-expandible.css");
+    }).then(function () {
+      return loadJS("sager-product-description-js-v1", "productos/descripcion-expandible.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la descripción expandible del producto.", error);
+    });
+  }
 
   // Acciones de compra: módulo visual independiente, sin alterar el checkout nativo.
   ready().then(function () {
@@ -157,11 +168,46 @@
     console.warn("SAGER | No se pudo cargar el módulo de acciones de compra.", error);
   });
 
+  // Sugerencias del buscador: separarlas del campo de texto únicamente en escritorio.
+  ready().then(function () {
+    return loadCSS("sager-search-suggestions-css-v2", "acciones-compra/buscador-sugerencias.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el ajuste de sugerencias del buscador.", error);
+  });
+
+  // Textura global LEGO: capa fija detrás del contenido, en todas las páginas.
+  ready().then(function () {
+    return loadCSS("sager-global-lego-texture-css-v1", "general/fondo-textura.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar la textura global de fondo.", error);
+  });
+
+  // Botón y panel opaco de filtros en categorías y resultados de búsqueda.
+  ready().then(function () {
+    return loadCSS("sager-category-filters-css-v2", "general/filtros-categorias.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
+  });
+
+  // Encabezado y banner de páginas de categoría: tarjeta visual independiente.
+  ready().then(function () {
+    return loadCSS("sager-category-detail-css-v6", "general/detalle-categoria.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el diseño del encabezado de categoría.", error);
+  });
+
   // Navegación de categorías: independiente de la cadena principal.
   ready().then(function () {
     return loadJS("sager-menu-categorias-js-v1", "pagina-categorias/menu-categorias.js");
   }).catch(function (error) {
     console.warn("SAGER | No se pudo actualizar el menú de categorías.", error);
+  });
+
+  // Migas de pan: añadir el acceso a la página central de categorías.
+  ready().then(function () {
+    return loadJS("sager-breadcrumbs-categories-js-v1", "navegacion/migas.js");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudieron actualizar las migas de pan.", error);
   });
 
   // Página central: solo se carga en /categorias/ y sus errores quedan aislados.
@@ -177,4 +223,127 @@
       console.warn("SAGER | No se pudo cargar la página central de categorías.", error);
     });
   }
+
+  // Categorías principales de la página de inicio: módulo aislado.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadJS("sager-home-main-categories-js-v1", "pagina-inicio/categorias-principales.js");
+    }).then(function () {
+      return loadCSS("sager-home-main-categories-css-v1", "pagina-inicio/categorias-principales.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el diseño de categorías principales.", error);
+    });
+  }
+
+  // Carrusel principal: indicador de progreso y navegación por teclado.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-slider-css-v2", "pagina-inicio/carrusel-principal.css");
+    }).then(function () {
+      return loadJS("sager-home-slider-js-v2", "pagina-inicio/carrusel-principal.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el módulo del carrusel principal.", error);
+    });
+  }
+  // Carrusel «Descubre Sager Store»: controles minimalistas y teclado exclusivo cuando está visible.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-discover-slider-css-v1", "pagina-inicio/carrusel-descubre.css");
+    }).then(function () {
+      return loadJS("sager-home-discover-slider-js-v1", "pagina-inicio/carrusel-descubre.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el carrusel Descubre Sager Store.", error);
+    });
+  }
+
+  // Producto destacado individual: título y ajuste del espacio inferior.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-single-featured-product-css-v2", "pagina-inicio/producto-destacado.css");
+    }).then(function () {
+      return loadJS("sager-home-single-featured-product-js-v1", "pagina-inicio/producto-destacado.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el módulo de producto destacado.", error);
+    });
+  }
+
+  // Título de productos destacados: conservar el diseño aprobado.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-featured-products-title-css-v2", "pagina-inicio/productos-destacados.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de productos destacados.", error);
+    });
+  }
+
+  // Título de novedades: mismo lenguaje visual que los títulos aprobados.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-new-products-title-css-v1", "pagina-inicio/productos-novedades.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de novedades.", error);
+    });
+  }
+
+  // Título promocional «Descubre Sager Store»: mismo lenguaje visual de la página de inicio.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadCSS("sager-home-discover-title-css-v1", "pagina-inicio/descubre-sager.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título Descubre Sager Store.", error);
+    });
+  }
+
+  // Título de testimonios: identifica el encabezado exacto y aplica su estilo independiente.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadJS("sager-home-testimonials-title-js-v1", "pagina-inicio/testimonios.js");
+    }).then(function () {
+      return loadCSS("sager-home-testimonials-title-css-v1", "pagina-inicio/testimonios.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el estilo del título de testimonios.", error);
+    });
+  }
+
+  // Carrusel adaptable de testimonios: 3 en escritorio, 2 en tablet y 1 en móvil.
+  if (window.location.pathname === "/") {
+    ready().then(function () {
+      return loadJS("sager-home-testimonials-carousel-js-v2", "pagina-inicio/carrusel-testimonios.js");
+    }).then(function () {
+      return loadCSS("sager-home-testimonials-carousel-css-v4", "pagina-inicio/carrusel-testimonios.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el carrusel de testimonios.", error);
+    });
+  }
+
+  // Fix de producto y título de ofertas: conservar módulos previos y cargar recursos desde este mismo commit.
+  // Título de ofertas: se carga independientemente de la ruta para cubrir variantes de la portada.
+  ready().then(function () {
+    return loadCSS("sager-home-sale-title-css-v3", "pagina-inicio/productos-ofertas.css");
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el estilo del título de ofertas.", error);
+  });
+
+  // Carrusel de productos relacionados: barra de progreso y teclado cuando la sección está visible.
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-related-products-slider-css-v1", "productos/carrusel-relacionados.css");
+    }).then(function () {
+      return loadJS("sager-related-products-slider-js-v1", "productos/carrusel-relacionados.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar el carrusel de productos similares.", error);
+    });
+  }
+
+  // Datos técnicos LEGO: piezas, edad e instrucciones oficiales en cada ficha.
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-product-specs-css-v1", "productos/datos-lego.css");
+    }).then(function () {
+      return loadJS("sager-product-specs-js-v1", "productos/datos-lego.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudieron cargar los datos técnicos LEGO.", error);
+    });
+  }
+
 })();

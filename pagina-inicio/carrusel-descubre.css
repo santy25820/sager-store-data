@@ -1,0 +1,50 @@
+/* Sager Store | Carrusel Descubre Sager Store. */
+
+/* Oculta la fila nativa de flechas y contador; se conserva la navegación interna de Swiper. */
+.js-swiper-banners-promotional-controls {
+  display: none !important;
+}
+
+/* Indicador minimalista: el segmento naranja recorre la línea según la imagen activa. */
+.sager-discover-slider-progress {
+  position: relative;
+  width: 92px;
+  height: 3px;
+  margin: 11px auto 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .22);
+  pointer-events: none;
+}
+
+.sager-discover-slider-progress__segment {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 19px;
+  height: 3px;
+  border-radius: 99px;
+  background: #f5a623;
+  will-change: transform;
+  transition: transform .35s ease;
+}
+
+@media (max-width: 767px) {
+  .sager-discover-slider-progress {
+    width: 76px;
+    height: 2px;
+    margin-top: 8px;
+  }
+
+  .sager-discover-slider-progress__segment {
+    width: 16px;
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sager-discover-slider-progress__segment {
+    transition: none;
+  }
+}

@@ -1,0 +1,55 @@
+/* Sager Store | Producto destacado individual de la página de inicio.
+   Los selectores están limitados a #single-product.home-product-main. */
+
+#single-product.sager-home-single-featured-product {
+  padding-top: 12px !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+#single-product .sager-home-single-featured-product__title {
+  position: relative;
+  display: table;
+  width: auto;
+  max-width: calc(100% - 24px);
+  margin: 0 auto 26px !important;
+  padding: 0 8px 13px !important;
+  color: #fff !important;
+  font-size: clamp(23px, 2.25vw, 31px) !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .015em;
+  text-align: center !important;
+  text-wrap: balance;
+}
+
+#single-product .sager-home-single-featured-product__title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 62px;
+  height: 3px;
+  border-radius: 2px;
+  background: #f5a623;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 680px) {
+  #single-product.sager-home-single-featured-product {
+    padding-top: 8px !important;
+  }
+
+  #single-product .sager-home-single-featured-product__title {
+    margin-bottom: 20px !important;
+    padding-bottom: 11px !important;
+    font-size: clamp(21px, 5.6vw, 25px) !important;
+    letter-spacing: .01em;
+  }
+
+  #single-product .sager-home-single-featured-product__title::after {
+    width: 52px;
+    height: 3px;
+  }
+}
