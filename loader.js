@@ -21,7 +21,7 @@
   var currentScript = document.currentScript;
   var scriptUrl = currentScript && currentScript.src ? currentScript.src : "";
   var BASE = scriptUrl.replace(/loader\.js(?:\?.*)?$/, "");
-  var CATALOGO_API = "https://sager-catalogo-pruebas.santy25820.workers.dev";
+  var CATALOGO_API = "https://sager-catalogo.santy25820.workers.dev";
 
   if (!BASE || BASE === scriptUrl) {
     window[STATE_KEY] = "failed";
