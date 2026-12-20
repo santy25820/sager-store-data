@@ -1062,8 +1062,11 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 }
 
 .sager-shipping-cost-position {
+  display: block !important;
   align-self: flex-start;
   margin-top: 8px;
+  visibility: visible !important;
+  opacity: 1 !important;
   transform: none !important;
 }
 
