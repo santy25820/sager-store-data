@@ -107,7 +107,6 @@
 }
 #sager-categories-page .sager-category-card__media:has(> .sager-category-card__placeholder) {
   display: grid;
-  aspect-ratio: 1 / 1;
   place-items: center;
 }
 #sager-categories-page .sager-category-card__placeholder {
@@ -177,9 +176,6 @@
   }
   #sager-categories-page .sager-category-card__media {
     border-radius: 6px 6px 0 0;
-  }
-  #sager-categories-page .sager-category-card__media:has(> .sager-category-card__placeholder) {
-    aspect-ratio: 1 / 1;
   }
   #sager-categories-page .sager-category-card__title {
     min-height: 52px;
