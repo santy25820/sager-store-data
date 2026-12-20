@@ -21,8 +21,10 @@
     if (!link) return null;
     try {
       var slug = new URL(link.href, window.location.origin).pathname.split("/").filter(Boolean).pop() || "";
-      var match = /^(\d{3,8})(?:-|$)/.exec(slug);
-      return match ? match[1] : null;
+      // Los slugs de Tienda Nube no siguen un formato único:
+      // algunos empiezan por el número y otros lo llevan al final.
+      var matches = slug.match(/\d{3,8}/g);
+      return matches && matches.length ? matches[matches.length - 1] : null;
     } catch (error) {
       return null;
     }
@@ -31,7 +33,7 @@
   function formatPieces(value) {
     var number = Number(value);
     return Number.isFinite(number) && number > 0
-      ? number.toLocaleString("es-EC") + " piezas"
+      ? number.toLocaleString("es-EC")
       : "";
   }
 
@@ -133,15 +135,29 @@
     if (!number) return;
 
     if (!catalogReady) return;
-    if (products[number] && (Number(products[number].pieces) > 0 || String(products[number].age || "").trim())) {
-      renderCard(card, products[number]);
+    var catalogProduct = products[number] || null;
+    var hasPieces = catalogProduct && Number(catalogProduct.pieces) > 0;
+    var hasAge = catalogProduct && String(catalogProduct.age || "").trim();
+
+    // Si el catálogo estático ya tiene ambos datos, no hace falta consultar el Worker.
+    if (hasPieces && hasAge) {
+      renderCard(card, catalogProduct);
       return;
     }
 
-    loadWorkerProduct(number).then(function (product) {
-      if (product) {
-        products[number] = product;
-        renderCard(card, product);
+    // Completar registros parciales o productos recién incorporados usando el Worker.
+    loadWorkerProduct(number).then(function (workerProduct) {
+      var merged = Object.assign({}, workerProduct || {}, catalogProduct || {});
+      if (!(Number(merged.pieces) > 0) && workerProduct && Number(workerProduct.pieces) > 0) {
+        merged.pieces = workerProduct.pieces;
+      }
+      if (!String(merged.age || "").trim() && workerProduct && String(workerProduct.age || "").trim()) {
+        merged.age = workerProduct.age;
+      }
+
+      if (Number(merged.pieces) > 0 || String(merged.age || "").trim()) {
+        products[number] = merged;
+        renderCard(card, merged);
       }
     });
   }
