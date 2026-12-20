@@ -108,22 +108,16 @@
     return card;
   }
   function createPanel(product) {
-    var section = document.createElement("section");
-    section.className = "sager-product-specs";
-    section.setAttribute("aria-label", "Datos técnicos del set LEGO");
-    var heading = document.createElement("h3");
-    heading.className = "sager-product-specs__heading";
-    heading.textContent = "DATOS DEL SET";
-    section.appendChild(heading);
-
-    var grid = document.createElement("div");
-    grid.className = "sager-product-specs__grid";
+    var cards = [];
     var pieces = Number(product.pieces);
-    grid.appendChild(makeCard("pieces", "Piezas",
-      Number.isFinite(pieces) && pieces > 0 ? pieces.toLocaleString("es-EC") : "—",
-      "pieces"));
-    grid.appendChild(makeCard("age", "Edad", product.age || "—",
-      "age"));
+    if (Number.isFinite(pieces) && pieces > 0) {
+      cards.push(makeCard("pieces", "Piezas", pieces.toLocaleString("es-EC"), "pieces"));
+    }
+
+    var age = product.age === null || product.age === undefined ? "" : String(product.age).trim();
+    if (age) {
+      cards.push(makeCard("age", "Edad", age, "age"));
+    }
 
     var instructions = Array.isArray(product.instructions) ? product.instructions : [];
     var links = instructions.map(function (item, index) {
@@ -135,16 +129,15 @@
       } : null;
     }).filter(Boolean);
 
-    var instructionCard = makeCard("instructions", "Instrucciones", null, "instructions");
-    var instructionContent = instructionCard.querySelector(".sager-product-specs__content");
     if (links.length) {
+      var instructionCard = makeCard("instructions", "Instrucciones", null, "instructions");
+      var instructionContent = instructionCard.querySelector(".sager-product-specs__content");
       var details = document.createElement("details");
       details.className = "sager-product-specs__details";
       var summary = document.createElement("summary");
       summary.className = "sager-product-specs__summary";
       summary.textContent = links.length > 1 ? "Ver " + links.length + " manuales" : "Ver manual PDF";
       details.appendChild(summary);
-      instructionContent.appendChild(details);
       var linkList = document.createElement("div");
       linkList.className = "sager-product-specs__links";
       links.forEach(function (item) {
@@ -159,13 +152,23 @@
         linkList.appendChild(link);
       });
       details.appendChild(linkList);
-    } else {
-      var unavailable = document.createElement("span");
-      unavailable.className = "sager-product-specs__unavailable";
-      unavailable.textContent = "No disponibles";
-      instructionContent.appendChild(unavailable);
+      instructionContent.appendChild(details);
+      cards.push(instructionCard);
     }
-    grid.appendChild(instructionCard);
+
+    if (!cards.length) return null;
+
+    var section = document.createElement("section");
+    section.className = "sager-product-specs";
+    section.setAttribute("aria-label", "Datos técnicos del set LEGO");
+    var heading = document.createElement("h3");
+    heading.className = "sager-product-specs__heading";
+    heading.textContent = "DATOS DEL SET";
+    section.appendChild(heading);
+
+    var grid = document.createElement("div");
+    grid.className = "sager-product-specs__grid";
+    cards.forEach(function (card) { grid.appendChild(card); });
     section.appendChild(grid);
     return section;
   }
@@ -177,6 +180,7 @@
     var buyRow = quantityContainer && quantityContainer.closest(".row");
     if (!buyRow || !form.contains(buyRow)) return false;
     panel = createPanel(product);
+    if (!panel) return true;
     buyRow.insertAdjacentElement("afterend", panel);
     return true;
   }
