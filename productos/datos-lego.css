@@ -875,3 +875,43 @@
     height: 22px !important;
   }
 }
+
+
+/* Centrado real del conjunto icono + contenido en las tres tarjetas. */
+.sager-product-specs__item {
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.sager-product-specs__item > .sager-product-specs__content {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 36px) !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+.sager-product-specs__item > .sager-product-specs__content .sager-product-specs__label,
+.sager-product-specs__item > .sager-product-specs__content .sager-product-specs__value {
+  width: auto;
+  text-align: center !important;
+}
+
+.sager-product-specs__item--instructions > .sager-product-specs__icon {
+  display: block !important;
+}
+
+.sager-product-specs__item--instructions > .sager-product-specs__content {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 36px) !important;
+}
+
+@media (min-width: 601px) and (max-width: 991px) {
+  .sager-product-specs__item--instructions > .sager-product-specs__icon {
+    display: none !important;
+  }
+  .sager-product-specs__item--instructions > .sager-product-specs__content {
+    max-width: 100% !important;
+  }
+}
