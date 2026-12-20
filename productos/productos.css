@@ -1105,10 +1105,16 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
 
 /* Solo fichas sin precio | Avisos de plazo y costo en la misma fila, antes de Consultar precio. */
 .sager-no-price-notices {
+  display: block !important;
+  width: 100%;
+  margin: 0 0 8px !important;
+}
+
+.sager-no-price-notices__row {
   display: flex !important;
   align-items: flex-start !important;
   width: 100%;
-  margin: 0 0 8px !important;
+  margin: 0 !important;
 }
 
 .sager-no-price-import-column,
