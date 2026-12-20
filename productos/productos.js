@@ -451,8 +451,11 @@
     if (!buyButton || !row) return;
 
     var noticesRow = document.createElement("div");
-    noticesRow.className = "row sager-no-price-notices";
+    noticesRow.className = "col-12 sager-no-price-notices";
     noticesRow.dataset.sagerNoPriceNotices = "true";
+
+    var noticesColumns = document.createElement("div");
+    noticesColumns.className = "row sager-no-price-notices__row";
 
     var importColumn = document.createElement("div");
     importColumn.className = "col-4 sager-no-price-import-column";
@@ -482,8 +485,9 @@
     shippingNotice.appendChild(box);
     shippingColumn.appendChild(shippingNotice);
 
-    noticesRow.appendChild(importColumn);
-    noticesRow.appendChild(shippingColumn);
+    noticesColumns.appendChild(importColumn);
+    noticesColumns.appendChild(shippingColumn);
+    noticesRow.appendChild(noticesColumns);
     buyButton.insertAdjacentElement("beforebegin", noticesRow);
   }
 
