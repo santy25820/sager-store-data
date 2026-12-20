@@ -434,15 +434,48 @@
     );
     if (!stock || stock.dataset.sagerImportNotice === "true") return;
 
-    stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
-    stock.classList.add("sager-import-notice", "sager-card-import-notice");
+    // Marcar antes de modificar el DOM para que el observador no repita el trabajo.
     stock.dataset.sagerImportNotice = "true";
+    if (stock.textContent !== "ENVÍO DE 7 A 15 DÍAS") {
+      stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    }
+    stock.classList.add("sager-import-notice", "sager-card-import-notice");
+  }
+
+  // Aviso de cálculo del envío: conserva la posición y las dimensiones aprobadas.
+  function applyShippingCostNotice() {
+    if (!isProductPage || document.getElementById("sager-shipping-cost-notice")) return;
+
+    var buyButton = document.querySelector(".js-buy-button-container");
+    var row = buyButton && buyButton.closest(".row.mb-3");
+    if (!buyButton || !row) return;
+
+    var notice = document.createElement("div");
+    notice.id = "sager-shipping-cost-notice";
+    notice.className = "col-8 offset-4 pl-md-0 sager-shipping-cost-position";
+    notice.dataset.sagerShippingCostNotice = "true";
+
+    var box = document.createElement("div");
+    box.className = "sager-shipping-cost-notice__box";
+    box.innerHTML =
+      '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M2 8h17v16H2z"></path>' +
+        '<path d="M19 14h6l5 5v5H19z"></path>' +
+        '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+        '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+        '<path d="M22 14v5h8"></path>' +
+      '</svg>' +
+      '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
+
+    notice.appendChild(box);
+    buyButton.insertAdjacentElement("afterend", notice);
   }
 
   function applyProductPage(products) {
     if (!isProductPage) return;
 
     applyAvailabilityNotice();
+    applyShippingCostNotice();
 
     var path = getPathKey(window.location.pathname);
     var product = products && path ? products[path] : null;
@@ -529,6 +562,7 @@
 
   function start() {
     applyAvailabilityNotice();
+    applyShippingCostNotice();
     observeProductCardSliders(document);
     attachProductGalleryKeyboard();
     attachProductGalleryControls();
