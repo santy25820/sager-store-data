@@ -572,11 +572,10 @@
       buyButton.insertAdjacentElement("beforebegin", notice);
     }
 
-    var image = link.querySelector("img");
-    if (!image) return;
-
-    var container = image.closest(
-      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
+    // En Morelia el contenedor de imagen envuelve el enlace y sus imágenes.
+    // Resolverlo desde el enlace evita depender de cuál imagen lazy esté cargada.
+    var container = link.closest(
+      ".js-product-item-image-container-private, .product-item-image-container, .item-image-slider, .item-image"
     );
     if (!container || !productItem.contains(container)) return;
 
@@ -665,3 +664,19 @@
     start();
   }
 })();
+
+/* Sager | Etiquetas de estado en la capa superior de la imagen Morelia. */
+.js-item-product .js-product-item-image-container-private {
+  position: relative !important;
+}
+.js-item-product .js-product-item-image-container-private > .sager-product-label--card {
+  position: absolute !important;
+  z-index: 200 !important;
+  top: 9px !important;
+  right: 9px !important;
+  left: auto !important;
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
