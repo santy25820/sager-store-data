@@ -31,7 +31,7 @@
   function formatPieces(value) {
     var number = Number(value);
     return Number.isFinite(number) && number > 0
-      ? number.toLocaleString("es-EC") + " piezas"
+      ? number.toLocaleString("es-EC")
       : "";
   }
 
