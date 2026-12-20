@@ -8,7 +8,7 @@
   row-gap: 5px;
   width: 100%;
   margin: 0 0 8px;
-  color: #555;
+  color: #e5e5e5;
   font-size: 11px;
   line-height: 1.2;
 }
@@ -30,7 +30,8 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  opacity: .82;
+  opacity: .95;
+  filter: brightness(0) saturate(100%) invert(61%) sepia(74%) saturate(1021%) hue-rotate(341deg) brightness(98%) contrast(94%);
 }
 
 .sager-category-specs__item--pieces .sager-category-specs__icon {
@@ -42,6 +43,7 @@
 }
 
 .sager-category-specs__value {
+  color: #e5e5e5 !important;
   font-weight: 600;
 }
 
