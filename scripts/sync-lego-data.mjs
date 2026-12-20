@@ -109,6 +109,10 @@ async function collectProductUrls() {
 function extractSetNumber(url) {
   try {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
+
+    // Excepción confirmada: Jeff the Land Shark corresponde al set LEGO 67023.
+    if (/^marvel-rivals-jeff-the-land-shark(?:-|$)/i.test(slug)) return '67023';
+
     const tokens = slug.match(/\d{5,}/g) || [];
     if (!tokens.length) return null;
 
@@ -129,7 +133,14 @@ function isNotApplicableProduct(url) {
     // La familia 500xxxx corresponde a artículos LEGO de merchandising,
     // libros y accesorios, no a sets de construcción del catálogo técnico.
     if (/^500\d{4}-/i.test(slug)) return true;
-    return /(?:^|[-_])(llavero|peluche|libro|books?|novela|revista|mochila|bolso|bolsa|etiqueta-para-equipaje|cabeza-para-almacenamiento|cabeza-de-esqueleto|manta|lonchera|bol[ií]grafo|lapiz|botella|taza|ropa|camiseta|videojuego|playstation|nintendo-switch|xbox|control-remoto|bateria|fuente-de-alimentacion|motor-de-tren|vias?|cambios-de-agujas|hub|luz|dictionary|guide|visual-history|character-guide|how-to-build|the-force-of-creativity|serious-play|baseplate|base-de-construccion|base-verde|base-gris|base-blanca|braille)(?:[-_]|$)/i.test(slug);
+
+    // Libro identificado manualmente: no tiene ficha técnica de set LEGO.
+    if (/^lego-dc-batman-adventures-in-gotham-city(?:-|$)/i.test(slug)) return true;
+
+    // Excluir videojuegos: no deben consultarse como sets LEGO.
+    if (/(?:^|[-_])(minecraft-dungeons|play-station|playstation|nintendo-switch|x-box|xbox|videojuego)(?:[-_]|$)/i.test(slug)) return true;
+
+    return /(?:^|[-_])(llavero|peluche|libro|books?|novela|revista|mochila|bolso|bolsa|etiqueta-para-equipaje|cabeza-para-almacenamiento|cabeza-de-esqueleto|manta|lonchera|bol[ií]grafo|lapiz|botella|taza|ropa|camiseta|control-remoto|bateria|fuente-de-alimentacion|motor-de-tren|vias?|cambios-de-agujas|hub|luz|dictionary|guide|visual-history|character-guide|how-to-build|the-force-of-creativity|serious-play|baseplate|base-de-construccion|base-verde|base-gris|base-blanca|braille)(?:[-_]|$)/i.test(slug);
   } catch { return false; }
 }
 
