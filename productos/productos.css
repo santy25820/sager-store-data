@@ -1039,3 +1039,61 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     overflow: hidden !important;
   }
 }
+
+
+/* Sager Store | Avisos de plazo y cálculo de envío debajo del botón de compra. */
+.js-buy-button-container > .sager-product-purchase-notices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 7px;
+  clear: both;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 10px;
+  box-sizing: border-box;
+}
+
+.js-buy-button-container .sager-product-purchase-notices .sager-card-import-notice,
+.js-buy-button-container .sager-product-purchase-notices .sager-shipping-cost-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 7px 6px;
+  border: 1px solid #d9dedb;
+  border-radius: 4px;
+  background: #292d30;
+  color: #62c58a !important;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.js-buy-button-container .sager-product-purchase-notices .sager-shipping-cost-notice {
+  color: #e6e8e9 !important;
+}
+
+@media (max-width: 480px) {
+  .js-buy-button-container > .sager-product-purchase-notices {
+    gap: 5px;
+    margin-top: 9px;
+  }
+
+  .js-buy-button-container .sager-product-purchase-notices .sager-card-import-notice,
+  .js-buy-button-container .sager-product-purchase-notices .sager-shipping-cost-notice {
+    min-height: 42px;
+    padding: 6px 4px;
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
