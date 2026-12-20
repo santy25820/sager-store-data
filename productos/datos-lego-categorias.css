@@ -2,7 +2,7 @@
 .sager-category-specs {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   column-gap: 14px;
   row-gap: 5px;
