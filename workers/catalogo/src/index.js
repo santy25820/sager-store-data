@@ -1,5 +1,5 @@
 const CATALOG_URL =
-  "https://raw.githubusercontent.com/santy25820/sager-store-data/test/product-specs-automation/productos/datos-lego.json";
+  "https://raw.githubusercontent.com/santy25820/sager-store-data/main/productos/datos-lego.json";
 const CACHE_KEY = new Request("https://sager-catalogo-cache.invalid/catalog.json");
 
 function corsHeaders(origin) {
