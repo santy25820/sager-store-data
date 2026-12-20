@@ -130,9 +130,9 @@ function extractSetNumber(url) {
 function isNotApplicableProduct(url) {
   try {
     const slug = new URL(url).pathname.split('/').filter(Boolean).at(-1) || '';
-    // La familia 500xxxx corresponde a artículos LEGO de merchandising,
-    // libros y accesorios, no a sets de construcción del catálogo técnico.
-    if (/^500\d{4}-/i.test(slug)) return true;
+    // Los códigos internos 500xxxx y 501xxxx corresponden a libros, merchandising
+    // y videojuegos, no a sets de construcción del catálogo técnico.
+    if (/^50[01]\d{4}-/i.test(slug)) return true;
 
     // Libro identificado manualmente: no tiene ficha técnica de set LEGO.
     if (/^lego-dc-batman-adventures-in-gotham-city(?:-|$)/i.test(slug)) return true;
