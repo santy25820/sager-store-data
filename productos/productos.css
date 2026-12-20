@@ -1084,3 +1084,20 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   }
 
 }
+
+
+/* Corrección móvil | Evitar que el iframe de Facebook Comments provoque overflow horizontal. */
+@media (max-width: 767px) {
+  #single-product .fb-comments > span {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  #single-product .fb-comments iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
