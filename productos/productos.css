@@ -1051,7 +1051,8 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 100%;
+  flex: 0 0 178.609px;
+  width: 178.609px;
   max-width: 178.609px;
   height: 44px;
   min-height: 44px;
@@ -1082,7 +1083,4 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
     transform: translateY(-60px);
   }
 
-  .sager-shipping-cost-notice__box {
-    max-width: 100%;
-  }
 }
