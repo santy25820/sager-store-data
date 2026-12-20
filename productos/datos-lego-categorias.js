@@ -67,12 +67,32 @@
     }
 
     var row = existing || document.createElement("div");
+    var expected = [];
+    if (pieces) expected.push({ kind: "pieces", value: pieces });
+    if (age) expected.push({ kind: "age", value: age });
+
+    // El módulo observa cambios del DOM. Si la fila ya contiene exactamente
+    // los datos correctos y está en su sitio, no debe tocarla: así evitamos
+    // que el observador reaccione indefinidamente a sus propias inserciones.
+    var unchanged = !!existing &&
+      existing.children.length === expected.length &&
+      expected.every(function (item, index) {
+        var child = existing.children[index];
+        var value = child.querySelector(".sager-category-specs__value");
+        return child.classList.contains("sager-category-specs__item--" + item.kind) &&
+          value && value.textContent === item.value;
+      }) &&
+      existing.nextElementSibling === name;
+
+    if (unchanged) return;
+
     row.className = "sager-category-specs";
     row.setAttribute("aria-label", "Edad recomendada y cantidad de piezas");
 
     while (row.firstChild) row.removeChild(row.firstChild);
-    if (pieces) row.appendChild(makeItem("pieces", pieces));
-    if (age) row.appendChild(makeItem("age", age));
+    expected.forEach(function (item) {
+      row.appendChild(makeItem(item.kind, item.value));
+    });
 
     if (existing) {
       if (existing.nextElementSibling !== name) name.parentNode.insertBefore(existing, name);
