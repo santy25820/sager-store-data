@@ -461,12 +461,16 @@
     var row = buyButton && buyButton.closest(".row.mb-3");
     if (!buyButton || !row) return;
 
+    var noticeColumn = document.createElement("div");
+    noticeColumn.className = productNoticeColumnClasses(buyButton);
+    noticeColumn.dataset.sagerProductImportNoticeColumn = "true";
+
     var notice = document.createElement("div");
-    // Sin selector de cantidad, el aviso ocupa solo el ancho de su contenido.
     notice.className = "sager-import-notice sager-product-import-notice";
     notice.dataset.sagerProductImportNotice = "true";
     notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
-    buyButton.insertAdjacentElement("beforebegin", notice);
+    noticeColumn.appendChild(notice);
+    buyButton.insertAdjacentElement("beforebegin", noticeColumn);
   }
 
   // El aviso ocupa una fila real debajo del botón, sin transformaciones
@@ -480,12 +484,13 @@
 
     var notice = document.createElement("div");
     notice.id = "sager-shipping-cost-notice";
-    // Con selector de cantidad, alinear el aviso debajo de la columna del botón.
-    // Sin selector (productos sin precio), utilizar todo el ancho disponible.
-    var hasQuantityColumn = !!document.querySelector(".js-product-quantity-container");
+    // Detectar el selector dentro de esta ficha, no en tarjetas de productos relacionados.
+    var productForm = buyButton.closest("form");
+    var hasQuantityColumn = !!(productForm &&
+      productForm.querySelector(".js-product-quantity-container"));
     notice.className = (hasQuantityColumn
       ? "col-8 offset-4 pl-md-0"
-      : "col-12") + " sager-shipping-cost-position";
+      : productNoticeColumnClasses(buyButton)) + " sager-shipping-cost-position";
     notice.dataset.sagerShippingCostNotice = "true";
 
     var box = document.createElement("div");
@@ -623,7 +628,10 @@
         });
       });
 
-      if (isProductPage) applyAvailabilityNotice();
+      if (isProductPage) {
+        applyAvailabilityNotice();
+        applyShippingCostNotice();
+      }
     });
 
     if (document.body) {
