@@ -134,7 +134,7 @@
   .sager-bricklink__figure { border-radius: 12px; }
 }
 /* Señal visual sobre la captura original: orienta al usuario hacia el menú de filtros. */
-.sager-bricklink__figure--filters { position: relative; }
+.sager-bricklink__figure.filters { position: relative; }
 .sager-bricklink__image-pointer {
   position: absolute;
   top: 27%;
