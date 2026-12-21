@@ -356,4 +356,16 @@
     });
   }
 
+  // Página Quiénes Somos: historia del fundador y diseño editorial propio.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/quienes-somos") {
+    ready().then(function () {
+      return loadCSS("sager-about-page-css-v1", "pagina-quienes-somos/quienes-somos.css");
+    }).then(function () {
+      return loadJS("sager-about-page-js-v1", "pagina-quienes-somos/quienes-somos.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Quiénes Somos.", error);
+    });
+  }
+
+
 })();
