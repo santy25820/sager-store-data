@@ -145,6 +145,7 @@
           figure(images.total, "Captura del resumen de compra de BrickLink donde aparecen Shipping Cost y Taxes", "Shipping Cost y Taxes", "Identifica el costo de envío interno y los impuestos que correspondan.") +
           '<div class="sager-bricklink__cost-grid"><article><span class="sager-bricklink__cost-label">SHIPPING COST</span><h3>Costo de envío</h3><p>Es el valor que cobra el vendedor por enviar los productos a la dirección configurada dentro de Estados Unidos o Europa.</p></article><article><span class="sager-bricklink__cost-label">TAXES</span><h3>Impuestos</h3><p>Son los impuestos aplicables a la compra según la ubicación y las condiciones de la operación. Pueden variar según el destino.</p></article></div>' +
           '<div class="sager-bricklink__formula"><span>Valor de los productos</span><b>+</b><span>Shipping Cost</span><b>+</b><span>Taxes aplicables</span><b>=</b><strong>Total de la compra en BrickLink</strong></div>' +
+          figure(images.checkout, "Captura del paso final de revisión de compra en BrickLink", "Revisa antes de finalizar", "Comprueba los datos y cargos que aparecen en esta pantalla. No confirmes el pedido ni realices el pago directamente en BrickLink; comparte primero tu selección con Sager Store.") +
           '<p class="sager-bricklink__body-note">Este total todavía no representa el precio final puesto en Ecuador. El traslado internacional y la importación se calculan por separado al preparar tu cotización con Sager Store.</p>' +
         '</section>' +
 
