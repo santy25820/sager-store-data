@@ -359,7 +359,7 @@
 
 
   // Página de preguntas frecuentes: navegación por temas y respuestas desplegables.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/preguntas-frecuentes") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/preguntas-frecuentes") {
     ready().then(function () {
       return loadCSS("sager-faq-page-css-v1", "pagina-preguntas-frecuentes/preguntas-frecuentes.css");
     }).then(function () {
@@ -370,7 +370,7 @@
   }
 
   // Página Quiénes Somos: historia del fundador y diseño editorial propio.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/quienes-somos") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/quienes-somos") {
     ready().then(function () {
       return loadCSS("sager-about-page-css-v1", "pagina-quienes-somos/quienes-somos.css");
     }).then(function () {
@@ -380,8 +380,9 @@
     });
   }
 
+
   // Página Cómo Comprar: guía visual de seis pasos, cargada solo en su ruta.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/como-comprar") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/como-comprar") {
     ready().then(function () {
       return loadCSS("sager-how-to-buy-page-css-v1", "pagina-como-comprar/como-comprar.css");
     }).then(function () {
@@ -392,7 +393,7 @@
   }
 
   // Página BrickLink: guía visual para localizar sets y compartirlos con Sager Store.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/bricklink") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/bricklink") {
     ready().then(function () {
       return loadCSS("sager-bricklink-guide-css-v1", "pagina-bricklink/bricklink.css");
     }).then(function () {
