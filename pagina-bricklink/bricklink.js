@@ -6,6 +6,9 @@
 
   var imageBase = "https://cdn.jsdelivr.net/gh/santy25820/sager-store-data@feat/bricklink-guide-redesign/pagina-bricklink/imagenes/imagenes%20bl/";
   var images = {
+    intro: "https://d1a9qnv764bsoo.cloudfront.net/stores/007/648/585/rte/Captura%20de%20pantalla%202026-08-28%20a%20la%28s%29%2011.58.17%E2%80%AFp.%C2%A0m..png",
+    search: "https://d1a9qnv764bsoo.cloudfront.net/stores/007/648/585/rte/Captura%20de%20pantalla%202026-08-29%20a%20la%28s%29%2012.02.25%E2%80%AFa.%C2%A0m..png",
+    shipping: "https://d1a9qnv764bsoo.cloudfront.net/stores/007/648/585/rte/Captura%20de%20pantalla%202026-08-29%20a%20la%28s%29%2012.13.51%E2%80%AFa.%C2%A0m..png",
     store: imageBase + "tienda-inicio.png",
     themes: imageBase + "temas-tienda.png",
     addCart: imageBase + "agregar-al-carrito.png",
@@ -66,6 +69,7 @@
 
         '<section class="sager-bricklink__intro" id="sager-bricklink-start">' +
           '<div class="sager-bricklink__intro-copy"><p class="sager-bricklink__eyebrow">¿QUÉ ES BRICKLINK?</p><h2>Un mercado especializado en LEGO</h2><p>BrickLink reúne tiendas y vendedores independientes que ofrecen sets, piezas, minifiguras y otros artículos LEGO. Puedes comparar publicaciones y encontrar productos que no siempre están disponibles en tiendas habituales.</p><p><strong>Importante:</strong> BrickLink no es una tienda de Sager Store. Nosotros gestionamos las compras en Estados Unidos y Europa y coordinamos su importación a Ecuador.</p></div>' +
+          figure(images.intro, "Captura original de la página principal de BrickLink", "Explora BrickLink", "La plataforma reúne publicaciones de diferentes vendedores.") +
         '</section>' +
 
         '<section class="sager-bricklink__code-section">' +
@@ -84,6 +88,7 @@
           sectionHeading("PASO 1", "Busca el producto", "Escribe el código del set, el nombre o una palabra clave. Puedes buscar sets completos, minifiguras y piezas individuales.") +
           gallery([
             figure(images.results, "Captura de resultados de búsqueda de BrickLink", "Resultados de búsqueda", "Revisa los productos que coinciden con tu búsqueda y abre la publicación que corresponda."),
+            figure(images.search, "Captura original de filtros y opciones de búsqueda de BrickLink", "Usa los filtros", "Puedes acotar los resultados por condición, precio, ubicación y otras características.", "filters")
           ], "sager-bricklink__gallery--search") +
           '<div class="sager-bricklink__callout"><strong>Consejo:</strong> confirma que el resultado sea exactamente el set o la pieza que necesitas. Los números y nombres parecidos pueden corresponder a productos diferentes.</div>' +
         '</section>' +
@@ -123,6 +128,7 @@
         '<section class="sager-bricklink__regions">' +
           sectionHeading("ORIGEN DE LA COMPRA", "Seleccionamos tiendas de Estados Unidos y Europa", "Sager Store gestiona las compras en estos mercados y coordina posteriormente la importación hasta Ecuador.") +
           '<div class="sager-bricklink__region-grid"><article><span class="sager-bricklink__flag" aria-hidden="true">🇺🇸</span><h3>Estados Unidos</h3><p>En los filtros de envío, configura Estados Unidos como destino y Estados Unidos como ubicación del vendedor.</p></article><article><span class="sager-bricklink__flag" aria-hidden="true">🇪🇺</span><h3>Europa</h3><p>Para localizar vendedores europeos, configura España como destino y la Unión Europea como región de origen.</p></article></div>' +
+          figure(images.shipping, "Captura original del menú avanzado de ubicación y envío de BrickLink", "Configura la ubicación y el envío", "Este menú permite filtrar las tiendas según el origen y el destino de envío.") +
           '<p class="sager-bricklink__body-note">La disponibilidad, los costos y las condiciones de envío dependen de cada vendedor y de la dirección configurada. La importación posterior hacia Ecuador se coordina por separado con Sager Store.</p>' +
         '</section>' +
 
