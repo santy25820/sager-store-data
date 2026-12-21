@@ -40,6 +40,8 @@
     return '<div class="sd-section-heading"><p class="sd-eyebrow">' + eyebrow + '</p><h2>' + title + '</h2><p>' + copy + '</p></div>';
   }
   function render() {
+    var nativeHeader = document.querySelector('.container > section.page-header[data-store="page-title"]');
+    if (nativeHeader && nativeHeader.parentElement) nativeHeader.parentElement.remove();
     var content = document.querySelector(".user-content");
     if (!content || content.dataset.sagerDecoracionRendered === "true") return false;
     var pageHeading = content.querySelector("h1");
