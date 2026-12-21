@@ -1,0 +1,34 @@
+/* SAGER | Página Decoración */
+#sager-decoracion{--sd-ink:#171717;--sd-muted:#666;--sd-line:#e8e8e8;--sd-soft:#f7f7f7;max-width:1120px;margin:0 auto;padding:8px 18px 34px;color:var(--sd-ink);font-family:inherit}
+#sager-decoracion *{box-sizing:border-box}
+#sager-decoracion .sd-hero{padding:34px 28px;border:1px solid var(--sd-line);border-radius:18px;background:linear-gradient(135deg,#fafafa,#f1f1f1);margin:8px 0 34px}
+#sager-decoracion .sd-kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#777;margin:0 0 10px}
+#sager-decoracion h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:0 0 14px;font-weight:750}
+#sager-decoracion .sd-lead{font-size:17px;line-height:1.65;max-width:760px;margin:0;color:#444}
+#sager-decoracion .sd-note{font-size:13px;line-height:1.6;color:#666;margin:18px 0 0}
+#sager-decoracion .sd-section{margin:36px 0}
+#sager-decoracion .sd-section-head{max-width:720px;margin-bottom:18px}
+#sager-decoracion h2{font-size:25px;line-height:1.2;margin:0 0 9px;font-weight:720}
+#sager-decoracion .sd-section p{color:#555;line-height:1.65;margin:0 0 10px}
+#sager-decoracion .sd-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+#sager-decoracion .sd-gallery.sd-gallery-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sager-decoracion .sd-gallery figure{margin:0;overflow:hidden;border:1px solid var(--sd-line);border-radius:12px;background:#fff;aspect-ratio:1/1}
+#sager-decoracion .sd-gallery img{display:block;width:100%;height:100%;object-fit:contain;padding:8px}
+#sager-decoracion .sd-caption{font-size:12px;color:#888;margin:10px 0 0!important}
+#sager-decoracion .sd-disclaimer{border-left:3px solid #bbb;background:#f8f8f8;padding:14px 16px;border-radius:0 10px 10px 0;font-size:13px;line-height:1.6;color:#555;margin:28px 0}
+#sager-decoracion .sd-final{background:#171717;color:#fff;border-radius:16px;padding:28px;margin-top:40px}
+#sager-decoracion .sd-final h2{color:#fff}
+#sager-decoracion .sd-final p{color:#ddd}
+#sager-decoracion .sd-open-form{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:#fff;color:#171717;font-weight:700;padding:13px 20px;min-height:48px;cursor:pointer;margin-top:8px}
+#sager-decoracion .sd-form{display:none;background:#fff;color:#171717;border-radius:12px;padding:20px;margin-top:18px}
+#sager-decoracion .sd-form.is-open{display:block}
+#sager-decoracion .sd-form-title{font-size:18px;font-weight:700;margin:0 0 14px}
+#sager-decoracion .sd-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sager-decoracion .sd-option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--sd-line);border-radius:9px;padding:12px;cursor:pointer;line-height:1.4}
+#sager-decoracion .sd-option input{margin:3px 0 0;accent-color:#171717;flex:0 0 auto}
+#sager-decoracion .sd-field{display:block;margin:17px 0 12px;font-weight:650;font-size:14px}
+#sager-decoracion .sd-field textarea{display:block;width:100%;min-height:82px;border:1px solid #ddd;border-radius:8px;padding:11px;margin-top:7px;font:inherit;font-weight:400;resize:vertical}
+#sager-decoracion .sd-whatsapp{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;background:#20b95a;color:#fff;font-weight:700;padding:13px 20px;min-height:48px;cursor:pointer}
+#sager-decoracion .sd-whatsapp:disabled{background:#c9c9c9;color:#777;cursor:not-allowed}
+#sager-decoracion .sd-help{font-size:12px;color:#777;margin:9px 0 0}
+@media(max-width:700px){#sager-decoracion{padding-left:12px;padding-right:12px}#sager-decoracion .sd-hero{padding:25px 19px}#sager-decoracion .sd-gallery,#sager-decoracion .sd-gallery.sd-gallery-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#sager-decoracion .sd-options{grid-template-columns:1fr}#sager-decoracion h2{font-size:22px}}
