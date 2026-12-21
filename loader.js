@@ -357,7 +357,7 @@
   }
 
   // Página Quiénes Somos: historia del fundador y diseño editorial propio.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/quienes-somos") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/quienes-somos") {
     ready().then(function () {
       return loadCSS("sager-about-page-css-v1", "pagina-quienes-somos/quienes-somos.css");
     }).then(function () {
