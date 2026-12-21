@@ -169,6 +169,7 @@
   #sager-about-page .sager-about__intro { margin-bottom: 32px; }
   #sager-about-page .sager-about__story { grid-template-columns: 1fr; gap: 28px; }
   #sager-about-page .sager-about__founder {
+    order: -1;
     position: static;
     display: grid;
     grid-template-columns: minmax(115px, .75fr) minmax(0, 1fr);
