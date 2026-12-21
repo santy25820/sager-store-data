@@ -357,7 +357,7 @@
   }
 
   // Página de preguntas frecuentes: navegación por temas y respuestas desplegables.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/preguntas-frecuentes") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/preguntas-frecuentes") {
     ready().then(function () {
       return loadCSS("sager-faq-page-css-v1", "pagina-preguntas-frecuentes/preguntas-frecuentes.css");
     }).then(function () {
