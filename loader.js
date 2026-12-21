@@ -133,12 +133,22 @@
   }).then(function () {
     if (!hasProductContent() || isCheckoutPage()) return;
 
-    return loadCSS("sager-productos-css-v26", "productos/productos.css")
+    return loadCSS("sager-productos-css-v25", "productos/productos.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
       .then(function () {
         return loadJS("sager-productos-js-v10", "productos/productos.js");
+      })
+      .then(function () {
+        if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) return;
+        return loadCSS("sager-category-specs-css-v1", "productos/datos-lego-categorias.css")
+          .catch(function (error) {
+            console.warn("SAGER | No se pudo cargar el estilo de datos LEGO en tarjetas.", error);
+          })
+          .then(function () {
+            return loadJS("sager-category-specs-js-v1", "productos/datos-lego-categorias.js");
+          });
       });
   }).then(function () {
     window[STATE_KEY] = "loaded";
@@ -346,18 +356,6 @@
     });
   }
 
-  // Página Decoración: catálogo visual de accesorios y formulario de consulta por WhatsApp.
-  if (window.location.pathname.replace(/\/+$/, "") === "/decoracion") {
-    ready().then(function () {
-      return loadCSS("sager-decoracion-css-v1", "pagina-decoracion/decoracion.css");
-    }).then(function () {
-      return loadJS("sager-decoracion-js-v1", "pagina-decoracion/decoracion.js");
-    }).catch(function (error) {
-      console.warn("SAGER | No se pudo cargar la página Decoración.", error);
-    });
-  }
-
-
   // Página de preguntas frecuentes: navegación por temas y respuestas desplegables.
   if (window.location.pathname.replace(/\/+$/, "") === "/preguntas-frecuentes") {
     ready().then(function () {
@@ -400,6 +398,18 @@
       return loadJS("sager-bricklink-guide-js-v1", "pagina-bricklink/bricklink.js");
     }).catch(function (error) {
       console.warn("SAGER | No se pudo cargar la guía de BrickLink.", error);
+    });
+  }
+
+
+  // Página Decoración: nuevo diseño visual, aislado de los módulos de productos y checkout.
+  if (window.location.pathname.replace(/\/+$/, "") === "/decoracion") {
+    ready().then(function () {
+      return loadCSS("sager-decoracion-css-v1", "pagina-decoracion/decoracion.css");
+    }).then(function () {
+      return loadJS("sager-decoracion-js-v1", "pagina-decoracion/decoracion.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Decoración.", error);
     });
   }
 
