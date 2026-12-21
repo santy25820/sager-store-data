@@ -111,7 +111,9 @@
     var cards = [];
     var pieces = Number(product.pieces);
     if (Number.isFinite(pieces) && pieces > 0) {
-      cards.push(makeCard("pieces", "Piezas", pieces.toLocaleString("es-EC"), "pieces"));
+      var piecesCard = makeCard("pieces", "Piezas", pieces.toLocaleString("es-EC"), "pieces");
+      if (pieces > 999) piecesCard.classList.add("sager-product-specs__item--pieces-over-999");
+      cards.push(piecesCard);
     }
 
     var age = product.age === null || product.age === undefined ? "" : String(product.age).trim();
