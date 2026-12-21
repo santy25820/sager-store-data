@@ -401,4 +401,16 @@
     });
   }
 
+
+  // Página Decoración: diseño visual independiente, limitado a su propia ruta.
+  if (window.location.pathname.replace(/\/+$/, "") === "/decoracion") {
+    ready().then(function () {
+      return loadCSS("sager-decoracion-css-v1", "pagina-decoracion/decoracion.css");
+    }).then(function () {
+      return loadJS("sager-decoracion-js-v1", "pagina-decoracion/decoracion.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Decoración.", error);
+    });
+  }
+
 })();
