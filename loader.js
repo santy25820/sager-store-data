@@ -391,7 +391,7 @@
   }
 
   // Página BrickLink: guía visual para localizar sets y compartirlos con Sager Store.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/bricklink") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/bricklink") {
     ready().then(function () {
       return loadCSS("sager-bricklink-guide-css-v1", "pagina-bricklink/bricklink.css");
     }).then(function () {
