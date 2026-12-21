@@ -379,4 +379,15 @@
   }
 
 
+  // Página Cómo Comprar: guía visual de seis pasos, cargada solo en su ruta.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/como-comprar") {
+    ready().then(function () {
+      return loadCSS("sager-how-to-buy-page-css-v1", "pagina-como-comprar/como-comprar.css");
+    }).then(function () {
+      return loadJS("sager-how-to-buy-page-js-v1", "pagina-como-comprar/como-comprar.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Cómo Comprar.", error);
+    });
+  }
+
 })();
