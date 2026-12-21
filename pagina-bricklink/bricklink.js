@@ -20,7 +20,8 @@
   }
 
   function screenshot(src, alt, title, note, extraClass) {
-    return '<figure class="sager-bricklink__figure ' + (extraClass || '') + '"><img src="' + src + '" alt="' + alt + '" loading="lazy"><figcaption><strong>' + title + '</strong><span>' + note + '</span></figcaption></figure>';
+    var pointer = extraClass === "filters" ? '<span class="sager-bricklink__image-pointer" aria-hidden="true"><span>MENÚ DE FILTROS</span><i></i></span>' : "";
+    return '<figure class="sager-bricklink__figure ' + (extraClass || '') + '"><img src="' + src + '" alt="' + alt + '" loading="lazy">' + pointer + '<figcaption><strong>' + title + '</strong><span>' + note + '</span></figcaption></figure>';
   }
 
   function render() {
@@ -55,7 +56,7 @@
         '<section class="sager-bricklink__steps">' +
           '<div class="sager-bricklink__section-heading"><p class="sager-bricklink__eyebrow">PASO A PASO</p><h2>Cómo encontrar lo que buscas</h2></div>' +
           '<article class="sager-bricklink__step"><div class="sager-bricklink__step-copy"><span class="sager-bricklink__number">01</span><h3>Busca por código o palabras clave</h3><p>Escribe el número del set en el buscador de BrickLink. También puedes usar el nombre del producto o palabras relacionadas.</p></div>' +
-          screenshot(images.search, "Captura original de resultados y filtros de búsqueda en BrickLink", "Busca y filtra resultados", "La captura original se conserva para que reconozcas la pantalla. Usa los filtros disponibles para acotar las publicaciones.") +
+          screenshot(images.search, "Captura original de resultados y filtros de búsqueda en BrickLink", "Busca y filtra resultados", "La captura original se conserva para que reconozcas la pantalla. Usa los filtros disponibles para acotar las publicaciones.", "filters") +
           '</article>' +
           '<article class="sager-bricklink__step sager-bricklink__step--reverse"><div class="sager-bricklink__step-copy"><span class="sager-bricklink__number">02</span><h3>Revisa el estado y las condiciones</h3><p>Comprueba si el producto es nuevo o usado, si está completo, abierto o sellado. Lee bien la descripción y revisa las fotografías del vendedor.</p><div class="sager-bricklink__hint"><strong>Consejo:</strong> compara la publicación completa, no solamente el precio.</div></div><div class="sager-bricklink__mini-card"><span class="sager-bricklink__mini-icon">⌕</span><strong>Antes de elegir</strong><ul><li>Estado del producto</li><li>Contenido incluido</li><li>Condición de la caja</li><li>Precio y envío interno</li></ul></div></article>' +
           '<article class="sager-bricklink__step"><div class="sager-bricklink__step-copy"><span class="sager-bricklink__number">03</span><h3>Comprueba la reputación del vendedor</h3><p>El feedback reúne las valoraciones y comentarios de otros compradores. Haz clic en el número que aparece junto al nombre del vendedor para revisar su historial.</p><p>Observa los comentarios positivos, neutrales y negativos, además de la ubicación del vendedor.</p></div>' +
