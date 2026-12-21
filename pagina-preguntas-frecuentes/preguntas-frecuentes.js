@@ -13,7 +13,7 @@
         ["¿Los productos están disponibles para entrega inmediata?", "Únicamente los productos que muestran unidades disponibles en stock están listos para entrega inmediata. El resto de los productos están disponibles bajo pedido y se solicitan al proveedor una vez confirmado el pago."],
         ["¿Cuánto tiempo se demora en llegar mi pedido?", "Una vez confirmado el pago, realizamos el pedido al proveedor. El tiempo estimado de importación es de 7 a 15 días, contados desde la confirmación del pago."],
         ["¿Cómo puedo realizar un pedido?", "Selecciona los productos que deseas comprar, agrégalos al carrito y pulsa «Continuar con mi pedido». Completa tus datos, selecciona la modalidad de entrega y el método de pago, y sigue las instrucciones para finalizar tu pedido. Una vez recibido, revisaremos la información y el pago para enviarte la confirmación correspondiente."],
-        ["¿Puedo pedir un producto que no aparece en la tienda?", "Sí, puedes hacerlo mediante nuestro servicio de compras desde BrickLink. <a href=\"https://sagerstore.mitiendanube.com/bricklink/\">Saber más →</a>"]
+        ["¿Puedo pedir un producto que no aparece en la tienda?", "Sí, puedes hacerlo mediante nuestro servicio de compras desde BrickLink. <a href=\"https://sagerstore.mitiendanube.com/bricklink\">Saber más →</a>"]
       ]
     },
     {
@@ -65,7 +65,7 @@
       questions: [
         ["¿Puedo reservar un producto?", "Sí. Puedes reservar productos de próximos lanzamientos LEGO para asegurar tu pedido antes de su llegada. Comunícate con nosotros por WhatsApp para consultar las condiciones, disponibilidad y proceso de reserva."],
         ["¿Puedo solicitar un producto específico?", "¡Claro! Si buscas un producto LEGO que no encuentras en nuestra tienda, puedes consultarnos por WhatsApp. Podemos ayudarte a conseguir sets, minifiguras, cajas, instrucciones, stickers y otros accesorios. Revisaremos su disponibilidad y te enviaremos una cotización."],
-        ["¿Pueden conseguir un set que está agotado?", "Sí. Podemos ayudarte a buscar sets LEGO agotados o descontinuados mediante BrickLink, una plataforma especializada en la compra y venta de productos LEGO nuevos y usados. Podemos consultar la disponibilidad de sets que han existido a lo largo de los años y cotizar su importación. El precio y la posibilidad de conseguirlos dependerán de las ofertas disponibles y del estado del producto. <a href=\"https://sagerstore.mitiendanube.com/bricklink/\">Saber más →</a>"]
+        ["¿Pueden conseguir un set que está agotado?", "Sí. Podemos ayudarte a buscar sets LEGO agotados o descontinuados mediante BrickLink, una plataforma especializada en la compra y venta de productos LEGO nuevos y usados. Podemos consultar la disponibilidad de sets que han existido a lo largo de los años y cotizar su importación. El precio y la posibilidad de conseguirlos dependerán de las ofertas disponibles y del estado del producto. <a href=\"https://sagerstore.mitiendanube.com/bricklink\">Saber más →</a>"]
       ]
     }
   ];
