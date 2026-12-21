@@ -50,12 +50,15 @@
 
     cards.forEach(function (card) {
       var slider = card.querySelector(".js-product-item-slider-container-private.swiper-container");
-      if (!slider) return;
+      // Algunas tarjetas de Tienda Nube tienen una sola imagen y no crean un Swiper.
+      // La detección de proporción debe funcionar también en esos productos.
+      var imageHost = slider || card.querySelector(".js-item-image-padding") || card;
+      var imageSelector = slider
+        ? '.js-product-item-slider-slide-private[data-image-position="0"] img, .js-product-item-slider-slide-private img'
+        : ".js-product-item-image-private, .js-item-image-padding img";
 
       function classifyFirstCardImage() {
-        var firstImage = slider.querySelector(
-          '.js-product-item-slider-slide-private[data-image-position="0"] img'
-        ) || slider.querySelector(".js-product-item-slider-slide-private img");
+        var firstImage = imageHost.querySelector(imageSelector);
         if (!firstImage) return;
 
         // Usar primero las dimensiones reales y, antes de que termine la carga,
@@ -81,23 +84,25 @@
       }
 
       classifyFirstCardImage();
-      scheduleProductCardSliderRefresh(card);
+      if (slider) scheduleProductCardSliderRefresh(card);
 
-      if (slider.dataset.sagerLayoutObserved === "true") return;
-      slider.dataset.sagerLayoutObserved = "true";
+      if (imageHost.dataset.sagerLayoutObserved === "true") return;
+      imageHost.dataset.sagerLayoutObserved = "true";
 
-      // Las imágenes lazy pueden cambiar el tamaño/estado después de inicializar Swiper.
-      slider.addEventListener("load", function (event) {
-        if (event.target && event.target.tagName === "IMG") classifyFirstCardImage();
-        scheduleProductCardSliderRefresh(card);
+      // Las imágenes lazy pueden cambiar sus dimensiones al terminar de cargar.
+      imageHost.addEventListener("load", function (event) {
+        if (event.target && event.target.tagName === "IMG") {
+          classifyFirstCardImage();
+          if (slider) scheduleProductCardSliderRefresh(card);
+        }
       }, true);
 
       if ("ResizeObserver" in window) {
         var resizeObserver = new ResizeObserver(function () {
           classifyFirstCardImage();
-          scheduleProductCardSliderRefresh(card);
+          if (slider) scheduleProductCardSliderRefresh(card);
         });
-        resizeObserver.observe(slider);
+        resizeObserver.observe(imageHost);
       }
     });
   }
@@ -429,88 +434,108 @@
   }
 
   function applyAvailabilityNotice() {
-    var form = document.querySelector("#product_form.js-product-form");
-    var quantityContainer = form && form.querySelector(".js-product-quantity-container");
-    var buyContainer = form && form.querySelector(".js-buy-button-container");
-    if (!quantityContainer || !buyContainer || !buyContainer.parentElement) return;
-
-    var buyRow = buyContainer.parentElement;
-    if (!buyRow.contains(quantityContainer)) return;
-
-    // Mantener el aviso de plazo debajo del selector de cantidad.
-    var stock = quantityContainer.querySelector(
-      '[data-sager-import-notice="true"], .font-smallest.py-2.text-center.sager-card-import-notice'
-    ) || quantityContainer.querySelector(".font-smallest.py-2.text-center");
-
-    if (!stock) {
-      stock = document.createElement("div");
-      stock.className = "font-smallest py-2 text-center";
-      quantityContainer.appendChild(stock);
-    }
-
-    stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
-    stock.classList.add("sager-import-notice", "sager-card-import-notice");
-    stock.dataset.sagerImportNotice = "true";
-
-    // La segunda tarjeta vive en una columna hermana; nunca dentro del contenedor del botón.
-    var column = buyRow.querySelector(":scope > #sager-shipping-cost-column");
-    if (!column) {
-      column = document.createElement("div");
-      column.id = "sager-shipping-cost-column";
-      column.className = "col-8 offset-4 pl-md-0";
-    }
-
-    var cost = column.querySelector(".sager-shipping-cost-notice");
-    if (!cost) {
-      cost = document.createElement("div");
-      cost.className = "sager-shipping-cost-notice";
-      cost.setAttribute("role", "note");
-      cost.setAttribute("aria-label", "El costo de envío se calcula al momento de pagar");
-      cost.innerHTML =
-        '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-          '<path d="M2 8h17v16H2z"></path>' +
-          '<path d="M19 14h6l5 5v5H19z"></path>' +
-          '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
-          '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
-          '<path d="M22 14v5h8"></path>' +
-        '</svg>' +
-        '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
-      column.appendChild(cost);
-    }
-
-    if (column.parentElement !== buyRow || column.previousElementSibling !== buyContainer) {
-      buyContainer.insertAdjacentElement("afterend", column);
-    }
-
-    // Igualar ancho y alto de la tarjeta al botón y al aviso original, sin tocar sus estilos.
-    var button = buyContainer.querySelector(
-      'input[data-store="product-buy-button"], input[data-component="product.add-to-cart"]'
+    var stock = document.querySelector(
+      ".js-product-quantity-container .font-smallest.py-2.text-center"
     );
-    var placeholder = buyContainer.querySelector(":scope > .js-addtocart-placeholder");
-    var visibleButton = button && button.getBoundingClientRect().width
-      ? button
-      : placeholder;
-    var buttonWidth = visibleButton ? visibleButton.getBoundingClientRect().width : 0;
-    var noticeHeight = stock.getBoundingClientRect().height || 44;
 
-    if (buttonWidth > 0) {
-      cost.style.width = buttonWidth + "px";
-      cost.style.maxWidth = buttonWidth + "px";
+    // Fichas con precio: conservar exactamente el aviso nativo ya aprobado.
+    if (stock) {
+      if (stock.dataset.sagerImportNotice === "true") return;
+      stock.dataset.sagerImportNotice = "true";
+      if (stock.textContent !== "ENVÍO DE 7 A 15 DÍAS") {
+        stock.textContent = "ENVÍO DE 7 A 15 DÍAS";
+      }
+      stock.classList.add("sager-import-notice", "sager-card-import-notice");
+      return;
     }
-    cost.style.height = noticeHeight + "px";
-    cost.style.minHeight = noticeHeight + "px";
-    cost.style.boxSizing = "border-box";
 
-    // Alinear por arriba ambas tarjetas, aunque el tema cambie el alto de sus columnas.
-    var verticalDifference =
-      column.getBoundingClientRect().top - stock.getBoundingClientRect().top;
-    column.style.transform = "translateY(" + (-verticalDifference) + "px)";
+    // Solo fichas sin precio: crear los dos avisos en columnas antes del botón.
+    if (!isProductPage || document.querySelector("[data-sager-no-price-notices]")) return;
+    var buyButton = document.querySelector(".js-buy-button-container");
+    var row = buyButton && buyButton.closest(".row.mb-3");
+    if (!buyButton || !row) return;
+
+    var noticesRow = document.createElement("div");
+    noticesRow.className = "col-12 sager-no-price-notices";
+    noticesRow.dataset.sagerNoPriceNotices = "true";
+
+    var noticesColumns = document.createElement("div");
+    noticesColumns.className = "row sager-no-price-notices__row";
+
+    var importColumn = document.createElement("div");
+    importColumn.className = "col-4 sager-no-price-import-column";
+    var importNotice = document.createElement("div");
+    importNotice.className = "sager-import-notice sager-no-price-import-notice";
+    importNotice.textContent = "ENVÍO DE 7 A 15 DÍAS";
+    importColumn.appendChild(importNotice);
+
+    var shippingColumn = document.createElement("div");
+    shippingColumn.className = "col-8 pl-md-0 sager-no-price-shipping-column";
+    var shippingNotice = document.createElement("div");
+    shippingNotice.id = "sager-shipping-cost-notice";
+    shippingNotice.className = "sager-shipping-cost-position";
+    shippingNotice.dataset.sagerShippingCostNotice = "true";
+
+    var box = document.createElement("div");
+    box.className = "sager-shipping-cost-notice__box";
+    box.innerHTML =
+      '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M2 8h17v16H2z"></path>' +
+        '<path d="M19 14h6l5 5v5H19z"></path>' +
+        '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+        '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+        '<path d="M22 14v5h8"></path>' +
+      '</svg>' +
+      '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
+    shippingNotice.appendChild(box);
+    shippingColumn.appendChild(shippingNotice);
+
+    noticesColumns.appendChild(importColumn);
+    noticesColumns.appendChild(shippingColumn);
+    noticesRow.appendChild(noticesColumns);
+    buyButton.insertAdjacentElement("afterend", noticesRow);
+  }
+
+  // En fichas con precio se conserva la posición aprobada del aviso de costo.
+  // En fichas sin precio, ambos avisos ya se crean juntos en applyAvailabilityNotice().
+  function applyShippingCostNotice() {
+    if (!isProductPage) return;
+    var buyButton = document.querySelector(".js-buy-button-container");
+    if (!buyButton) return;
+
+    var productForm = buyButton.closest("form");
+    var hasQuantityColumn = !!(productForm &&
+      productForm.querySelector(".js-product-quantity-container"));
+    if (!hasQuantityColumn || document.getElementById("sager-shipping-cost-notice")) return;
+
+    var row = buyButton.closest(".row.mb-3");
+    if (!row) return;
+
+    var notice = document.createElement("div");
+    notice.id = "sager-shipping-cost-notice";
+    notice.className = "col-8 offset-4 pl-md-0 sager-shipping-cost-position";
+    notice.dataset.sagerShippingCostNotice = "true";
+
+    var box = document.createElement("div");
+    box.className = "sager-shipping-cost-notice__box";
+    box.innerHTML =
+      '<svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M2 8h17v16H2z"></path>' +
+        '<path d="M19 14h6l5 5v5H19z"></path>' +
+        '<circle cx="8" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+        '<circle cx="25" cy="25" r="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2"></circle>' +
+        '<path d="M22 14v5h8"></path>' +
+      '</svg>' +
+      '<span>EL COSTO DE ENVÍO SE CALCULA AL MOMENTO DE PAGAR</span>';
+    notice.appendChild(box);
+    buyButton.insertAdjacentElement("afterend", notice);
   }
 
   function applyProductPage(products) {
     if (!isProductPage) return;
 
     applyAvailabilityNotice();
+    applyShippingCostNotice();
 
     var path = getPathKey(window.location.pathname);
     var product = products && path ? products[path] : null;
@@ -524,50 +549,41 @@
   }
 
   function applyCard(card, products) {
-    if (!card || !card.matches || !card.matches('a[href*="/productos/"]')) return;
-    if (card.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+    if (!card || !card.matches) return;
 
-    var path = getPathKey(card.href);
+    // En Morelia, la unidad real de cada producto es .js-item-product.
+    // También se admiten enlaces individuales para conservar compatibilidad.
+    var link = card.matches('a[href*="/productos/"]')
+      ? card
+      : card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
+    if (!link || link.closest(".js-cart, .cart, #cart-drawer, .cart-drawer, .js-cart-widget")) return;
+
+    var path = getPathKey(link.href);
     var product = findCatalogProduct(products, path);
     var temporarilyOut = !!(path && AGOTADOS[path]);
 
-    // La tarjeta completa contiene tanto la imagen como el formulario
-    // nativo de compra en el listado de productos de Tienda Nube.
-    var productItem = card.closest(
-      ".js-product-item-private, .product-item, .js-product-container, .js-item-product"
-    ) || card;
+    var productItem = card.matches(".js-item-product")
+      ? card
+      : (link.closest(".js-item-product, .js-product-item-private, .product-item, .js-product-container") || card);
 
-    // Mostrar el plazo también en las tarjetas, justo encima del botón nativo.
+    // Mostrar el plazo encima del botón nativo, dentro de la tarjeta completa.
     var buyButton = productItem.querySelector(
       'input[data-component="product-list-item.add-to-cart"], button[data-component="product-list-item.add-to-cart"]'
     );
-    if (buyButton) {
-      var notice = productItem.querySelector(":scope .sager-card-import-notice");
-      if (!notice) {
-        notice = document.createElement("div");
-        notice.className = "sager-import-notice sager-card-import-notice";
-        notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
-        buyButton.insertAdjacentElement("beforebegin", notice);
-      }
+    if (buyButton && !productItem.querySelector(".sager-card-import-notice")) {
+      var notice = document.createElement("div");
+      notice.className = "sager-import-notice sager-card-import-notice";
+      notice.textContent = "ENVÍO DE 7 A 15 DÍAS";
+      buyButton.insertAdjacentElement("beforebegin", notice);
     }
 
-    // La etiqueta de lanzamiento se coloca sobre la imagen solo cuando
-    // el producto tiene un mes de lanzamiento registrado en el catálogo.
-    var image = card.querySelector("img");
+    var image = link.querySelector("img");
     if (!image) return;
 
     var container = image.closest(
       ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
     );
-
-    if (
-      !container ||
-      container.tagName === "IMG" ||
-      !container.contains(image) ||
-      !productItem.contains(container)
-    ) {
-      return;
-    }
+    if (!container || !productItem.contains(container)) return;
 
     productItem.querySelectorAll(".sager-product-label--card").forEach(function (existing) {
       if (existing.parentElement !== container) existing.remove();
@@ -576,27 +592,38 @@
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
     }
-    if (product && product.launchMonth) {
-      applyLabel(container, product.launchMonth, "card", temporarilyOut);
-    } else {
-      applyLabel(container, null, "card", temporarilyOut);
-    }
+    // Las etiquetas de categorías se gestionan por separado leyendo el HTML público de cada ficha.
+    // Las fichas individuales conservan su lógica original en applyProductPage().
   }
 
   function applyCardsIn(root, products) {
     if (!root || !root.querySelectorAll) return;
 
-    if (root.matches && root.matches('a[href*="/productos/"]')) {
-      applyCard(root, products);
+    var cards = new Set();
+    function addCard(card) {
+      if (card && card.matches && card.matches(".js-item-product, a[href*='/productos/']")) {
+        cards.add(card);
+      }
     }
 
-    root.querySelectorAll('a[href*="/productos/"]').forEach(function (card) {
+    if (root.matches) {
+      addCard(root);
+      if (!root.matches(".js-item-product") && root.closest) addCard(root.closest(".js-item-product"));
+    }
+
+    root.querySelectorAll(".js-item-product").forEach(addCard);
+    root.querySelectorAll('a[href*="/productos/"]').forEach(function (link) {
+      if (!link.closest(".js-item-product")) addCard(link);
+    });
+
+    cards.forEach(function (card) {
       applyCard(card, products);
     });
   }
 
   function start() {
     applyAvailabilityNotice();
+    applyShippingCostNotice();
     observeProductCardSliders(document);
     attachProductGalleryKeyboard();
     attachProductGalleryControls();
