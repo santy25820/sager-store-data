@@ -356,6 +356,17 @@
     });
   }
 
+  // Página de preguntas frecuentes: navegación por temas y respuestas desplegables.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/preguntas-frecuentes") {
+    ready().then(function () {
+      return loadCSS("sager-faq-page-css-v1", "pagina-preguntas-frecuentes/preguntas-frecuentes.css");
+    }).then(function () {
+      return loadJS("sager-faq-page-js-v1", "pagina-preguntas-frecuentes/preguntas-frecuentes.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página de preguntas frecuentes.", error);
+    });
+  }
+
   // Página Quiénes Somos: historia del fundador y diseño editorial propio.
   if (window.location.pathname.replace(/\/+$/, "") === "/quienes-somos") {
     ready().then(function () {
