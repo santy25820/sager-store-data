@@ -347,7 +347,7 @@
   }
 
   // Página Decoración: catálogo visual de accesorios y formulario de consulta por WhatsApp.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/decoracion") {
+  if (window.location.pathname.replace(/\/+$/, "") === "/decoracion") {
     ready().then(function () {
       return loadCSS("sager-decoracion-css-v1", "pagina-decoracion/decoracion.css");
     }).then(function () {
