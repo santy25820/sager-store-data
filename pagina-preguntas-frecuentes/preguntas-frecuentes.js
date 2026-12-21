@@ -73,6 +73,12 @@
   function render() {
     var content = document.querySelector(".user-content");
     if (!content) return false;
+    document.querySelectorAll("h1").forEach(function (heading) {
+      if (content.contains(heading)) return;
+      if ((heading.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es") === "preguntas frecuentes") {
+        heading.remove();
+      }
+    });
 
     var sections = groups.map(function (group) {
       var items = group.questions.map(function (item, index) {
