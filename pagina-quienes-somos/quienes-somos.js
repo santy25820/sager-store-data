@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  if (window.location.pathname.replace(/\\/+$/, "") !== "/quienes-somos") return;
+  if (window.location.pathname.replace(/\/+$/, "") !== "/quienes-somos") return;
   if (window.__SAGER_ABOUT_PAGE_LOADED__) return;
   window.__SAGER_ABOUT_PAGE_LOADED__ = true;
 
@@ -10,7 +10,7 @@
     if (!content) return;
     document.querySelectorAll("h1").forEach(function (heading) {
       if (content.contains(heading)) return;
-      if ((heading.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es") === "quiénes somos") {
+      if ((heading.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("es") === "quiénes somos") {
         heading.remove();
       }
     });
