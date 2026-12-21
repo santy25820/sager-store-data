@@ -357,4 +357,49 @@
     });
   }
 
+
+  // Página de preguntas frecuentes: navegación por temas y respuestas desplegables.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/preguntas-frecuentes") {
+    ready().then(function () {
+      return loadCSS("sager-faq-page-css-v1", "pagina-preguntas-frecuentes/preguntas-frecuentes.css");
+    }).then(function () {
+      return loadJS("sager-faq-page-js-v1", "pagina-preguntas-frecuentes/preguntas-frecuentes.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página de preguntas frecuentes.", error);
+    });
+  }
+
+  // Página Quiénes Somos: historia del fundador y diseño editorial propio.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/quienes-somos") {
+    ready().then(function () {
+      return loadCSS("sager-about-page-css-v1", "pagina-quienes-somos/quienes-somos.css");
+    }).then(function () {
+      return loadJS("sager-about-page-js-v1", "pagina-quienes-somos/quienes-somos.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Quiénes Somos.", error);
+    });
+  }
+
+  // Página Cómo Comprar: guía visual de seis pasos, cargada solo en su ruta.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/como-comprar") {
+    ready().then(function () {
+      return loadCSS("sager-how-to-buy-page-css-v1", "pagina-como-comprar/como-comprar.css");
+    }).then(function () {
+      return loadJS("sager-how-to-buy-page-js-v1", "pagina-como-comprar/como-comprar.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Cómo Comprar.", error);
+    });
+  }
+
+  // Página BrickLink: guía visual para localizar sets y compartirlos con Sager Store.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/bricklink") {
+    ready().then(function () {
+      return loadCSS("sager-bricklink-guide-css-v1", "pagina-bricklink/bricklink.css");
+    }).then(function () {
+      return loadJS("sager-bricklink-guide-js-v1", "pagina-bricklink/bricklink.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la guía de BrickLink.", error);
+    });
+  }
+
 })();
