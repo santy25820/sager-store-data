@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   if (window.__SAGER_CONTACT_PAGE_V2__) return;
-  if (window.location.pathname.replace(/\\/+$/, "") !== "/contacto") return;
+  if (window.location.pathname !== "/contacto" && window.location.pathname !== "/contacto/") return;
   window.__SAGER_CONTACT_PAGE_V2__ = true;
 
   function el(tag, className, text) {
