@@ -122,3 +122,42 @@
 @media(max-width:760px) {
   #sager-contact-page .sc-info-panel { position:static; }
 }
+
+/* V6: adaptar el reCAPTCHA fijo de 304px al ancho disponible en móviles. */
+@media(max-width:360px) {
+  #sager-contact-page .g-recaptcha > div:first-child {
+    transform:scale(.82);
+    transform-origin:top left;
+    height:64px!important;
+  }
+  #sager-contact-page .g-recaptcha {
+    width:249px;
+    max-width:100%;
+    height:64px;
+  }
+}
+@media(min-width:361px) and (max-width:420px) {
+  #sager-contact-page .g-recaptcha > div:first-child {
+    transform:scale(.9);
+    transform-origin:top left;
+    height:70px!important;
+  }
+  #sager-contact-page .g-recaptcha {
+    width:274px;
+    max-width:100%;
+    height:70px;
+  }
+}
+@media(min-width:421px) and (max-width:760px) {
+  #sager-contact-page .g-recaptcha > div:first-child {
+    transform:scale(.95);
+    transform-origin:top left;
+    height:74px!important;
+  }
+  #sager-contact-page .g-recaptcha {
+    width:289px;
+    max-width:100%;
+    height:74px;
+  }
+}
+
