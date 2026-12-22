@@ -111,7 +111,9 @@
     var cards = [];
     var pieces = Number(product.pieces);
     if (Number.isFinite(pieces) && pieces > 0) {
-      cards.push(makeCard("pieces", "Piezas", pieces.toLocaleString("es-EC"), "pieces"));
+      var piecesCard = makeCard("pieces", "Piezas", pieces.toLocaleString("es-EC"), "pieces");
+      if (pieces > 999) piecesCard.classList.add("sager-product-specs__item--pieces-over-999");
+      cards.push(piecesCard);
     }
 
     var age = product.age === null || product.age === undefined ? "" : String(product.age).trim();
@@ -184,31 +186,6 @@
     panel = createPanel(product);
     if (!panel) return true;
     buyRow.insertAdjacentElement("afterend", panel);
-
-    // Mantener 3 px entre la tarjeta de costo de envío y DATOS DEL SET.
-    function alignPanelToShippingNotice() {
-      if (!panel || !panel.isConnected) return;
-      var shippingNotice = document.querySelector(
-        "#sager-shipping-cost-column .sager-shipping-cost-notice"
-      );
-      if (!shippingNotice) return;
-
-      var desiredGap = 3;
-      var actualGap = panel.getBoundingClientRect().top -
-        shippingNotice.getBoundingClientRect().bottom;
-      var currentTop = parseFloat(panel.style.top) || 0;
-      panel.style.position = "relative";
-      panel.style.top = (currentTop + desiredGap - actualGap) + "px";
-    }
-
-    function schedulePanelAlignment() {
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(alignPanelToShippingNotice);
-      });
-    }
-
-    schedulePanelAlignment();
-    window.addEventListener("resize", schedulePanelAlignment, { passive: true });
     return true;
   }
   function start() {
