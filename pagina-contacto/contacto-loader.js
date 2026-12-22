@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   if (window.__SAGER_CONTACT_ASSETS_V1__) return;
-  if (window.location.pathname.replace(/\\/+$/, "") !== "/contacto") return;
+  if (window.location.pathname.replace(/\/+$/, "") !== "/contacto") return;
   window.__SAGER_CONTACT_ASSETS_V1__ = true;
 
   var base = "https://cdn.jsdelivr.net/gh/santy25820/sager-store-data@main/pagina-contacto/";
