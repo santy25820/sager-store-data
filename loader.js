@@ -415,7 +415,7 @@
 
 
   // Página de Contacto: utiliza el mismo cargador general, sin una segunda etiqueta script.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/contacto") {
+  if ((window.location.pathname === "/contacto" || window.location.pathname === "/contacto/")) {
     ready().then(function () {
       return loadCSS("sager-contact-page-css-v2", "pagina-contacto/contacto.css");
     }).then(function () {
