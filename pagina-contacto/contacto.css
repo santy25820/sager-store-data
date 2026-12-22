@@ -51,3 +51,52 @@
   #sager-contact-page .sc-panel { border-radius:15px; }
   #sager-contact-page .sc-product img { width:78px; height:78px; }
 }
+
+
+/* V3: el contenido original de Tienda Nube se conserva dentro de la composición. */
+#sager-contact-page .sc-native-content {
+  color:var(--sc-text);
+  min-width:0;
+}
+#sager-contact-page .sc-native-content > * {
+  max-width:100%;
+}
+#sager-contact-page .sc-native-content h1,
+#sager-contact-page .sc-native-content h2,
+#sager-contact-page .sc-native-content h3,
+#sager-contact-page .sc-native-content h4 {
+  color:#fff;
+  line-height:1.25;
+}
+#sager-contact-page .sc-native-content p,
+#sager-contact-page .sc-native-content li,
+#sager-contact-page .sc-native-content span {
+  color:#c6c8cd;
+  line-height:1.65;
+}
+#sager-contact-page .sc-native-content a:not(.sc-whatsapp) {
+  color:var(--sc-gold-light);
+}
+#sager-contact-page .sc-native-content form {
+  margin-top:22px!important;
+}
+#sager-contact-page .sc-native-content form input:not([type=hidden]):not([type=submit]):not([type=checkbox]),
+#sager-contact-page .sc-native-content form textarea,
+#sager-contact-page .sc-native-content form select {
+  width:100%;
+}
+#sager-contact-page .sc-side-kicker {
+  display:block;
+  color:var(--sc-gold-light);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.15em;
+  margin-bottom:12px;
+}
+#sager-contact-page .sc-info-panel {
+  position:sticky;
+  top:24px;
+}
+@media(max-width:760px) {
+  #sager-contact-page .sc-info-panel { position:static; }
+}
