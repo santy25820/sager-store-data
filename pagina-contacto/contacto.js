@@ -92,14 +92,10 @@
     layout.appendChild(formPanel);
 
     var infoPanel = el("aside", "sc-panel sc-info-panel");
-    infoPanel.appendChild(el("h3", "", "También puedes contactarnos"));
-    infoPanel.appendChild(el("p", "sc-subtitle", "Elige el medio que te resulte más cómodo."));
-    var list = el("div", "sc-contact-list");
-    list.appendChild(contactItem("☎", "WhatsApp", "+593 98 444 1100", "https://wa.me/593984441100"));
-    list.appendChild(contactItem("✉", "Correo electrónico", "santy25820@gmail.com", "mailto:santy25820@gmail.com"));
-    list.appendChild(contactItem("⌖", "Punto de retiro", "La Fornace · Latacunga", null));
-    infoPanel.appendChild(list);
-    var wa = el("a", "sc-whatsapp", "Escríbenos por WhatsApp ↗");
+    infoPanel.appendChild(el("span", "sc-side-kicker", "ESTAMOS PARA AYUDARTE"));
+    infoPanel.appendChild(el("h3", "", "Atención personalizada"));
+    infoPanel.appendChild(el("p", "sc-subtitle", "Si necesitas una respuesta rápida sobre un producto o tu pedido, escríbenos directamente."));
+    var wa = el("a", "sc-whatsapp", "Contactar por WhatsApp ↗");
     wa.href = "https://wa.me/593984441100";
     wa.target = "_blank";
     wa.rel = "noopener";
