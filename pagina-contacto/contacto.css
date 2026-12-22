@@ -65,6 +65,16 @@
   }
 }
 
+/* V5: evitar dos columnas cuando el ancho útil de tablet no alcanza para el formulario. */
+@media (min-width:761px) and (max-width:991px) {
+  #sager-contact-page .sc-layout {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #sager-contact-page .sc-info-panel {
+    position:static;
+  }
+}
+
 /* V3: el contenido original de Tienda Nube se conserva dentro de la composición. */
 #sager-contact-page .sc-native-content {
   color:var(--sc-text);
