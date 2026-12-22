@@ -127,8 +127,52 @@
     return pending[number];
   }
 
+
+  function renderConsultPrice(card) {
+    if (!card || !card.getAttribute) return;
+    var productId = (card.getAttribute("data-component-value") || "").trim();
+    if (!/^\\d+$/.test(productId)) return;
+
+    var description = card.querySelector(".item-description");
+    if (!description) return;
+
+    var price = card.querySelector(".item-price-container, .js-price-container, .js-price-display");
+    var priceText = price ? price.textContent.replace(/\\s+/g, " ").trim() : "";
+    var hasPrice = !!priceText && !/consultar precio/i.test(priceText) && /\\d/.test(priceText);
+    var existing = description.querySelector(":scope > .sager-card-consult-price");
+
+    if (hasPrice) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (!existing) {
+      existing = document.createElement("a");
+      existing.className = "sager-card-consult-price";
+      existing.textContent = "Consultar precio";
+      existing.setAttribute("aria-label", "Consultar precio de este producto");
+      var contactUrl = new URL("/contacto/", window.location.origin);
+      contactUrl.searchParams.set("product", productId);
+      contactUrl.searchParams.set("type", "contact");
+      existing.href = contactUrl.toString();
+      if (price && price.parentNode === description) {
+        price.insertAdjacentElement("afterend", existing);
+      } else {
+        description.appendChild(existing);
+      }
+    } else {
+      var expectedUrl = new URL("/contacto/", window.location.origin);
+      expectedUrl.searchParams.set("product", productId);
+      expectedUrl.searchParams.set("type", "contact");
+      if (existing.getAttribute("href") !== expectedUrl.toString()) {
+        existing.href = expectedUrl.toString();
+      }
+    }
+  }
+
   function applyCard(card) {
     if (!card || !card.matches || !card.matches(".js-item-product")) return;
+    renderConsultPrice(card);
     var number = productNumber(card);
 
     // Algunas fichas de Tiendanube tienen slugs sin el número LEGO.
