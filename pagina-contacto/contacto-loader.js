@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  if (window.location.pathname.replace(/\\/+$/, "") !== "/contacto") return;
+  if (window.location.pathname !== "/contacto" && window.location.pathname !== "/contacto/") return;
   if (window.__SAGER_CONTACT_ASSET_LOADER_V2__) return;
   window.__SAGER_CONTACT_ASSET_LOADER_V2__ = true;
 
