@@ -161,3 +161,8 @@
   }
 }
 
+
+/* V7: ocultar el título nativo de Contacto sin colapsar su espacio vertical. */
+body.template-contact .page-header[data-store="page-title"] h1 {
+  visibility:hidden;
+}
