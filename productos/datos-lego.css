@@ -931,3 +931,18 @@
     padding-right: 7px !important;
   }
 }
+
+
+/* Posición aprobada: subir el bloque de datos del set 74 px. */
+.sager-product-specs {
+  position: relative;
+  top: -64px;
+}
+
+
+/* Solo tablets: ocultar el icono de piezas en sets de más de 999 piezas. */
+@media (min-width: 601px) and (max-width: 991px) {
+  .sager-product-specs__item--pieces-over-999 > .sager-product-specs__icon {
+    display: none !important;
+  }
+}
