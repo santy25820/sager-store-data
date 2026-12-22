@@ -160,17 +160,18 @@
   }
 
 
+
   function renderConsultPrice(card) {
     if (!card || !card.getAttribute) return;
     var productId = (card.getAttribute("data-component-value") || "").trim();
-    if (!/^\\d+$/.test(productId)) return;
+    if (!/^\d+$/.test(productId)) return;
 
     var description = card.querySelector(".item-description");
     if (!description) return;
 
     var price = card.querySelector(".item-price-container, .js-price-container, .js-price-display");
-    var priceText = price ? price.textContent.replace(/\\s+/g, " ").trim() : "";
-    var hasPrice = !!priceText && !/consultar precio/i.test(priceText) && /\\d/.test(priceText);
+    var priceText = price ? price.textContent.replace(/\s+/g, " ").trim() : "";
+    var hasPrice = !!priceText && !/consultar precio/i.test(priceText) && /\d/.test(priceText);
     var existing = description.querySelector(":scope > .sager-card-consult-price");
 
     if (hasPrice) {
@@ -178,33 +179,176 @@
       return;
     }
 
+    var contactUrl = new URL("/contacto/", window.location.origin);
+    contactUrl.searchParams.set("product", productId);
+    contactUrl.searchParams.set("type", "contact");
+
     if (!existing) {
       existing = document.createElement("a");
       existing.className = "sager-card-consult-price";
       existing.textContent = "Consultar precio";
       existing.setAttribute("aria-label", "Consultar precio de este producto");
-      var contactUrl = new URL("/contacto/", window.location.origin);
-      contactUrl.searchParams.set("product", productId);
-      contactUrl.searchParams.set("type", "contact");
       existing.href = contactUrl.toString();
       if (price && price.parentNode === description) {
         price.insertAdjacentElement("afterend", existing);
       } else {
         description.appendChild(existing);
       }
-    } else {
-      var expectedUrl = new URL("/contacto/", window.location.origin);
-      expectedUrl.searchParams.set("product", productId);
-      expectedUrl.searchParams.set("type", "contact");
-      if (existing.getAttribute("href") !== expectedUrl.toString()) {
-        existing.href = expectedUrl.toString();
-      }
+    } else if (existing.href !== contactUrl.toString()) {
+      existing.href = contactUrl.toString();
     }
   }
+
+  // Etiquetas de estado para tarjetas: la fuente de lanzamiento es el comentario
+  // SAGER_LANZAMIENTO presente en el HTML público de cada ficha individual.
+  var launchPromises = Object.create(null);
+  var launchQueue = [];
+  var activeLaunchRequests = 0;
+  var MAX_LAUNCH_REQUESTS = 4;
+  var agotados = Object.create(null);
+  var agotadosPromise = null;
+  var MONTHS = [
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+  ];
+
+  function currentMonthKey() {
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Guayaquil",
+      year: "numeric",
+      month: "2-digit"
+    }).formatToParts(new Date());
+    var year = parts.find(function (part) { return part.type === "year"; }).value;
+    var month = parts.find(function (part) { return part.type === "month"; }).value;
+    return Number(year) * 12 + Number(month) - 1;
+  }
+
+  function labelForLaunchMonth(value) {
+    var match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+    if (!match) return null;
+    var launch = Number(match[1]) * 12 + Number(match[2]) - 1;
+    var difference = currentMonthKey() - launch;
+    if (difference < 0) {
+      return "PREVENTA · " + MONTHS[Number(match[2]) - 1].toUpperCase() + " " + match[1];
+    }
+    return difference <= 1 ? "NOVEDAD" : null;
+  }
+
+  function drainLaunchQueue() {
+    while (activeLaunchRequests < MAX_LAUNCH_REQUESTS && launchQueue.length) {
+      (function (task) {
+        activeLaunchRequests += 1;
+        fetch(task.url, {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-cache"
+        }).then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        }).then(function (html) {
+          var match = /<!--[\s]*SAGER_LANZAMIENTO:(\d{4}-(?:0[1-9]|1[0-2]))[\s]*-->/.exec(html);
+          task.resolve(match ? match[1] : null);
+        }).catch(function (error) {
+          console.warn("SAGER | No se pudo leer la fecha de lanzamiento de " + task.url, error);
+          task.resolve(null);
+        }).finally(function () {
+          activeLaunchRequests -= 1;
+          drainLaunchQueue();
+        });
+      })(launchQueue.shift());
+    }
+  }
+
+  function fetchLaunchMonth(path) {
+    if (!path) return Promise.resolve(null);
+    if (launchPromises[path]) return launchPromises[path];
+    launchPromises[path] = new Promise(function (resolve) {
+      launchQueue.push({ url: path, resolve: resolve });
+      drainLaunchQueue();
+    });
+    return launchPromises[path];
+  }
+
+  function loadAgotados() {
+    if (agotadosPromise) return agotadosPromise;
+    agotadosPromise = fetch(assetBase + "productos/agotados.json", {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-store"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (data) {
+      agotados = Object.create(null);
+      (data && Array.isArray(data.urls) ? data.urls : []).forEach(function (url) {
+        var path = normalizeProductPath(url);
+        if (path) agotados[path] = true;
+      });
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo consultar la lista de productos agotados para las categorías.", error);
+    });
+    return agotadosPromise;
+  }
+
+  function renderStatusLabel(container, launchMonth, path) {
+    if (!container) return;
+    var temporarilyOut = !!agotados[path];
+    var label = temporarilyOut ? "AGOTADO TEMPORALMENTE" : labelForLaunchMonth(launchMonth);
+    var statusClass = temporarilyOut
+      ? "sager-product-label--agotado"
+      : (label && label.indexOf("PREVENTA") === 0
+        ? "sager-product-label--preventa"
+        : "sager-product-label--novedad");
+    var old = container.querySelector(":scope > .sager-product-label--card");
+    if (!label) {
+      if (old) old.remove();
+      return;
+    }
+    if (!old) {
+      old = document.createElement("span");
+      container.appendChild(old);
+    }
+    var className = "sager-product-label sager-product-label--card " + statusClass;
+    if (old.className !== className) old.className = className;
+    if (old.textContent !== label) old.textContent = label;
+    old.setAttribute("aria-label", label);
+  }
+
+  function applyStatusLabel(card) {
+    if (!card || !card.matches || !card.matches(".js-item-product")) return;
+    var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
+    if (!link) return;
+    var path = normalizeProductPath(link.href);
+    if (!path) return;
+    var image = link.querySelector("img");
+    var container = image && image.closest(
+      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
+    );
+    if (!container || !card.contains(container)) return;
+    if (getComputedStyle(container).position === "static") {
+      container.style.position = "relative";
+    }
+    loadAgotados().then(function () {
+      return fetchLaunchMonth(path);
+    }).then(function (launchMonth) {
+      // No tocar el DOM de la ficha individual: este módulo solo se carga en listados.
+      if (!card.isConnected || !container.isConnected) return;
+      renderStatusLabel(container, launchMonth, path);
+    });
+  }
+
+  function applyStatusLabelsWithin(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches(".js-item-product")) applyStatusLabel(root);
+    if (root.closest && root.closest(".js-item-product")) applyStatusLabel(root.closest(".js-item-product"));
+    root.querySelectorAll(".js-item-product").forEach(applyStatusLabel);
+  }
+
 
   function applyCard(card) {
     if (!card || !card.matches || !card.matches(".js-item-product")) return;
     renderConsultPrice(card);
+    applyStatusLabel(card);
     var number = productNumber(card);
     if (!number && catalogReady) number = findNumberByUrl(card);
     if (!number || !catalogReady) return;
