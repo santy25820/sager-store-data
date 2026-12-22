@@ -137,6 +137,9 @@ function isNotApplicableProduct(url) {
     // Libro identificado manualmente: no tiene ficha técnica de set LEGO.
     if (/^lego-dc-batman-adventures-in-gotham-city(?:-|$)/i.test(slug)) return true;
 
+    // Excepción confirmada: LEGO PlayStation 1 (72306) sí es un set de construcción.
+    if (/^lego-playstation-ps1-consola-retro-72306(?:-|$)/i.test(slug)) return false;
+
     // Excluir videojuegos: no deben consultarse como sets LEGO.
     if (/(?:^|[-_])(minecraft-dungeons|play-station|playstation|nintendo-switch|x-box|xbox|videojuego)(?:[-_]|$)/i.test(slug)) return true;
 
@@ -319,26 +322,27 @@ const previousNumbers = Array.isArray(catalog.setNumbers) ? catalog.setNumbers :
 // cuyo número LEGO coincide con el producto detectado.
 const normalizedProducts = {};
 for (const [key, record] of Object.entries(catalog.products || {})) {
-  const canonical = record?.productUrl ? extractSetNumber(record.productUrl) : String(key);
-  if (!canonical || !productsByNumber.has(canonical)) continue;
-  if (record?.setNumber && String(record.setNumber) !== canonical) continue;
-  const pieces = Number(record?.pieces) || null;
-  const age = record?.age || null;
-  const instructions = Array.isArray(record?.instructions) ? record.instructions : [];
-  const hasData = !!(pieces || age || instructions.length);
-  const status = pieces && age
-    ? (instructions.length ? 'ok' : 'pending_instructions')
-    : (hasData ? 'partial' : 'unavailable');
+  // Los registros existentes nunca se eliminan por ausencia temporal en el sitemap
+  // o en el catálogo público. El número guardado en el registro tiene prioridad.
+  const canonical = String(record?.setNumber || key);
   normalizedProducts[canonical] = {
     ...record,
-    setNumber: canonical,
-    productUrl: productsByNumber.get(canonical).url,
-    status
+    setNumber: canonical
   };
 }
-const normalizedChanged = Object.keys(normalizedProducts).length !== Object.keys(catalog.products || {}).length ||
-  Object.keys(normalizedProducts).some(key => !catalog.products[key] ||
-    catalog.products[key]?.status !== normalizedProducts[key]?.status);
+
+// Una URL ya guardada se considera válida y tiene prioridad.
+// La detección automática solo completa URLs vacías; nunca reemplaza una existente.
+let normalizedChanged = Object.keys(normalizedProducts).length !== Object.keys(catalog.products || {}).length;
+for (const item of discovered) {
+  const previous = normalizedProducts[item.number];
+  if (previous) {
+    if (!previous.productUrl) {
+      previous.productUrl = item.url;
+      normalizedChanged = true;
+    }
+  }
+}
 catalog.products = normalizedProducts;
 
 const due = discovered
@@ -357,7 +361,8 @@ await runPool(due, async item => {
   try {
     const fresh = await lookupSet(item.number);
     const data = mergeWithPreviousData(fresh, catalog.products[item.number]);
-    data.productUrl = item.url;
+    // Respetar siempre la URL ya guardada (puede haber sido corregida manualmente).
+    data.productUrl = data.productUrl || item.url;
     catalog.products[item.number] = data;
     updated++;
     log(item.number + ': ' + data.status + ', ' + (data.pieces ?? 'sin piezas') + ', ' +
@@ -367,13 +372,17 @@ await runPool(due, async item => {
   }
 }, CONCURRENCY);
 
-const inventoryChanged = JSON.stringify(discoveredNumbers) !== JSON.stringify(previousNumbers);
-if (updated > 0 || inventoryChanged || normalizedChanged || catalog.productCount !== discovered.length) {
+const allNumbers = [...new Set([
+  ...Object.keys(catalog.products || {}),
+  ...discoveredNumbers
+])].sort();
+const inventoryChanged = JSON.stringify(allNumbers) !== JSON.stringify(previousNumbers);
+if (updated > 0 || inventoryChanged || normalizedChanged || catalog.productCount !== allNumbers.length) {
   catalog.version = 1;
   catalog.updatedAt = new Date().toISOString();
   catalog.store = 'Sager Store Ecuador';
-  catalog.productCount = discovered.length;
-  catalog.setNumbers = discoveredNumbers;
+  catalog.productCount = allNumbers.length;
+  catalog.setNumbers = allNumbers;
   catalog.lastRun = { attempted: due.length, updated, maxLookups: MAX_LOOKUPS };
   await mkdir(dirname(OUTPUT), { recursive: true });
   await writeFile(OUTPUT, JSON.stringify(catalog, null, 2) + '\n');
