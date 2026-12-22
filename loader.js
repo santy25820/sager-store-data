@@ -345,6 +345,17 @@
     });
   }
 
+  // Datos técnicos LEGO en las tarjetas del carrusel de productos similares.
+  if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-related-specs-css-v1", "productos/datos-lego-categorias.css");
+    }).then(function () {
+      return loadJS("sager-related-specs-js-v1", "productos/datos-lego-relacionados.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudieron cargar los datos LEGO de productos similares.", error);
+    });
+  }
+
   // Datos técnicos LEGO: piezas, edad e instrucciones oficiales en cada ficha.
   if (/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
     ready().then(function () {
