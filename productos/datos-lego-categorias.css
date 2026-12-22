@@ -59,3 +59,39 @@
     height: 15px;
   }
 }
+
+
+/* Botón de consulta para tarjetas sin precio: categorías y productos similares. */
+.sager-card-consult-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 9px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid #d9a441;
+  border-radius: 5px;
+  background: #d9a441;
+  color: #171717 !important;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none !important;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.sager-card-consult-price:hover,
+.sager-card-consult-price:focus-visible {
+  border-color: #efc36b;
+  background: #efc36b;
+  color: #171717 !important;
+  text-decoration: none !important;
+}
+
+.sager-card-consult-price:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
