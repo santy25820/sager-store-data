@@ -413,4 +413,16 @@
     });
   }
 
+
+  // Página de Contacto: utiliza el mismo cargador general, sin una segunda etiqueta script.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/contacto") {
+    ready().then(function () {
+      return loadCSS("sager-contact-page-css-v2", "pagina-contacto/contacto.css");
+    }).then(function () {
+      return loadJS("sager-contact-page-js-v2", "pagina-contacto/contacto.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página de contacto.", error);
+    });
+  }
+
 })();
