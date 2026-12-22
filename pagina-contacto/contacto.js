@@ -32,10 +32,17 @@
   function render() {
     if (document.getElementById("sager-contact-page")) return true;
     var content = findContent();
-    if (!content) return false;
+    var form = content ? content.querySelector("form") : null;
 
-    var form = content.querySelector("form");
-    if (!form) return false;
+    // Morelia puede ubicar el formulario fuera de los contenedores habituales.
+    // En ese caso se toma el formulario nativo y se usa su contenedor inmediato.
+    if (!form) {
+      form = document.querySelector("form");
+      if (!form) return false;
+      content = form.parentElement;
+    }
+    if (!content || !content.contains(form)) content = form.parentElement;
+    if (!content) return false;
 
     var productLink = null;
     var productImage = null;
