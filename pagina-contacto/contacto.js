@@ -45,7 +45,7 @@
       }) || null;
       if (productLink) {
         var img = content.querySelector('img[alt]');
-        if (img && img.getAttribute("src")) productImage = img.getAttribute("src");
+        if (img && img.getAttribute("src")) productImage = img.src;
       }
     }
 
