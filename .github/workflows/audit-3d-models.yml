@@ -1,0 +1,51 @@
+name: Auditar modelos 3D LEGO (LDraw OMR)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sager-3d-model-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar entradas y sintaxis
+        run: |
+          node --check scripts/audit-3d-models.mjs
+          node -e "const d=JSON.parse(require('node:fs').readFileSync('productos/datos-lego.json','utf8')); if(!d.products || !Object.keys(d.products).length) process.exit(1); console.log('Sets técnicos:',Object.keys(d.products).length)"
+
+      - name: Consultar LDraw OMR
+        run: node scripts/audit-3d-models.mjs
+        env:
+          OMR_DELAY_MS: 900
+
+      - name: Guardar inventario independiente
+        run: |
+          if git diff --quiet -- productos/inventario-modelos-3d.json; then
+            echo "El inventario 3D no tuvo cambios."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add productos/inventario-modelos-3d.json
+          git commit -m "Genera inventario independiente de modelos 3D"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
