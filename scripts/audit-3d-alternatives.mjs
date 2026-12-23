@@ -109,6 +109,14 @@ const allSets = Object.entries(catalog.products).map(([key, product]) => ({
 
 if (!allSets.length) throw new Error('No hay sets válidos en el catálogo.');
 const targets = allSets.filter(item => omr.products[item.setNumber]?.status !== 'found');
+
+// Positive control: Brickset exposes a known Mecabricks 3D view for set 10251.
+// If this control fails, the endpoint may have changed or blocked the request; abort rather than report false negatives.
+const control = await checkSet('10251');
+if (control.status !== 'found') {
+  throw new Error('Falló el control positivo 10251 (Brick Bank). No se generará inventario para evitar falsos negativos. Resultado: ' + JSON.stringify(control));
+}
+log('Control positivo 10251 verificado:', control.modelId);
 if (!targets.length) throw new Error('No hay sets pendientes de fuentes alternativas.');
 
 const results = {
