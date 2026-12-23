@@ -76,7 +76,7 @@ async function checkSet(setNumber) {
         };
       }
 
-      const normalized = body.replace(/\\s+/g, ' ').trim();
+      const normalized = body.replace(/\s+/g, ' ').trim();
       if (!normalized || /no 3d view|3d view unavailable|not found|no model available/i.test(normalized)) {
         return { status: 'none', checkedUrl: url, httpStatus: response.status };
       }
@@ -158,6 +158,6 @@ if (results.summary.error === targets.length) {
 }
 
 await mkdir(dirname(OUTPUT), { recursive: true });
-await writeFile(OUTPUT, JSON.stringify(results, null, 2) + '\\n');
+await writeFile(OUTPUT, JSON.stringify(results, null, 2) + '\n');
 log('Auditoría terminada:', JSON.stringify(results.summary));
 log('Archivo generado:', OUTPUT);
