@@ -1,6 +1,12 @@
 name: Auditar modelos 3D LEGO (LDraw OMR)
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/audit-3d-models.yml'
+      - 'scripts/audit-3d-models.mjs'
   workflow_dispatch:
 
 permissions:
@@ -43,7 +49,7 @@ jobs:
             exit 0
           fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add productos/inventario-modelos-3d.json
           git commit -m "Genera inventario independiente de modelos 3D"
           git fetch origin main
