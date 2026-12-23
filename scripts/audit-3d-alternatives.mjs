@@ -4,137 +4,167 @@ import { dirname, resolve } from 'node:path';
 const CATALOG = resolve('productos/datos-lego.json');
 const OMR_INVENTORY = resolve('productos/inventario-modelos-3d.json');
 const OUTPUT = resolve('productos/inventario-modelos-3d-alternativas.json');
-const BRICKSET_ENDPOINT = 'https://brickset.com/ajax/sets/3d';
-const DELAY_MS = Math.max(700, Number(process.env.BRICKSET_DELAY_MS || 1000));
-const TIMEOUT_MS = 25000;
-const USER_AGENT = 'SagerStore-3DDiscovery/1.0 (+https://sagerstore.mitiendanube.com/)';
+const MECABRICKS_CATALOGUE = 'https://www.mecabricks.com/catalogue/sets';
+const USER_AGENT = 'Mozilla/5.0 (compatible; SagerStore-3DDiscovery/1.0)';
+const TIMEOUT_MS = 30000;
 
-const sleep = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms));
-const log = (...args) => console.log('[SAGER 3D ALTERNATIVES]', ...args);
+const log = (...args) => console.log('[SAGER MECABRICKS AUDIT]', ...args);
 
-async function request(url) {
+async function request(url, accept = 'text/html,*/*') {
   return fetch(url, {
-    headers: {
-      'user-agent': USER_AGENT,
-      accept: 'text/html,application/json;q=0.9,*/*;q=0.8'
-    },
+    headers: { 'user-agent': USER_AGENT, accept },
     redirect: 'follow',
     signal: AbortSignal.timeout(TIMEOUT_MS)
   });
 }
 
-function extractModelReference(body) {
-  const patterns = [
-    /https?:\\?\/\\?\/(?:www\\?\.)?mecabricks\\?\.com\\?\/embed\\?\/([A-Za-z0-9]+)/i,
-    /(?:www\\?\.)?mecabricks\\?\.com\\?\/embed\\?\/([A-Za-z0-9]+)/i,
-    /(?:www\\?\.)?mecabricks\\?\.com\\?\/en\\?\/models\\?\/([A-Za-z0-9]+)/i,
-    /(?:www\\?\.)?mecabricks\\?\.com\\?\/models\\?\/([A-Za-z0-9]+)/i
-  ];
-  for (const pattern of patterns) {
-    const match = body.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
-}
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
 
-async function checkSet(setNumber) {
-  const url = BRICKSET_ENDPOINT + '?set=' + encodeURIComponent(setNumber + '-1');
-  for (let attempt = 1; attempt <= 4; attempt++) {
-    try {
-      const response = await request(url);
-      const body = await response.text();
-
-      if (response.status === 404 || response.status === 410) {
-        return { status: 'none', checkedUrl: url, httpStatus: response.status };
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        field += char;
       }
-
-      if (response.status === 429 || response.status >= 500) {
-        if (attempt < 4) {
-          const wait = Math.min(60000, 5000 * attempt * attempt);
-          log('Respuesta temporal', response.status, 'para', setNumber, '— espera', wait, 'ms');
-          await sleep(wait);
-          continue;
-        }
-        return { status: 'error', checkedUrl: url, httpStatus: response.status };
-      }
-
-      if (!response.ok) {
-        return { status: 'review', checkedUrl: url, httpStatus: response.status, note: 'Respuesta HTTP no concluyente.' };
-      }
-
-      const modelId = extractModelReference(body);
-      if (modelId) {
-        return {
-          status: 'found',
-          checkedUrl: url,
-          httpStatus: response.status,
-          modelId,
-          viewerUrl: 'https://www.mecabricks.com/en/models/' + modelId,
-          embedUrl: 'https://www.mecabricks.com/embed/' + modelId,
-          accessType: 'external_viewer',
-          publicationPermission: 'not_verified'
-        };
-      }
-
-      const normalized = body.replace(/\s+/g, ' ').trim();
-      if (!normalized || /no 3d view|3d view unavailable|not found|no model available/i.test(normalized)) {
-        return { status: 'none', checkedUrl: url, httpStatus: response.status };
-      }
-
-      return {
-        status: 'review',
-        checkedUrl: url,
-        httpStatus: response.status,
-        note: 'La respuesta existe, pero no se pudo identificar de forma segura un modelo Mecabricks.'
-      };
-    } catch (error) {
-      if (attempt < 4) {
-        await sleep(3000 * attempt);
-        continue;
-      }
-      return { status: 'error', checkedUrl: url, note: error.message };
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ',') {
+      row.push(field);
+      field = '';
+    } else if (char === '\n') {
+      row.push(field.replace(/\r$/, ''));
+      if (row.some(value => value !== '')) rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += char;
     }
   }
-  return { status: 'error', checkedUrl: url, note: 'Se agotaron los reintentos.' };
+
+  if (field || row.length) {
+    row.push(field.replace(/\r$/, ''));
+    if (row.some(value => value !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+function setRoot(value) {
+  const match = String(value || '').trim().match(/^(\d{4,7})(?:-\d+)?$/);
+  return match ? match[1] : null;
+}
+
+function modelRecord(row) {
+  const [number, id, name] = row;
+  if (!/^[A-Za-z0-9]{11}$/.test(String(id || ''))) return null;
+  return {
+    catalogueNumber: number,
+    modelId: id,
+    name: name || null,
+    modelUrl: 'https://www.mecabricks.com/en/models/' + id,
+    embedUrl: 'https://www.mecabricks.com/embed/' + id
+  };
+}
+
+async function validatePositiveControl(model) {
+  for (const url of [model.modelUrl, model.embedUrl]) {
+    const response = await request(url);
+    const body = await response.text();
+    if (!response.ok || body.length < 500) {
+      throw new Error('El control positivo 10251 no pudo abrirse: ' + url + ' (HTTP ' + response.status + ').');
+    }
+    if (url === model.modelUrl && !/10251|Brick Bank/i.test(body)) {
+      throw new Error('La página del control 10251 no coincide con Brick Bank.');
+    }
+    log('Control 10251:', response.status, url);
+  }
 }
 
 const catalog = JSON.parse(await readFile(CATALOG, 'utf8'));
 const omr = JSON.parse(await readFile(OMR_INVENTORY, 'utf8'));
-if (!catalog?.products || !omr?.products) throw new Error('No se pudo validar el catálogo o el inventario OMR.');
+if (!catalog?.products || !omr?.products) {
+  throw new Error('No se pudo validar el catálogo Sager o el inventario OMR.');
+}
 
 const allSets = Object.entries(catalog.products).map(([key, product]) => ({
   setNumber: String(product?.setNumber || key).trim(),
   product: product || {}
- })).filter(item => /^\d{4,7}$/.test(item.setNumber));
+})).filter(item => /^\d{4,7}$/.test(item.setNumber));
 
-if (!allSets.length) throw new Error('No hay sets válidos en el catálogo.');
+if (!allSets.length) throw new Error('No hay números de set válidos en el catálogo Sager.');
+
 const targets = allSets.filter(item => omr.products[item.setNumber]?.status !== 'found');
-
-// Positive control: Brickset exposes a known Mecabricks 3D view for set 10251.
-// If this control fails, the endpoint may have changed or blocked the request; abort rather than report false negatives.
-const control = await checkSet('10251');
-if (control.status !== 'found') {
-  throw new Error('Falló el control positivo 10251 (Brick Bank). No se generará inventario para evitar falsos negativos. Resultado: ' + JSON.stringify(control));
-}
-log('Control positivo 10251 verificado:', control.modelId);
 if (!targets.length) throw new Error('No hay sets pendientes de fuentes alternativas.');
+
+log('Descargando catálogo oficial de Mecabricks:', MECABRICKS_CATALOGUE);
+const response = await request(MECABRICKS_CATALOGUE, 'text/csv,text/plain,*/*');
+if (!response.ok) throw new Error('Mecabricks respondió HTTP ' + response.status + '.');
+
+const csv = await response.text();
+if (!csv.startsWith('Number,ID,Name')) {
+  throw new Error('El catálogo Mecabricks no tiene el formato CSV esperado.');
+}
+const rows = parseCsv(csv);
+const header = rows.shift();
+const numberIndex = header.indexOf('Number');
+const idIndex = header.indexOf('ID');
+const nameIndex = header.indexOf('Name');
+if (numberIndex < 0 || idIndex < 0 || nameIndex < 0) {
+  throw new Error('Faltan columnas Number, ID o Name en el catálogo Mecabricks.');
+}
+
+const bySet = new Map();
+for (const row of rows) {
+  const record = modelRecord([row[numberIndex], row[idIndex], row[nameIndex]]);
+  if (!record) continue;
+  const root = setRoot(record.catalogueNumber);
+  if (!root) continue;
+  if (!bySet.has(root)) bySet.set(root, []);
+  bySet.get(root).push(record);
+}
+
+const controlModels = bySet.get('10251') || [];
+if (!controlModels.length) throw new Error('El control positivo 10251 (Brick Bank) no aparece en el catálogo Mecabricks.');
+const control = controlModels.find(model => model.catalogueNumber === '10251-1') || controlModels[0];
+await validatePositiveControl(control);
 
 const results = {
   version: 1,
   generatedAt: new Date().toISOString(),
-  source: 'Brickset 3D-view integration / Mecabricks public viewer',
-  sourceUrl: 'https://brickset.com/',
-  endpoint: BRICKSET_ENDPOINT,
+  source: 'Mecabricks official sets catalogue',
+  sourceUrl: MECABRICKS_CATALOGUE,
   inputCatalog: {
     updatedAt: catalog.updatedAt || null,
     productCount: allSets.length,
     omrFoundCount: Object.values(omr.products).filter(item => item.status === 'found').length,
     alternativeSearchCount: targets.length
   },
+  mecabricksCatalogue: {
+    httpStatus: response.status,
+    contentType: response.headers.get('content-type'),
+    rowCount: rows.length,
+    uniqueSetCount: bySet.size,
+    positiveControl: {
+      setNumber: '10251',
+      name: 'Brick Bank',
+      modelId: control.modelId,
+      modelUrl: control.modelUrl,
+      embedUrl: control.embedUrl,
+      pageAndEmbedHttpValidated: true
+    }
+  },
   policy: {
-    purpose: 'Localizar modelos y visores; no descargar ni redistribuir archivos.',
-    buttonRequires: 'Permiso comercial y de inserción confirmado, modelo verificado y revisión manual aprobada.',
-    note: 'La presencia de un visor Mecabricks no concede permiso para exportar, alojar, convertir, redistribuir ni usar comercialmente sus recursos 3D. Los modelos oficiales exportados están sujetos a las condiciones de Mecabricks y a derechos de LEGO.'
+    purpose: 'Localizar modelos y visores oficiales publicados en el catálogo de Mecabricks; no descargar ni redistribuir archivos.',
+    buttonRequires: 'Revisión visual del modelo, permiso comercial y autorización de inserción confirmados.',
+    note: 'La presencia de un modelo en el catálogo y la disponibilidad de su visor no demuestran por sí solas que su inserción en una tienda comercial esté autorizada. El catálogo no proporciona aquí una licencia de uso comercial.'
   },
   summary: { found: 0, none: 0, review: 0, error: 0 },
   products: {}
@@ -143,29 +173,44 @@ const results = {
 let completed = 0;
 for (const { setNumber, product } of targets) {
   completed++;
-  log(completed + '/' + targets.length, setNumber, product.name || '(nombre no disponible)');
-  const result = await checkSet(setNumber);
+  const models = bySet.get(setNumber) || [];
+  const primary = models.find(model => model.catalogueNumber === setNumber + '-1') || models[0] || null;
+  const status = primary ? 'found' : 'none';
+
   results.products[setNumber] = {
     setNumber,
     name: product.name || null,
     productUrl: product.productUrl || null,
     checkedAt: new Date().toISOString(),
-    ...result
+    status,
+    modelId: primary?.modelId || null,
+    modelName: primary?.name || null,
+    modelUrl: primary?.modelUrl || null,
+    embedUrl: primary?.embedUrl || null,
+    additionalModels: models.filter(model => model.modelId !== primary?.modelId),
+    source: 'Mecabricks official sets catalogue',
+    pageValidation: primary ? 'catalogue_reference_only' : null,
+    publicationPermission: primary ? 'not_verified' : null,
+    note: primary
+      ? 'Modelo localizado en el catálogo oficial. Requiere revisión visual y legal antes de mostrarlo en Sager Store.'
+      : 'No aparece en el catálogo oficial de sets de Mecabricks. Esto no descarta modelos públicos no oficiales en su galería.'
   };
-  results.summary[result.status]++;
-  await sleep(DELAY_MS);
-  if (completed % 25 === 0) log('Progreso:', completed + '/' + targets.length, JSON.stringify(results.summary));
+
+  results.summary[status]++;
+  if (completed % 100 === 0 || completed === targets.length) {
+    log('Progreso:', completed + '/' + targets.length, JSON.stringify(results.summary));
+  }
 }
 
 const checked = Object.values(results.summary).reduce((sum, count) => sum + count, 0);
-if (checked !== targets.length || results.summary.found + results.summary.none + results.summary.review + results.summary.error !== targets.length) {
+if (checked !== targets.length) {
   throw new Error('El recuento final no coincide con los sets pendientes.');
 }
-if (results.summary.error === targets.length) {
-  throw new Error('Todas las consultas fallaron; no se guardará un inventario potencialmente engañoso.');
+if (results.summary.error || results.summary.review) {
+  throw new Error('Se detectaron estados inesperados; no se guardará un inventario incompleto.');
 }
 
 await mkdir(dirname(OUTPUT), { recursive: true });
 await writeFile(OUTPUT, JSON.stringify(results, null, 2) + '\n');
-log('Auditoría terminada:', JSON.stringify(results.summary));
+log('Auditoría Mecabricks terminada:', JSON.stringify(results.summary));
 log('Archivo generado:', OUTPUT);
