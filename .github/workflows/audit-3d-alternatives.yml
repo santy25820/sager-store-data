@@ -1,4 +1,4 @@
-name: Buscar visores 3D alternativos LEGO
+name: Buscar modelos oficiales en Mecabricks
 
 on:
   push:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -38,10 +38,8 @@ jobs:
           node --check scripts/audit-3d-alternatives.mjs
           node -e "const c=JSON.parse(require('node:fs').readFileSync('productos/datos-lego.json','utf8')); const o=JSON.parse(require('node:fs').readFileSync('productos/inventario-modelos-3d.json','utf8')); if(!c.products || !o.products) process.exit(1); console.log('Catálogo:',Object.keys(c.products).length,'| Inventario OMR:',Object.keys(o.products).length)"
 
-      - name: Consultar visores públicos de Brickset y Mecabricks
+      - name: Consultar catálogo oficial de Mecabricks
         run: node scripts/audit-3d-alternatives.mjs
-        env:
-          BRICKSET_DELAY_MS: 1000
 
       - name: Guardar inventario alternativo independiente
         run: |
@@ -52,7 +50,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
-          git commit -m "Actualiza inventario independiente de visores 3D alternativos"
+          git commit -m "Actualiza inventario independiente de modelos Mecabricks"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
