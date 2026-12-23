@@ -85,7 +85,7 @@ function parseLicense(line) {
 }
 
 async function inspectModel(row) {
-  const modelUrl = row.model_url;
+  const modelUrl = row.model_url || row.mpdUrl;
   if (!modelUrl) {
     return { ...row, author: null, license: null, licenseClass: 'missing', fileStatus: 'missing_model_url' };
   }
