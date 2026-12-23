@@ -227,3 +227,9 @@ a[href$="/account/login/"] {
     display: none !important;
   }
 }
+
+
+/* Ocultar únicamente el aviso nativo de cookies de Tienda Nube en todos los dispositivos. */
+.js-notification-cookie-banner {
+  display: none !important;
+}
