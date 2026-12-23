@@ -1,0 +1,26 @@
+name: Comprobar catálogo oficial de Mecabricks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/test-mecabricks-catalogue.mjs'
+      - '.github/workflows/test-mecabricks-catalogue.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probar catálogo de Mecabricks (sin auditoría masiva)
+        run: node scripts/test-mecabricks-catalogue.mjs
