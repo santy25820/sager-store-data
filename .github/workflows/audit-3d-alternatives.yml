@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
 
+# Flujo aislado: no modifica el inventario OMR ni los módulos de la tienda.
 concurrency:
   group: sager-3d-alternatives-audit
   cancel-in-progress: false
