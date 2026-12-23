@@ -37,21 +37,21 @@ jobs:
           node --check scripts/audit-3d-models.mjs
           node -e "const d=JSON.parse(require('node:fs').readFileSync('productos/datos-lego.json','utf8')); if(!d.products || !Object.keys(d.products).length) process.exit(1); console.log('Sets técnicos:',Object.keys(d.products).length)"
 
-      - name: Consultar LDraw OMR
+      - name: Consultar índice oficial y verificar modelos
         run: node scripts/audit-3d-models.mjs
         env:
-          OMR_DELAY_MS: 900
+          OMR_DELAY_MS: 250
 
       - name: Guardar inventario independiente
         run: |
-          if git diff --quiet -- productos/inventario-modelos-3d.json; then
+          git add -f productos/inventario-modelos-3d.json
+          if git diff --cached --quiet -- productos/inventario-modelos-3d.json; then
             echo "El inventario 3D no tuvo cambios."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+users.noreply.github.com"
-          git add productos/inventario-modelos-3d.json
-          git commit -m "Genera inventario independiente de modelos 3D"
+          git commit -m "Actualiza inventario independiente de modelos 3D"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
