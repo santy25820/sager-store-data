@@ -1,0 +1,57 @@
+name: Buscar visores 3D alternativos LEGO
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/audit-3d-alternatives.yml'
+      - 'scripts/audit-3d-alternatives.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sager-3d-alternatives-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar entradas y sintaxis
+        run: |
+          node --check scripts/audit-3d-alternatives.mjs
+          node -e "const c=JSON.parse(require('node:fs').readFileSync('productos/datos-lego.json','utf8')); const o=JSON.parse(require('node:fs').readFileSync('productos/inventario-modelos-3d.json','utf8')); if(!c.products || !o.products) process.exit(1); console.log('Catálogo:',Object.keys(c.products).length,'| Inventario OMR:',Object.keys(o.products).length)"
+
+      - name: Consultar visores públicos de Brickset y Mecabricks
+        run: node scripts/audit-3d-alternatives.mjs
+        env:
+          BRICKSET_DELAY_MS: 1000
+
+      - name: Guardar inventario alternativo independiente
+        run: |
+          git add -f productos/inventario-modelos-3d-alternativas.json
+          if git diff --cached --quiet -- productos/inventario-modelos-3d-alternativas.json; then
+            echo "El inventario alternativo no tuvo cambios."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+users.noreply.github.com"
+          git commit -m "Actualiza inventario independiente de visores 3D alternativos"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
