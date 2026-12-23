@@ -105,7 +105,7 @@ if (!catalog?.products || !omr?.products) throw new Error('No se pudo validar el
 const allSets = Object.entries(catalog.products).map(([key, product]) => ({
   setNumber: String(product?.setNumber || key).trim(),
   product: product || {}
-})).filter(item => /^\\d{4,7}$/.test(item.setNumber));
+ })).filter(item => /^\d{4,7}$/.test(item.setNumber));
 
 if (!allSets.length) throw new Error('No hay sets válidos en el catálogo.');
 const targets = allSets.filter(item => omr.products[item.setNumber]?.status !== 'found');
