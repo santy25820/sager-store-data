@@ -115,14 +115,36 @@ async function fetchText(url, accept) {
 
 async function readStore(env) {
   const stored = await env.ETIQUETAS_KV.get(STORE_KEY, "json");
-  return stored && stored.products ? stored : {
-    version: 1,
-    generatedAt: null,
-    products: {},
-    pendingProducts: [],
-    categoryQueue: [],
-    categoryIndex: 0
-  };
+
+  // Solo inicializar cuando la clave realmente no existe. Si hay datos pero
+  // su estructura no es válida, detener el escaneo para no sobrescribirlos.
+  if (stored === null) {
+    return {
+      version: 1,
+      generatedAt: null,
+      products: {},
+      pendingProducts: [],
+      categoryQueue: [],
+      categoryIndex: 0
+    };
+  }
+
+  if (!stored || typeof stored !== "object" || Array.isArray(stored) ||
+      !stored.products || typeof stored.products !== "object" ||
+      Array.isArray(stored.products)) {
+    throw new Error("La estructura existente de catalog:v1 no es válida; se evita modificar el KV.");
+  }
+
+  // Completar propiedades introducidas por esta versión sin descartar ningún
+  // otro campo histórico del objeto ni de los registros de productos.
+  if (!Array.isArray(stored.pendingProducts)) stored.pendingProducts = [];
+  if (!Array.isArray(stored.categoryQueue)) stored.categoryQueue = [];
+  const index = Number(stored.categoryIndex);
+  stored.categoryIndex = Number.isInteger(index) && index >= 0
+    ? index
+    : 0;
+
+  return stored;
 }
 
 function enqueueProduct(store, meta, priority) {
@@ -146,6 +168,7 @@ async function scanProduct(item, previous) {
   const match = /<!--\s*SAGER_LANZAMIENTO:(\d{4}-\d{2})\s*-->/.exec(html);
   const marker = match ? match[1] : null;
   const record = {
+    ...(previous && typeof previous === "object" ? previous : {}),
     path: item.path,
     lastmod: item.lastmod || null,
     scannedAt: new Date().toISOString(),
@@ -199,7 +222,10 @@ async function runScan(env) {
     const scannedAt = previous && Date.parse(previous.scannedAt || "");
     const oldWithoutLastmod = !meta.lastmod &&
       (!scannedAt || Date.now() - scannedAt > RESCAN_DAYS_WITHOUT_LASTMOD * 86400000);
-    const needsVersionRescan = !previous || previous.scanVersion !== PRODUCT_SCAN_VERSION;
+    // No forzar un reescaneo masivo solo por instalar una versión nueva del
+    // Worker. Los registros históricos válidos se revisan por lastmod o por
+    // antigüedad; los registros nuevos reciben PRODUCT_SCAN_VERSION.
+    const needsVersionRescan = !previous || previous.scanVersion == null;
     const changed = needsVersionRescan || (meta.lastmod && meta.lastmod !== previous.lastmod) || oldWithoutLastmod;
     if (changed) enqueueProduct(store, meta, !!meta.lastmod && !!previous);
   }
