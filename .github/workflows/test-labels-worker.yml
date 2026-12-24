@@ -5,6 +5,7 @@ on:
     paths:
       - "workers/etiquetas/**"
       - ".github/workflows/deploy-labels-worker.yml"
+      - ".github/workflows/test-labels-worker.yml"
       - "loader.js"
       - "productos/productos.js"
       - "productos/datos-lego-categorias.js"
