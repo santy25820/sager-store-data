@@ -74,10 +74,13 @@
       old = document.createElement("span");
       container.appendChild(old);
     }
-    old.className = "sager-product-label sager-product-label--" + placement +
+    var className = "sager-product-label sager-product-label--" + placement +
       " sager-product-label--" + label.type;
-    old.textContent = label.text;
-    old.setAttribute("aria-label", label.text);
+    if (old.className !== className) old.className = className;
+    if (old.textContent !== label.text) old.textContent = label.text;
+    if (old.getAttribute("aria-label") !== label.text) {
+      old.setAttribute("aria-label", label.text);
+    }
   }
 
   function applyProductPage() {
@@ -90,7 +93,7 @@
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
     paint(price, label, "price");
     var sku = document.querySelector(".js-product-sku");
-    if (sku) sku.hidden = !!label;
+    if (sku && sku.hidden !== !!label) sku.hidden = !!label;
   }
 
   function applyCard(card) {
