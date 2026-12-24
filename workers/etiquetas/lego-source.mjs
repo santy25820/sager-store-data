@@ -159,7 +159,7 @@ function extractPaginationUrls(html, baseUrl) {
 export function parseLegoLastChancePage(html, url) {
   const source = String(html || "");
   const plain = textFromHtml(source);
-  const totalMatch = /(?:showing\\s+\\d+\\s+of\\s+|mostrando\\s+\\d+\\s+de\\s+)(\\d+)\\s+products?/i.exec(plain);
+  const totalMatch = /(?:showing\\s+\\d+\\s+of\\s+|mostrando\\s+\\d+\\s+de\\s+)(\\d+)\\s+(?:products?|productos)/i.exec(plain);
   const currentMatch = /(?:showing|mostrando)\\s+(\\d+)\\s+of\\s+\\d+\\s+products?/i.exec(plain);
   const loadMore = /\\bload more\\b|\\bcargar más\\b/i.test(plain);
   return {
