@@ -137,14 +137,35 @@ async function readStore(env) {
     throw new Error("La estructura existente de catalog:v1 no es válida; se evita modificar el KV.");
   }
 
-  // Completar propiedades introducidas por esta versión sin descartar ningún
-  // otro campo histórico del objeto ni de los registros de productos.
-  if (!Array.isArray(stored.pendingProducts)) stored.pendingProducts = [];
-  if (!Array.isArray(stored.categoryQueue)) stored.categoryQueue = [];
-  const index = Number(stored.categoryIndex);
-  stored.categoryIndex = Number.isInteger(index) && index >= 0
-    ? index
-    : 0;
+  // Completar solo propiedades ausentes. Si una propiedad de estado existe
+  // pero tiene un tipo inesperado, detenerse en vez de descartar la cola histórica.
+  if ("pendingProducts" in stored && !Array.isArray(stored.pendingProducts)) {
+    throw new Error("pendingProducts no es una lista válida; se evita modificar el KV.");
+  }
+  if ("categoryQueue" in stored && !Array.isArray(stored.categoryQueue)) {
+    throw new Error("categoryQueue no es una lista válida; se evita modificar el KV.");
+  }
+  if (!("pendingProducts" in stored)) stored.pendingProducts = [];
+  if (!("categoryQueue" in stored)) stored.categoryQueue = [];
+
+  if (stored.pendingProducts.some((item) =>
+    !item || typeof item !== "object" || typeof item.path !== "string" || typeof item.url !== "string"
+  )) {
+    throw new Error("pendingProducts contiene elementos no válidos; se evita modificar el KV.");
+  }
+  if (stored.categoryQueue.some((url) => typeof url !== "string")) {
+    throw new Error("categoryQueue contiene elementos no válidos; se evita modificar el KV.");
+  }
+
+  if ("categoryIndex" in stored) {
+    const index = Number(stored.categoryIndex);
+    if (!Number.isInteger(index) || index < 0) {
+      throw new Error("categoryIndex no es válido; se evita modificar el KV.");
+    }
+    stored.categoryIndex = index;
+  } else {
+    stored.categoryIndex = 0;
+  }
 
   return stored;
 }
