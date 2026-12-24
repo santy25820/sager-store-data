@@ -58,6 +58,19 @@ assert.equal(result.stats.mappedPreorders, 1, "el producto en conflicto no se as
 assert.equal(result.stats.mappedRetirements, 2);
 assert.equal(result.stats.conflicts, 1);
 
+const noDate = mergeLegoSourceData(
+  {},
+  catalog,
+  [{ setNumber: "11392", launchStatus: null, launchMonth: null, needsReview: true }],
+  [],
+  "2026-12-24T12:00:00.000Z"
+);
+assert.equal(noDate.products["/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"].legoSource.needsReview, true);
+assert.equal(noDate.products["/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"].legoSource.reviewReason, "fecha_preventa_no_detectada");
+
+const ordinary = mergeLegoSourceData({}, catalog, [{ setNumber: "11392", launchStatus: null, needsReview: false }], [], "2026-12-24T12:00:00.000Z");
+assert.equal(ordinary.products["/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"], undefined);
+
 const unknown = mergeLegoSourceData({}, catalog, [], [{ setNumber: "99999" }], "2026-12-24T12:00:00.000Z");
 assert.deepEqual(unknown.stats.unmappedSetNumbers, ["99999"]);
 
