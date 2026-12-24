@@ -95,14 +95,14 @@ jobs:
               throw new Error("No se pudo consultar el catálogo oficial de novedades LEGO: HTTP " + response.status);
             }
             const html = await response.text();
-            const anchors = [...html.matchAll(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)];
+            const anchors = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)];
             const productAnchors = anchors.map((match) => {
-              const opening = /^<a\\b[^>]*>/i.exec(match[0]);
-              const href = opening && /\\bhref\\s*=\\s*["']([^"']+)["']/i.exec(opening[0]);
+              const opening = /^<a\b[^>]*>/i.exec(match[0]);
+              const href = opening && /\bhref\s*=\s*["']([^"']+)["']/i.exec(opening[0]);
               if (!href) return null;
               let parsedUrl;
               try { parsedUrl = new URL(href[1], "https://www.lego.com"); } catch { return null; }
-              const setMatch = /^\\/[^/]+\\/product\\/[^/]*?(\\d{4,8})\\/?$/i.exec(parsedUrl.pathname);
+              const setMatch = /^\/[^/]+\/product\/[^/]*?(\d{4,8})\/?$/i.exec(parsedUrl.pathname);
               return setMatch ? { setNumber: setMatch[1], start: match.index } : null;
             }).filter(Boolean);
 
@@ -111,7 +111,7 @@ jobs:
               if (!targetSets.has(item.setNumber)) continue;
               const next = productAnchors.slice(i + 1).find((candidate) => candidate.setNumber !== item.setNumber);
               const cardText = stripHtml(html.slice(item.start, next ? next.start : Math.min(html.length, item.start + 12000)));
-              const dateMatches = cardText.match(/(?:\\d{1,2}\\s+\\w+\\s+\\d{4}|\\w+\\s+\\d{1,2},?\\s+\\d{4})/gi) || [];
+              const dateMatches = cardText.match(/(?:\d{1,2}\s+\w+\s+\d{4}|\w+\s+\d{1,2},?\s+\d{4})/gi) || [];
               const date = dateMatches.find((value) => /2027/.test(value)) || null;
               cardResults.set(item.setNumber, {
                 setNumber: item.setNumber,
