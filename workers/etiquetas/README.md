@@ -71,10 +71,11 @@ El Worker consulta cada 6 horas las fuentes oficiales y relaciona los números d
 - La relación se hace por número de set LEGO y por el campo `productUrl` del catálogo Sager; no se modifica el SKU de Tienda Nube.
 - Si el catálogo oficial o cualquiera de las paginaciones no se descarga completo, el Worker no guarda la sincronización parcial y conserva el último estado válido.
 - Las retiradas detectadas se conservan en `retirement` aunque LEGO quite posteriormente el distintivo.
-- Si un producto aparece simultáneamente como preventa y próxima retirada, se marca `needsReview` y no se publica ninguna de esas dos etiquetas automáticamente.
+- Si un producto aparece simultáneamente como PREVENTA y PRÓXIMA RETIRADA, se marca `needsReview` y no se publica ninguna de esas dos etiquetas automáticamente.
+- Si una NOVEDAD vigente coincide con una PRÓXIMA RETIRADA, prevalece visualmente PRÓXIMA RETIRADA. El mes y el ciclo interno de NOVEDAD se conservan y no se requiere revisión.
 - Los productos de LEGO que no tengan una ficha coincidente en el catálogo Sager se informan como `unmappedSetNumbers`; no se crean fichas ni etiquetas para ellos.
 
-La API pública mantiene el campo `launchMonth` para PREVENTA / NOVEDAD y añade `retirement` y `needsReview`. El frontend da prioridad a AGOTADO; si coinciden una retirada y una etiqueta de lanzamiento vigente, no muestra ambas automáticamente mientras no se defina una prioridad.
+La API pública mantiene el campo `launchMonth` para PREVENTA / NOVEDAD y añade `retirement` y `needsReview`. La prioridad visual es: AGOTADO, PRÓXIMA RETIRADA, PREVENTA y NOVEDAD. Si coinciden NOVEDAD y PRÓXIMA RETIRADA, se muestra la retirada sin borrar el ciclo interno de NOVEDAD. La combinación PREVENTA + PRÓXIMA RETIRADA requiere revisión.
 
 La frecuencia de 6 horas limita las consultas a LEGO; el Cron de auditoría de fichas y cola sigue siendo independiente. Esta integración no se activa hasta desplegar manualmente el Worker desde `main`.
 
