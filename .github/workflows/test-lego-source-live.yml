@@ -95,7 +95,7 @@ jobs:
             const firstPageResponse = await fetchLive("https://www.lego.com/en-us/categories/new-sets-and-products?page=1");
             const firstPageHtml = await firstPageResponse.text();
             const promoIndex = firstPageHtml.indexOf("/product/sagrada-familia-21065");
-            const jsonLdLists = [...firstPageHtml.matchAll(/<script\\b[^>]*type=["']application\\/ld\\+json["'][^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            const jsonLdLists = [...firstPageHtml.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
               .flatMap((match) => {
                 try {
                   const parsed = JSON.parse(match[1]);
