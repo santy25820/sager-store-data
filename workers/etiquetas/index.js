@@ -247,10 +247,21 @@ async function syncOfficialLegoSources(store) {
     return store.legoSourceStats || null;
   }
 
+  const legoFetch = (url, init = {}) => fetch(url, {
+    ...init,
+    redirect: "follow",
+    headers: {
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "es-US,es;q=0.9,en-US;q=0.8,en;q=0.7",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      ...(init.headers || {})
+    }
+  });
+
   const [catalogText, preorderCatalog, retirementCatalog] = await Promise.all([
     fetchText(LEGO_SOURCE_CATALOG_URL, "application/json,*/*"),
-    fetchLegoNewProducts({ maxPages: 20 }),
-    fetchLegoLastChanceProducts({ maxPages: 8 })
+    fetchLegoNewProducts({ maxPages: 20, fetchImpl: legoFetch }),
+    fetchLegoLastChanceProducts({ maxPages: 8, fetchImpl: legoFetch })
   ]);
 
   let catalog;
