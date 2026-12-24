@@ -405,14 +405,23 @@
     return match ? match[1] : null;
   }
 
-  function applyLabel(container, launchMonth, placement, temporarilyOut) {
+  function applyLabel(container, launchMonth, placement, temporarilyOut, retirement, needsReview) {
     if (!container) return;
-    var label = temporarilyOut ? "AGOTADO TEMPORALMENTE" : labelFor(launchMonth);
+    var launchLabel = labelFor(launchMonth);
+    // La retirada prevalece sobre NOVEDAD. Si la fuente detecta una
+    // incompatibilidad real con PREVENTA, el Worker marca needsReview.
+    var label = temporarilyOut
+      ? "AGOTADO TEMPORALMENTE"
+      : (needsReview
+        ? null
+        : (retirement ? "PRÓXIMA RETIRADA" : launchLabel));
     var statusClass = temporarilyOut
       ? "sager-product-label--agotado"
-      : (label && label.indexOf("PREVENTA") === 0
-        ? "sager-product-label--preventa"
-        : "sager-product-label--novedad");
+      : (retirement
+        ? "sager-product-label--retirada"
+        : (label && label.indexOf("PREVENTA") === 0
+          ? "sager-product-label--preventa"
+          : "sager-product-label--novedad"));
     var old = container.querySelector(":scope > .sager-product-label");
 
     if (!label) {
@@ -539,18 +548,19 @@
     applyShippingCostNotice();
 
     var path = getPathKey(window.location.pathname);
-    // En la ficha individual, solo el marcador presente en el SKU publicado
-    // autoriza sustituir ese campo. El catálogo remoto no debe borrar un SKU
-    // normal si sus datos quedaron temporalmente desfasados.
+    var product = findCatalogProduct(products, path);
     var skuLaunchMonth = launchMonthFromCurrentProduct();
+    var launchMonth = product && product.launchMonth ? product.launchMonth : skuLaunchMonth;
+    var retirement = !!(product && product.retirement && product.retirement.detected);
+    var needsReview = !!(product && product.needsReview);
 
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
     var sku = document.querySelector(".js-product-sku");
     var skuHost = document.querySelector(".sager-launch-sku-host");
     var temporarilyOut = !!(path && AGOTADOS[path]);
 
-    // Reemplazar solo el elemento SKU, no su contenedor: así se conserva
-    // cualquier texto vecino (por ejemplo, la etiqueta fija "SKU:").
+    // Mantener compatibilidad visual con marcadores SKU ya publicados, sin
+    // cambiar el SKU almacenado en Tienda Nube.
     if (skuLaunchMonth && !skuHost && sku) {
       skuHost = document.createElement("span");
       skuHost.className = "sager-launch-sku-host";
@@ -559,11 +569,16 @@
     }
 
     if (skuHost) {
-      var storedLaunchMonth = skuHost.dataset.sagerLaunchMonth || skuLaunchMonth;
-      if (storedLaunchMonth) {
-        skuHost.hidden = false;
-        applyLabel(skuHost, storedLaunchMonth, "sku", temporarilyOut);
-      }
+      // El marcador SKU antiguo solo conserva el mes como dato de respaldo.
+      // La etiqueta visible se muestra una sola vez, debajo del precio.
+      skuHost.hidden = true;
+      var legacyLabel = skuHost.querySelector(":scope > .sager-product-label");
+      if (legacyLabel) legacyLabel.remove();
+    }
+
+    // La etiqueta principal de la ficha se coloca inmediatamente debajo del precio.
+    if (price) {
+      applyLabel(price, launchMonth, "price", temporarilyOut, retirement, needsReview);
     }
   }
 

@@ -1,5 +1,7 @@
 import { extractLaunchMarkerFromSkus } from "./marker.mjs";
 import { selectAuditBatch, removeArchivedFromQueue } from "./audit.mjs";
+import { fetchLegoNewProducts, fetchLegoLastChanceProducts } from "./lego-source.mjs";
+import { mergeLegoSourceData, resolveLaunchLifecycle, expireLaunchRecords } from "./lego-sync.mjs";
 
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
@@ -17,6 +19,8 @@ const AUDIT_START_PATH = "/productos/lego-minecraft-ataque-en-el-bosque-21599/";
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
 // Incrementar esta versión fuerza una revisión única de fichas ya registradas.
 const PRODUCT_SCAN_VERSION = 3;
+const LEGO_SOURCE_CATALOG_URL = "https://raw.githubusercontent.com/santy25820/sager-store-data/main/productos/datos-lego.json";
+const LEGO_SOURCE_SYNC_INTERVAL = 6 * 60 * 60 * 1000;
 
 function normalizePath(value) {
   try {
@@ -210,31 +214,90 @@ async function scanProduct(item, previous) {
     lastmod: item.lastmod || null,
     scannedAt: new Date().toISOString(),
     scanVersion: PRODUCT_SCAN_VERSION,
-    launchMonth: null,
+    launchMonth: previous && previous.launchMonth || null,
     expiredLaunchMonth: previous && previous.expiredLaunchMonth || null,
-    status: "pending"
+    status: previous && previous.status === "expired"
+      ? "expired"
+      : (previous && previous.launchMonth ? "active" : "pending")
   };
 
-  if (!marker) return record;
-  if (record.expiredLaunchMonth === marker) {
-    record.status = "expired";
-    return record;
-  }
+  const effectiveLaunchMonth = marker || record.launchMonth;
+  if (!effectiveLaunchMonth) return record;
 
-  const launch = monthIndex(marker);
-  if (launch === null) return record;
-  if (record.expiredLaunchMonth && record.expiredLaunchMonth !== marker) {
-    record.expiredLaunchMonth = null;
+  const lifecycle = resolveLaunchLifecycle(
+    effectiveLaunchMonth,
+    currentMonthIndex(),
+    record.expiredLaunchMonth
+  );
+  record.expiredLaunchMonth = lifecycle.expiredLaunchMonth;
+  record.status = lifecycle.status;
+  if (marker && lifecycle.status === "active") {
+    record.launchMonth = marker;
   }
-  if (currentMonthIndex() - launch >= 2) {
-    record.expiredLaunchMonth = marker;
-    record.status = "expired";
-    return record;
-  }
-
-  record.launchMonth = marker;
-  record.status = "active";
   return record;
+}
+
+async function syncOfficialLegoSources(store) {
+  const previousSync = Date.parse(store.legoSourceSyncAt || "");
+  if (previousSync && Date.now() - previousSync < LEGO_SOURCE_SYNC_INTERVAL) {
+    return store.legoSourceStats || null;
+  }
+
+  const legoFetch = (url, init = {}) => fetch(url, {
+    ...init,
+    redirect: "follow",
+    headers: {
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "es-US,es;q=0.9,en-US;q=0.8,en;q=0.7",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      ...(init.headers || {})
+    }
+  });
+
+  const [catalogText, preorderCatalog, retirementCatalog] = await Promise.all([
+    fetchText(LEGO_SOURCE_CATALOG_URL, "application/json,*/*"),
+    fetchLegoNewProducts({ maxPages: 20, fetchImpl: legoFetch }),
+    fetchLegoLastChanceProducts({ maxPages: 8, fetchImpl: legoFetch })
+  ]);
+
+  let catalog;
+  try {
+    catalog = JSON.parse(catalogText);
+  } catch {
+    throw new Error("datos-lego.json no contiene JSON válido; se conserva el último catálogo de etiquetas.");
+  }
+  if (!catalog || !catalog.products || typeof catalog.products !== "object") {
+    throw new Error("datos-lego.json no contiene un mapa products válido.");
+  }
+  if (!preorderCatalog.complete || !preorderCatalog.totalCount ||
+      preorderCatalog.loadedCount !== preorderCatalog.totalCount) {
+    throw new Error("La extracción de preventas LEGO no está completa; se conserva el último catálogo de etiquetas.");
+  }
+  if (!retirementCatalog.complete || !retirementCatalog.totalCount ||
+      retirementCatalog.loadedCount < retirementCatalog.totalCount) {
+    throw new Error("La extracción de retiradas LEGO no está completa; se conserva el último catálogo de etiquetas.");
+  }
+
+  const checkedAt = new Date().toISOString();
+  const merged = mergeLegoSourceData(
+    store.products,
+    catalog,
+    preorderCatalog.products,
+    retirementCatalog.products,
+    checkedAt
+  );
+  store.products = merged.products;
+  store.legoSourceSyncAt = checkedAt;
+  store.legoSourceStats = {
+    checkedAt,
+    preorderCatalogCount: preorderCatalog.totalCount,
+    preorderProductsExtracted: preorderCatalog.loadedCount,
+    retirementCategoryCount: retirementCatalog.totalCount,
+    retirementProductsDetected: retirementCatalog.products.length,
+    ...merged.stats
+  };
+  console.log("SAGER etiquetas | Fuentes LEGO sincronizadas", store.legoSourceStats);
+  return store.legoSourceStats;
 }
 
 async function runScan(env) {
@@ -243,6 +306,12 @@ async function runScan(env) {
   const xml = await fetchText(SITEMAP_URL, "application/xml,text/xml,*/*");
   if (!/<urlset\b/i.test(xml)) throw new Error("El sitemap no contiene un <urlset> válido.");
   const sitemapProducts = parseSitemap(xml);
+  const legoSourceStats = await syncOfficialLegoSources(store);
+
+  // El ciclo de NOVEDAD se evalúa sobre todo el catálogo en cada ejecución,
+  // sin esperar a que la auditoría HTTP alcance cada ficha individual.
+  const lifecycleSweep = expireLaunchRecords(store.products, currentMonthIndex());
+  store.products = lifecycleSweep.products;
 
   const home = await fetchText(SHOP_ORIGIN + "/", "text/html,*/*");
   const categoryLinks = parseCategoryLinks(home);
@@ -343,7 +412,8 @@ async function runScan(env) {
     failedThisRun: failed,
     pendingProducts: store.pendingProducts.length,
     categoriesVisitedThisRun: categoriesVisited,
-    knownCategoryPages: store.categoryQueue.length
+    knownCategoryPages: store.categoryQueue.length,
+    legoSourceSync: legoSourceStats || store.legoSourceStats || null
   };
 
   await env.ETIQUETAS_KV.put(STORE_KEY, JSON.stringify(store));
@@ -378,8 +448,17 @@ export default {
       const store = await readStore(env);
       const products = {};
       for (const [path, record] of Object.entries(store.products)) {
-        if (record.status === "active" && record.launchMonth) {
-          products[path] = { launchMonth: record.launchMonth };
+        const needsReview = !!(record.legoSource && record.legoSource.needsReview);
+        const launchMonth = !needsReview && record.status === "active" ? record.launchMonth : null;
+        const retirement = !needsReview && record.retirement && record.retirement.detected === true
+          ? { detected: true, detectedAt: record.retirement.detectedAt || null }
+          : null;
+        if (launchMonth || retirement || needsReview) {
+          products[path] = {
+            ...(launchMonth ? { launchMonth } : {}),
+            ...(retirement ? { retirement } : {}),
+            ...(needsReview ? { needsReview: true } : {})
+          };
         }
       }
       return new Response(JSON.stringify({

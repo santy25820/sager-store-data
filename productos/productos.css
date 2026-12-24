@@ -67,6 +67,12 @@
   color: #fff;
 }
 
+/* Próxima retirada: gris carbón con texto blanco. */
+.sager-product-label--retirada {
+  background: #41464b;
+  color: #fff;
+}
+
 /* En categorías, ubicar las etiquetas de Sager en la esquina superior derecha. */
 .sager-product-label--card {
   position: absolute;

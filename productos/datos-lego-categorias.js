@@ -279,12 +279,12 @@
     return launchCatalogPromise;
   }
 
-  function fetchLaunchMonth(path) {
+  function fetchLaunchProduct(path) {
     if (!path) return Promise.resolve(null);
     if (launchPromises[path]) return launchPromises[path];
     launchPromises[path] = loadLaunchCatalog().then(function (catalog) {
       var product = catalog && catalog[path];
-      return product && product.launchMonth ? product.launchMonth : null;
+      return product || null;
     });
     return launchPromises[path];
   }
@@ -310,15 +310,26 @@
     return agotadosPromise;
   }
 
-  function renderStatusLabel(container, launchMonth, path) {
+  function renderStatusLabel(container, product, path) {
     if (!container) return;
+    product = product || {};
     var temporarilyOut = !!agotados[path];
-    var label = temporarilyOut ? "AGOTADO TEMPORALMENTE" : labelForLaunchMonth(launchMonth);
+    var retirement = !!(product.retirement && product.retirement.detected);
+    var launchLabel = labelForLaunchMonth(product.launchMonth);
+    // La retirada prevalece sobre NOVEDAD. Las preventas incompatibles
+    // siguen bloqueadas mediante needsReview desde el Worker.
+    var label = temporarilyOut
+      ? "AGOTADO TEMPORALMENTE"
+      : (product.needsReview
+        ? null
+        : (retirement ? "PRÓXIMA RETIRADA" : launchLabel));
     var statusClass = temporarilyOut
       ? "sager-product-label--agotado"
-      : (label && label.indexOf("PREVENTA") === 0
-        ? "sager-product-label--preventa"
-        : "sager-product-label--novedad");
+      : (retirement
+        ? "sager-product-label--retirada"
+        : (label && label.indexOf("PREVENTA") === 0
+          ? "sager-product-label--preventa"
+          : "sager-product-label--novedad"));
     var old = container.querySelector(":scope > .sager-product-label--card");
     if (!label) {
       if (old) old.remove();
@@ -349,11 +360,11 @@
       container.style.position = "relative";
     }
     loadAgotados().then(function () {
-      return fetchLaunchMonth(path);
-    }).then(function (launchMonth) {
+      return fetchLaunchProduct(path);
+    }).then(function (product) {
       // No tocar el DOM de la ficha individual: este módulo solo se carga en listados.
       if (!card.isConnected || !container.isConnected) return;
-      renderStatusLabel(container, launchMonth, path);
+      renderStatusLabel(container, product, path);
     });
   }
 

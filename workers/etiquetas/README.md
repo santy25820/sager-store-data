@@ -7,7 +7,7 @@ Este servicio mantiene el catálogo de marcadores de lanzamiento y publica las e
 - Nombre Cloudflare: `sager-etiquetas`.
 - Endpoint público: `GET /catalog.json`.
 - Almacenamiento: binding KV `ETIQUETAS_KV`.
-- Cron: `15 7 * * *` (02:15 hora de Ecuador).
+- Cron de auditoría configurado en `wrangler.toml.example`: `* * * * *` (cada minuto mientras se completa la auditoría).
 - No depende de `workers/catalogo`, de sus rutas ni de sus despliegues.
 
 ## Conservación de datos existentes
@@ -61,6 +61,23 @@ Además de detectar cambios mediante `lastmod`, el Worker hace una auditoría ro
 - El límite total sigue siendo de 8 fichas de producto por ejecución. No se reinicia ni se reconstruye la cola histórica.
 
 La rotación es gradual: no promete detectar de inmediato un cambio de SKU en cualquier ficha. El tiempo para revisar todo el catálogo depende del número de productos y de las cuatro plazas diarias reservadas para auditoría.
+
+## Sincronización con fuentes oficiales LEGO
+
+El Worker consulta cada 6 horas las fuentes oficiales y relaciona los números de set con las fichas de Sager usando `productos/datos-lego.json`:
+
+- Catálogo oficial de novedades: identifica preventas y su fecha de disponibilidad.
+- Categoría «Última oportunidad»: solo incorpora productos cuyas tarjetas muestran el distintivo «Próxima retirada» / «Retiring soon».
+- La relación se hace por número de set LEGO y por el campo `productUrl` del catálogo Sager; no se modifica el SKU de Tienda Nube.
+- Si el catálogo oficial o cualquiera de las paginaciones no se descarga completo, el Worker no guarda la sincronización parcial y conserva el último estado válido.
+- Las retiradas detectadas se conservan en `retirement` aunque LEGO quite posteriormente el distintivo.
+- Si un producto aparece simultáneamente como PREVENTA y PRÓXIMA RETIRADA, se marca `needsReview` y no se publica ninguna de esas dos etiquetas automáticamente.
+- Si una NOVEDAD vigente coincide con una PRÓXIMA RETIRADA, prevalece visualmente PRÓXIMA RETIRADA. El mes y el ciclo interno de NOVEDAD se conservan y no se requiere revisión.
+- Los productos de LEGO que no tengan una ficha coincidente en el catálogo Sager se informan como `unmappedSetNumbers`; no se crean fichas ni etiquetas para ellos.
+
+La API pública mantiene el campo `launchMonth` para PREVENTA / NOVEDAD y añade `retirement` y `needsReview`. La prioridad visual es: AGOTADO, PRÓXIMA RETIRADA, PREVENTA y NOVEDAD. Si coinciden NOVEDAD y PRÓXIMA RETIRADA, se muestra la retirada sin borrar el ciclo interno de NOVEDAD. La combinación PREVENTA + PRÓXIMA RETIRADA requiere revisión.
+
+La frecuencia de 6 horas limita las consultas a LEGO; el Cron de auditoría de fichas y cola sigue siendo independiente. Esta integración no se activa hasta desplegar manualmente el Worker desde `main`.
 
 ## Marcadores
 
