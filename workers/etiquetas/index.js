@@ -216,7 +216,9 @@ async function scanProduct(item, previous) {
     scanVersion: PRODUCT_SCAN_VERSION,
     launchMonth: previous && previous.launchMonth || null,
     expiredLaunchMonth: previous && previous.expiredLaunchMonth || null,
-    status: previous && previous.status === "active" ? "active" : "pending"
+    status: previous && previous.status === "expired"
+      ? "expired"
+      : (previous && previous.launchMonth ? "active" : "pending")
   };
 
   if (!marker) return record;
