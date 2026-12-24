@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildSetProductIndex, mergeLegoSourceData } from "./lego-sync.mjs";
+import { buildSetProductIndex, mergeLegoSourceData, resolveLaunchLifecycle } from "./lego-sync.mjs";
 
 const catalog = {
   products: {
@@ -9,6 +9,16 @@ const catalog = {
     "60444": { setNumber: "60444", productUrl: "https://example.com/not-a-sager-product/" }
   }
 };
+
+const launchIndex = 2027 * 12;
+assert.equal(resolveLaunchLifecycle("2027-01", launchIndex - 1).status, "active");
+assert.equal(resolveLaunchLifecycle("2027-01", launchIndex).status, "active");
+assert.equal(resolveLaunchLifecycle("2027-01", launchIndex + 1).status, "active");
+assert.deepEqual(resolveLaunchLifecycle("2027-01", launchIndex + 2), {
+  status: "expired",
+  expiredLaunchMonth: "2027-01"
+});
+assert.equal(resolveLaunchLifecycle("2027-01", launchIndex - 1, "2027-01").status, "expired");
 
 const index = buildSetProductIndex(catalog);
 assert.equal(index.size, 3);
