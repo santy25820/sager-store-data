@@ -48,3 +48,5 @@ jobs:
           grep -q 'previous.scanVersion == null' workers/etiquetas/index.js
           grep -q 'var agotados = Object.create(null);' productos/datos-lego-relacionados.js
           grep -q 'var agotadosPromise = null;' productos/datos-lego-relacionados.js
+          grep -q 'var agotados = Object.create(null);' productos/datos-lego-categorias.js
+          grep -q 'var agotadosPromise = null;' productos/datos-lego-categorias.js
