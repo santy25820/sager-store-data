@@ -1,7 +1,7 @@
 import { extractLaunchMarkerFromSkus } from "./marker.mjs";
 import { selectAuditBatch, removeArchivedFromQueue } from "./audit.mjs";
 import { fetchLegoNewProducts, fetchLegoLastChanceProducts } from "./lego-source.mjs";
-import { mergeLegoSourceData } from "./lego-sync.mjs";
+import { mergeLegoSourceData, resolveLaunchLifecycle } from "./lego-sync.mjs";
 
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
@@ -221,25 +221,19 @@ async function scanProduct(item, previous) {
       : (previous && previous.launchMonth ? "active" : "pending")
   };
 
-  if (!marker) return record;
-  if (record.expiredLaunchMonth === marker) {
-    record.status = "expired";
-    return record;
-  }
+  const effectiveLaunchMonth = marker || record.launchMonth;
+  if (!effectiveLaunchMonth) return record;
 
-  const launch = monthIndex(marker);
-  if (launch === null) return record;
-  if (record.expiredLaunchMonth && record.expiredLaunchMonth !== marker) {
-    record.expiredLaunchMonth = null;
+  const lifecycle = resolveLaunchLifecycle(
+    effectiveLaunchMonth,
+    currentMonthIndex(),
+    record.expiredLaunchMonth
+  );
+  record.expiredLaunchMonth = lifecycle.expiredLaunchMonth;
+  record.status = lifecycle.status;
+  if (marker && lifecycle.status === "active") {
+    record.launchMonth = marker;
   }
-  if (currentMonthIndex() - launch >= 2) {
-    record.expiredLaunchMonth = marker;
-    record.status = "expired";
-    return record;
-  }
-
-  record.launchMonth = marker;
-  record.status = "active";
   return record;
 }
 
