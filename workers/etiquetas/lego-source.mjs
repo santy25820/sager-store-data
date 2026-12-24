@@ -108,11 +108,11 @@ function extractAttribute(tag, name) {
 
 function extractCategoryProductLinks(html, baseUrl) {
   const source = String(html || "");
-  const anchorPattern = /<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi;
+  const anchorPattern = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
   const matches = [];
   let match;
   while ((match = anchorPattern.exec(source))) {
-    const opening = /^<a\\b[^>]*>/i.exec(match[0]);
+    const opening = /^<a\b[^>]*>/i.exec(match[0]);
     if (!opening) continue;
     const href = extractAttribute(opening[0], "href");
     if (!href) continue;
