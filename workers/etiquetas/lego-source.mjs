@@ -193,6 +193,63 @@ export function parseLegoLastChancePage(html, url) {
   };
 }
 
+
+export async function fetchLegoLastChanceProducts(options = {}) {
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const startUrl = options.url || LEGO_ORIGIN + "/es-us/categories/last-chance-to-buy";
+  const maxPages = Number.isInteger(options.maxPages) && options.maxPages > 0 ? options.maxPages : 8;
+  if (typeof fetchImpl !== "function") throw new Error("fetch no está disponible");
+
+  const products = new Map();
+  let currentUrl = startUrl;
+  let expectedTotal = null;
+  let pagesFetched = 0;
+  let lastLoadedCount = 0;
+
+  while (currentUrl && pagesFetched < maxPages) {
+    const response = await fetchImpl(currentUrl, {
+      headers: {
+        Accept: "text/html",
+        "Accept-Language": "es-US,es;q=0.9,en;q=0.8"
+      }
+    });
+    if (!response || !response.ok) {
+      const status = response && Number.isFinite(response.status) ? response.status : "sin respuesta";
+      throw new Error("No se pudo consultar la categoría LEGO: " + status);
+    }
+
+    const html = await response.text();
+    const parsed = parseLegoLastChancePage(html, currentUrl);
+    pagesFetched += 1;
+    if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
+    lastLoadedCount = parsed.loadedCount;
+
+    for (const product of parsed.products) {
+      if (product.setNumber) products.set(product.setNumber, product);
+    }
+
+    if (!parsed.needsPagination) {
+      if (expectedTotal !== null && lastLoadedCount < expectedTotal) {
+        throw new Error("La categoría LEGO no llegó al total anunciado; extracción incompleta");
+      }
+      return {
+        products: [...products.values()],
+        pagesFetched,
+        loadedCount: lastLoadedCount,
+        totalCount: expectedTotal,
+        complete: true
+      };
+    }
+
+    if (!parsed.nextPageUrl) {
+      throw new Error("LEGO indica que hay más productos, pero no se pudo calcular la siguiente página");
+    }
+    currentUrl = parsed.nextPageUrl;
+  }
+
+  throw new Error("Se alcanzó el límite de páginas antes de completar la categoría LEGO");
+}
+
 export function mergeRetirementDetection(previous, detectedAt, sourceUrl) {
   const existing = previous && previous.retirement && typeof previous.retirement === "object"
     ? previous.retirement
