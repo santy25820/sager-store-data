@@ -22,6 +22,7 @@
   var scriptUrl = currentScript && currentScript.src ? currentScript.src : "";
   var BASE = scriptUrl.replace(/loader\.js(?:\?.*)?$/, "");
   var CATALOGO_API = "https://sager-catalogo.santy25820.workers.dev";
+  var ETIQUETAS_API = "https://sager-etiquetas.santy25820.workers.dev";
 
   if (!BASE || BASE === scriptUrl) {
     window[STATE_KEY] = "failed";
@@ -30,6 +31,7 @@
   }
 
   window.SAGER_CATALOGO_API = CATALOGO_API;
+  window.SAGER_ETIQUETAS_API = ETIQUETAS_API;
   window.__SAGER_ASSET_PROMISES__ = window.__SAGER_ASSET_PROMISES__ || {};
 
   function ready() {
