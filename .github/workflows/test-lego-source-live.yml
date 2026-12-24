@@ -124,11 +124,17 @@ jobs:
                 const cardHtml = html.slice(item.start, next ? next.start : Math.min(html.length, item.start + 12000));
                 const cardText = stripHtml(cardHtml);
                 if (targetSets.has(item.setNumber)) {
+                  const rawIndex = html.indexOf(item.setNumber);
+                  const rawContext = rawIndex >= 0
+                    ? html.slice(Math.max(0, rawIndex - 1400), Math.min(html.length, rawIndex + 2600))
+                    : "";
                   cardResults.set(item.setNumber, {
                     setNumber: item.setNumber,
                     page,
                     cardText: cardText.slice(0, 1200),
                     dateMatches: cardText.match(/(?:\d{1,2}\s+\w+\s+\d{4}|\w+\s+\d{1,2},?\s+\d{4})/gi) || [],
+                    rawContext,
+                    rawDateMatches: rawContext.match(/(?:\d{1,2}\s+\w+\s+\d{4}|\w+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})/gi) || [],
                     hasPreorderText: /pre[- ]?order|coming soon|reservar|próximamente/i.test(cardText)
                   });
                 }
