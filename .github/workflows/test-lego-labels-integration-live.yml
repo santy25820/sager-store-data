@@ -84,6 +84,7 @@ jobs:
                   launchMonth: record.launchMonth || null,
                   availabilityDate: record.availabilityDate || null,
                   status: record.legoSource && record.legoSource.status,
+          recordStatus: record.status,
                   needsReview: !!(record.legoSource && record.legoSource.needsReview)
                 };
               }
@@ -112,7 +113,7 @@ jobs:
             for (const setNumber of targetSets) {
               const target = targetProducts[setNumber];
               const source = preorder.products.find((item) => item.setNumber === setNumber);
-              if (!target || !source || target.launchMonth !== "2027-01" || target.needsReview) {
+              if (!target || !source || target.launchMonth !== "2027-01" || target.status !== "preventa" || target.recordStatus !== "active" || target.needsReview) {
                 throw new Error("No se pudo relacionar correctamente la preventa del set " + setNumber);
               }
             }
