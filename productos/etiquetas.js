@@ -18,7 +18,7 @@
     try {
       var url = new URL(value, window.location.origin);
       if (url.origin !== window.location.origin) return null;
-      return url.pathname.replace(/\\/+$/, "") + "/";
+      return url.pathname.replace(/\/+$/, "") + "/";
     } catch (error) {
       return null;
     }
@@ -36,7 +36,7 @@
   }
 
   function labelForMonth(value) {
-    var match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+    var match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
     if (!match) return null;
     var monthIndex = Number(match[1]) * 12 + Number(match[2]) - 1;
     var difference = currentMonthIndex() - monthIndex;
@@ -59,7 +59,7 @@
   function skuFallbackMonth() {
     var sku = document.querySelector(".js-product-sku");
     var value = sku ? sku.textContent.trim() : "";
-    var match = /^SAGER-LANZAMIENTO:(\\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
+    var match = /^SAGER-LANZAMIENTO:(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
     return match ? match[1] : null;
   }
 
@@ -81,7 +81,7 @@
   }
 
   function applyProductPage() {
-    if (!/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) return;
+    if (!/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) return;
     var path = normalizePath(window.location.pathname);
     if (!path) return;
     var product = products[path] || null;
