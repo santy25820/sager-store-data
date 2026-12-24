@@ -71,6 +71,11 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
 
     const record = {
       ...previous,
+      status: previous.status === "expired"
+        ? "expired"
+        : (preorder && preorder.launchStatus === "preventa" && preorder.launchMonth && !decision.needsReview
+          ? "active"
+          : (previous.status || "pending")),
       path: mapping.path,
       legoSetNumber: setNumber,
       retirement,
