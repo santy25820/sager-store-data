@@ -56,3 +56,7 @@ jobs:
           grep -q 'var agotadosPromise = null;' productos/datos-lego-relacionados.js
           grep -q 'var agotados = Object.create(null);' productos/datos-lego-categorias.js
           grep -q 'var agotadosPromise = null;' productos/datos-lego-categorias.js
+
+          ! grep -q 'SAGER_LANZAMIENTO:' productos/productos.js
+          grep -q 'js-product-sku' productos/productos.js
+          grep -q 'sager-launch-sku-host' productos/productos.js
