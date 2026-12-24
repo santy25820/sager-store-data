@@ -374,7 +374,7 @@ export function parseLegoNewProductsPage(html, url) {
     try {
       const current = new URL(url, LEGO_ORIGIN);
       const currentPage = Math.max(1, Number(current.searchParams.get("page") || 1));
-      const pageSize = 20;
+      const pageSize = 24;
       if (currentPage * pageSize < totalCount) {
         current.searchParams.set("page", String(currentPage + 1));
         current.searchParams.delete("offset");
