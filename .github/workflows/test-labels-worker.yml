@@ -1,6 +1,10 @@
 name: Validar servicio independiente de etiquetas
 
 on:
+  push:
+    branches:
+      - main
+      - fix/independent-labels-worker
   pull_request:
     paths:
       - "workers/etiquetas/**"
