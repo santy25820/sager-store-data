@@ -34,7 +34,9 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
   const retirementSetNumbers = new Set();
 
   for (const item of preorderProducts || []) {
-    if (item && item.setNumber) preorderBySet.set(String(item.setNumber), item);
+    if (item && item.setNumber && (item.launchStatus === "preventa" || item.needsReview)) {
+      preorderBySet.set(String(item.setNumber), item);
+    }
   }
   for (const item of retirementProducts || []) {
     if (item && item.setNumber) retirementSetNumbers.add(String(item.setNumber));
@@ -59,7 +61,10 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
     const preorderSignal = !!(preorder && (preorder.launchStatus === "preventa" || preorder.needsReview));
     const wasRetired = !!(previous.retirement && previous.retirement.detected === true);
     const isRetired = wasRetired || retirementSetNumbers.has(setNumber);
-    const decision = resolveMutuallyExclusiveStatus(preorderSignal, isRetired);
+    let decision = resolveMutuallyExclusiveStatus(preorderSignal, isRetired);
+    if (preorder && preorder.needsReview && !isRetired && !decision.needsReview) {
+      decision = { status: null, needsReview: true, reason: "fecha_preventa_no_detectada" };
+    }
     const retirement = retirementSetNumbers.has(setNumber)
       ? mergeRetirementDetection(previous, checkedAt, "https://www.lego.com/es-us/categories/last-chance-to-buy")
       : previous.retirement || null;
