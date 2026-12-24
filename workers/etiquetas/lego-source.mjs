@@ -169,10 +169,16 @@ function extractPaginationUrls(html, baseUrl) {
 export function parseLegoLastChancePage(html, url) {
   const source = String(html || "");
   const plain = textFromHtml(source);
-  const totalMatch = /(?:showing\s+\d+\s+of\s+|mostrando\s+\d+\s+de\s+)(\d+)\s+(?:products?|productos)/i.exec(plain);
-  const currentMatch = /(?:showing|mostrando)\s+(\d+)\s+(?:of|de)\s+\d+\s+(?:products?|productos)/i.exec(plain);
-  const loadMore = /\bload more\b|\bcargar más\b/i.test(plain);
-  const needsPagination = Boolean(totalMatch && currentMatch && Number(currentMatch[1]) < Number(totalMatch[1]));
+  // LEGO muestra el contador como "Mostrando 20 de 62" y el texto
+  // "62 productos" puede aparecer en otro elemento, sin formar parte del contador.
+  // También admitimos el formato de rango "Showing 1-20 of 62".
+  const countMatch = /(?:showing|mostrando)\\s+(?:(\\d+)\\s*[-–]\\s*(\\d+)|(\\d+))\\s+(?:of|de)\\s+([\\d,.]+)/i.exec(plain);
+  const loadedCount = countMatch
+    ? Number((countMatch[2] || countMatch[3]).replace(/[.,\\s]/g, ""))
+    : extractCategoryProductLinks(source, url).length;
+  const totalCount = countMatch ? Number(countMatch[4].replace(/[.,\\s]/g, "")) : null;
+  const loadMore = /\\bload more\\b|\\bcargar más\\b/i.test(plain);
+  const needsPagination = Boolean(totalCount !== null && loadedCount < totalCount);
   let nextPageUrl = null;
   if (needsPagination && url) {
     try {
@@ -185,8 +191,8 @@ export function parseLegoLastChancePage(html, url) {
   return {
     products: extractCategoryProductLinks(source, url),
     paginationUrls: extractPaginationUrls(source, url),
-    loadedCount: currentMatch ? Number(currentMatch[1]) : extractCategoryProductLinks(source, url).length,
-    totalCount: totalMatch ? Number(totalMatch[1]) : null,
+    loadedCount,
+    totalCount,
     hasLoadMore: loadMore,
     needsPagination,
     nextPageUrl
