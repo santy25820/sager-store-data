@@ -91,8 +91,26 @@ jobs:
               }
             }
 
+            const catalogProductsBySet = new Map(
+              Object.entries(catalog.products || {}).map(([key, item]) => [String(item.setNumber || key), item])
+            );
+            const mappedRetirementProducts = Object.entries(merged.products)
+              .filter(([, record]) => record.retirement && record.retirement.detected === true)
+              .map(([path, record]) => {
+                const item = catalogProductsBySet.get(String(record.legoSetNumber));
+                return {
+                  setNumber: record.legoSetNumber,
+                  name: item && item.name || null,
+                  path,
+                  productUrl: item && item.productUrl || null,
+                  detectedAt: record.retirement.detectedAt || null
+                };
+              })
+              .sort((a, b) => String(a.setNumber).localeCompare(String(b.setNumber)));
+
             const summary = {
               catalogProductsInSager: Object.keys(catalog.products || {}).length,
+              mappedRetirementProducts,
               preorderCatalog: {
                 pagesFetched: preorder.pagesFetched,
                 extracted: preorder.loadedCount,
