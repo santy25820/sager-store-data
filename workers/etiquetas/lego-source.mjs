@@ -276,3 +276,146 @@ export function resolveMutuallyExclusiveStatus(preorder, retirement) {
   if (retirement) return { status: "retirada", needsReview: false, reason: null };
   return { status: null, needsReview: false, reason: null };
 }
+
+function extractNewProductCards(html, baseUrl) {
+  const source = String(html || "");
+  const anchorPattern = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
+  const matches = [...source.matchAll(anchorPattern)];
+  const anchors = [];
+
+  for (const match of matches) {
+    const opening = /^<a\b[^>]*>/i.exec(match[0]);
+    if (!opening) continue;
+    const href = extractAttribute(opening[0], "href");
+    if (!href) continue;
+
+    let url;
+    try { url = new URL(href, baseUrl || LEGO_ORIGIN); } catch { continue; }
+    if (url.origin !== LEGO_ORIGIN) continue;
+
+    const setNumber = extractSetNumberFromUrl(url.href);
+    if (!setNumber) continue;
+
+    anchors.push({
+      setNumber,
+      url: url.origin + url.pathname,
+      title: textFromHtml(match[0]),
+      start: match.index,
+      end: match.index + match[0].length
+    });
+  }
+
+  const products = new Map();
+  for (let i = 0; i < anchors.length; i++) {
+    const item = anchors[i];
+    if (products.has(item.setNumber)) continue;
+
+    const previous = anchors.slice(0, i).reverse()
+      .find((candidate) => candidate.setNumber !== item.setNumber);
+    const next = anchors.slice(i + 1)
+      .find((candidate) => candidate.setNumber !== item.setNumber);
+    const cardStart = previous ? previous.end : item.start;
+    const cardEnd = next ? next.start : Math.min(source.length, item.end + 12000);
+    const cardText = textFromHtml(source.slice(cardStart, cardEnd));
+    const titleIndex = item.title ? cardText.lastIndexOf(item.title) : -1;
+    const availabilityText = titleIndex >= 0
+      ? cardText.slice(titleIndex + item.title.length).trim()
+      : cardText;
+    const normalized = availabilityText.toLowerCase();
+    const isPreorder = /\breservar\b|\bpróximamente\b|\bcoming soon\b|\bpre[- ]?order\b/.test(normalized);
+    const parsedDate = parseAvailabilityDate(availabilityText);
+
+    products.set(item.setNumber, {
+      setNumber: item.setNumber,
+      url: item.url,
+      title: item.title,
+      availabilityText,
+      launchStatus: isPreorder && parsedDate.launchMonth ? "preventa" : null,
+      availabilityDate: isPreorder ? parsedDate.date : null,
+      launchMonth: isPreorder ? parsedDate.launchMonth : null,
+      needsReview: isPreorder && !parsedDate.launchMonth
+    });
+  }
+
+  return [...products.values()];
+}
+
+export function parseLegoNewProductsPage(html, url) {
+  const source = String(html || "");
+  const plain = textFromHtml(source);
+  const countMatch = /(?:showing|mostrando)\s+(?:(\d+)\s*[-–]\s*(\d+)|(\d+))\s+(?:of\s+([\d,.]+)|products|productos)/i.exec(plain);
+  const totalCount = countMatch
+    ? Number((countMatch[4] || countMatch[3] || countMatch[2]).replace(/[.,\s]/g, ""))
+    : null;
+  const products = extractNewProductCards(source, url);
+
+  let nextPageUrl = null;
+  if (totalCount !== null && url) {
+    try {
+      const current = new URL(url, LEGO_ORIGIN);
+      const currentPage = Math.max(1, Number(current.searchParams.get("page") || 1));
+      const pageSize = 20;
+      if (currentPage * pageSize < totalCount) {
+        current.searchParams.set("page", String(currentPage + 1));
+        current.searchParams.delete("offset");
+        nextPageUrl = current.href;
+      }
+    } catch {}
+  }
+
+  return {
+    products,
+    loadedCount: products.length,
+    totalCount,
+    nextPageUrl,
+    complete: totalCount !== null && products.length > 0 && !nextPageUrl
+  };
+}
+
+export async function fetchLegoNewProducts(options = {}) {
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const startUrl = options.url || LEGO_ORIGIN + "/en-us/categories/new-sets-and-products?page=1";
+  const maxPages = Number.isInteger(options.maxPages) && options.maxPages > 0 ? options.maxPages : 20;
+  if (typeof fetchImpl !== "function") throw new Error("fetch no está disponible");
+
+  const products = new Map();
+  let currentUrl = startUrl;
+  let expectedTotal = null;
+  let pagesFetched = 0;
+
+  while (currentUrl && pagesFetched < maxPages) {
+    const response = await fetchImpl(currentUrl, {
+      headers: {
+        Accept: "text/html",
+        "Accept-Language": "en-US,en;q=0.9"
+      }
+    });
+    if (!response || !response.ok) {
+      const status = response && Number.isFinite(response.status) ? response.status : "sin respuesta";
+      throw new Error("No se pudo consultar el catálogo de novedades LEGO: " + status);
+    }
+
+    const html = await response.text();
+    const parsed = parseLegoNewProductsPage(html, currentUrl);
+    pagesFetched += 1;
+    if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
+
+    for (const product of parsed.products) {
+      if (product.setNumber) products.set(product.setNumber, product);
+    }
+
+    if (!parsed.nextPageUrl) {
+      return {
+        products: [...products.values()],
+        pagesFetched,
+        loadedCount: products.size,
+        totalCount: expectedTotal,
+        complete: expectedTotal !== null && products.size >= expectedTotal
+      };
+    }
+
+    currentUrl = parsed.nextPageUrl;
+  }
+
+  throw new Error("Se alcanzó el límite de páginas antes de completar el catálogo LEGO");
+}
