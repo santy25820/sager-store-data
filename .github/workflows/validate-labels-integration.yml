@@ -1,0 +1,29 @@
+name: Validate Sager labels integration
+
+on:
+  push:
+    branches:
+      - integracion-etiquetas-worker-segura
+    paths:
+      - "loader.js"
+      - "productos/etiquetas.js"
+      - "productos/productos.js"
+      - "productos/datos-lego-categorias.js"
+      - ".github/workflows/validate-labels-integration.yml"
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript syntax
+        run: |
+          node --check loader.js
+          node --check productos/etiquetas.js
+          node --check productos/productos.js
+          node --check productos/datos-lego-categorias.js
