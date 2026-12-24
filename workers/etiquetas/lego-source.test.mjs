@@ -120,6 +120,7 @@ function buildNewProductsPage(items, totalCount) {
       <p>Showing ${totalCount} Products</p>
       ${items.map((item) => `
         <article>
+          <a href="/en-us/product/${item.slug || "test-set"}-${item.setNumber}"><img src="/placeholder.jpg" alt=""></a>
           <a href="/en-us/product/${item.slug || "test-set"}-${item.setNumber}">${item.title}</a>
           <p>${item.availability || ""}</p>
           <span>New</span>
