@@ -1,5 +1,5 @@
 import { extractLaunchMarkerFromSkus } from "./marker.mjs";
-import { selectAuditBatch } from "./audit.mjs";
+import { selectAuditBatch, removeArchivedFromQueue } from "./audit.mjs";
 
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
@@ -307,6 +307,8 @@ async function runScan(env) {
 
   // Si una ficha auditada también estaba pendiente, se procesa una sola vez
   // en este ciclo y se retira solo esa entrada; el resto de la cola conserva su orden.
+  // Limpiar también entradas antiguas que ya estuvieran en cola al archivarse.
+  store.pendingProducts = removeArchivedFromQueue(store.pendingProducts, store.products);
   const auditedPaths = new Set(audit.items.map((item) => item.path));
   store.pendingProducts = store.pendingProducts.filter((item) => !auditedPaths.has(item.path));
 
