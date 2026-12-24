@@ -35,6 +35,8 @@ jobs:
           node --check workers/etiquetas/index.js
           node --check workers/etiquetas/marker.mjs
           node --check workers/etiquetas/audit.mjs
+          node --check workers/etiquetas/lego-source.mjs
+          node workers/etiquetas/lego-source.test.mjs
           node workers/etiquetas/marker.test.mjs
           node workers/etiquetas/audit.test.mjs
           node --check loader.js
