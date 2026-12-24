@@ -2,6 +2,12 @@ name: Prueba HTTP manual del extractor LEGO
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/lego-pagination-count
+    paths:
+      - .github/workflows/test-lego-source-live.yml
+      - workers/etiquetas/lego-source.mjs
 
 permissions:
   contents: read
