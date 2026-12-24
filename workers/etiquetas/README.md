@@ -38,6 +38,17 @@ El workflow `.github/workflows/deploy-labels-worker.yml` genera el archivo Wrang
 5. Revisar que existan productos conocidos con `launchMonth` activo.
 6. Solo entonces el frontend debe consultar este endpoint.
 
+## Archivo de productos con etiquetas vencidas
+
+Los productos cuyo periodo de PREVENTA/NOVEDAD ya terminó se conservan en `products` con `status: "expired"` y `expiredLaunchMonth`. Ese registro funciona como histórico:
+
+- No se vuelven a encolar por cambios de `lastmod`.
+- Se excluyen de la auditoría rotativa de fichas públicas.
+- No se borran del KV, por lo que queda constancia de que ya fueron procesados.
+- Las estadísticas distinguen productos con etiqueta activa, archivados y registros sin etiqueta activa.
+
+Los productos nuevos que aparezcan en el sitemap o en las categorías se siguen descubriendo y procesando normalmente. Esta política supone que un producto archivado no necesita reactivarse automáticamente si más adelante se le asigna otro marcador; para volver a evaluarlo habría que retirarlo del estado archivado mediante un procedimiento administrativo controlado.
+
 ## Revisión de fichas públicas
 
 Además de detectar cambios mediante `lastmod`, el Worker hace una auditoría rotativa de fichas públicas:
