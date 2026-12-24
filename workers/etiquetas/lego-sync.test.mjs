@@ -20,6 +20,30 @@ assert.deepEqual(resolveLaunchLifecycle("2027-01", launchIndex + 2), {
 });
 assert.equal(resolveLaunchLifecycle("2027-01", launchIndex - 1, "2027-01").status, "expired");
 
+const expiredBySync = mergeLegoSourceData(
+  {
+    "/productos/lego-icons-torre-del-reloj-modular-11391/": {
+      status: "active",
+      launchMonth: "2027-01"
+    }
+  },
+  catalog,
+  [
+    { setNumber: "11391", launchStatus: "preventa", launchMonth: "2027-01", availabilityDate: "2027-01-04" }
+  ],
+  [],
+  "2027-03-01T00:00:00.000Z"
+);
+assert.equal(
+  expiredBySync.products["/productos/lego-icons-torre-del-reloj-modular-11391/"].status,
+  "expired",
+  "una sincronización posterior no debe reactivar una NOVEDAD que ya cumplió dos meses"
+);
+assert.equal(
+  expiredBySync.products["/productos/lego-icons-torre-del-reloj-modular-11391/"].expiredLaunchMonth,
+  "2027-01"
+);
+
 const index = buildSetProductIndex(catalog);
 assert.equal(index.size, 3);
 assert.equal(index.get("11391").path, "/productos/lego-icons-torre-del-reloj-modular-11391/");
