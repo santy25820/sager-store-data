@@ -101,7 +101,7 @@ export function parseLegoProductPage(html, url) {
 }
 
 function extractAttribute(tag, name) {
-  const pattern = new RegExp("\\b" + name + "\\s*=\\s*(['"])(.*?)\\1", "i");
+  const pattern = new RegExp('\\b' + name + '\\s*=\\s*"(.*?)"', 'i');
   const match = pattern.exec(tag);
   return match ? decodeHtml(match[2]) : null;
 }
