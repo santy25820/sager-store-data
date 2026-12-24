@@ -150,6 +150,28 @@ export function resolveLaunchLifecycle(launchMonth, currentMonth, expiredLaunchM
   };
 }
 
+export function expireLaunchRecords(products, currentMonth) {
+  const nextProducts = { ...(products || {}) };
+  let expiredCount = 0;
+  for (const [path, record] of Object.entries(nextProducts)) {
+    if (!record || !record.launchMonth || record.status === "expired") continue;
+    const lifecycle = resolveLaunchLifecycle(
+      record.launchMonth,
+      currentMonth,
+      record.expiredLaunchMonth || null
+    );
+    if (lifecycle.status === "expired") {
+      nextProducts[path] = {
+        ...record,
+        status: "expired",
+        expiredLaunchMonth: lifecycle.expiredLaunchMonth
+      };
+      expiredCount++;
+    }
+  }
+  return { products: nextProducts, expiredCount };
+}
+
 export function resolveMutuallyExclusiveStatus(preorder, retirement) {
   if (preorder && retirement) {
     return { status: null, needsReview: true, reason: "preventa_y_retirada" };
