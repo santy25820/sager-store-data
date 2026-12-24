@@ -1,4 +1,4 @@
-export function selectAuditBatch(sitemapProducts, cursor, limit, startPath) {
+export function selectAuditBatch(sitemapProducts, cursor, limit, startPath, isEligible = () => true) {
   const paths = [...sitemapProducts.keys()].sort();
   if (!paths.length || limit <= 0) {
     return { items: [], cursor: cursor || null };
@@ -18,14 +18,20 @@ export function selectAuditBatch(sitemapProducts, cursor, limit, startPath) {
 
   const count = Math.min(Math.floor(limit), paths.length);
   const items = [];
-  for (let i = 0; i < count; i++) {
+  let lastVisitedPath = cursor || null;
+
+  // Avanzar también sobre los productos archivados, pero no descargarlos.
+  // Así el cursor no queda atrapado si hay muchos registros históricos seguidos.
+  for (let i = 0; i < paths.length && items.length < count; i++) {
     const path = paths[(startIndex + i) % paths.length];
+    lastVisitedPath = path;
+    if (!isEligible(path)) continue;
     const meta = sitemapProducts.get(path);
     items.push({ path, url: meta.url, lastmod: meta.lastmod || null });
   }
 
   return {
     items,
-    cursor: items.length ? items[items.length - 1].path : (cursor || null)
+    cursor: lastVisitedPath
   };
 }
