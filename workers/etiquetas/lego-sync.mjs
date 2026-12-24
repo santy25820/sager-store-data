@@ -1,0 +1,132 @@
+const STORE_ORIGIN = "https://sagerstore.mitiendanube.com";
+
+function normalizeStorePath(value) {
+  try {
+    const url = new URL(value, STORE_ORIGIN);
+    if (url.origin !== STORE_ORIGIN || !/^\/productos\/[^/]+\/?$/.test(url.pathname)) return null;
+    return url.pathname.replace(/\/+$/, "") + "/";
+  } catch {
+    return null;
+  }
+}
+
+export function buildSetProductIndex(catalog) {
+  const source = catalog && catalog.products && typeof catalog.products === "object"
+    ? catalog.products
+    : null;
+  if (!source) throw new Error("El catálogo datos-lego.json no contiene products.");
+
+  const index = new Map();
+  for (const [key, item] of Object.entries(source)) {
+    if (!item || typeof item !== "object") continue;
+    const setNumber = String(item.setNumber || key).trim();
+    const path = normalizeStorePath(item.productUrl);
+    if (!/^\d{4,8}$/.test(setNumber) || !path) continue;
+    if (!index.has(setNumber)) index.set(setNumber, { setNumber, path, productUrl: STORE_ORIGIN + path });
+  }
+  return index;
+}
+
+export function mergeLegoSourceData(previousProducts, catalog, preorderProducts, retirementProducts, checkedAt) {
+  const index = buildSetProductIndex(catalog);
+  const nextProducts = { ...(previousProducts || {}) };
+  const preorderBySet = new Map();
+  const retirementSetNumbers = new Set();
+
+  for (const item of preorderProducts || []) {
+    if (item && item.setNumber) preorderBySet.set(String(item.setNumber), item);
+  }
+  for (const item of retirementProducts || []) {
+    if (item && item.setNumber) retirementSetNumbers.add(String(item.setNumber));
+  }
+
+  let mappedPreorders = 0;
+  let mappedRetirements = 0;
+  let conflicts = 0;
+  const unmappedSetNumbers = [];
+
+  for (const setNumber of new Set([...preorderBySet.keys(), ...retirementSetNumbers])) {
+    const mapping = index.get(setNumber);
+    if (!mapping) {
+      unmappedSetNumbers.push(setNumber);
+      continue;
+    }
+
+    const previous = nextProducts[mapping.path] && typeof nextProducts[mapping.path] === "object"
+      ? nextProducts[mapping.path]
+      : {};
+    const preorder = preorderBySet.get(setNumber) || null;
+    const preorderSignal = !!(preorder && (preorder.launchStatus === "preventa" || preorder.needsReview));
+    const wasRetired = !!(previous.retirement && previous.retirement.detected === true);
+    const isRetired = wasRetired || retirementSetNumbers.has(setNumber);
+    const decision = resolveMutuallyExclusiveStatus(preorderSignal, isRetired);
+    const retirement = retirementSetNumbers.has(setNumber)
+      ? mergeRetirementDetection(previous, checkedAt, "https://www.lego.com/es-us/categories/last-chance-to-buy")
+      : previous.retirement || null;
+
+    const record = {
+      ...previous,
+      path: mapping.path,
+      legoSetNumber: setNumber,
+      retirement,
+      legoSource: {
+        ...(previous.legoSource || {}),
+        checkedAt,
+        status: decision.status,
+        needsReview: decision.needsReview,
+        reviewReason: decision.reason,
+        sourceUrl: preorder && preorder.url
+          ? preorder.url
+          : (retirement ? retirement.sourceUrl : (previous.legoSource && previous.legoSource.sourceUrl) || null)
+      }
+    };
+
+    // Una fecha de lanzamiento confirmada se conserva aunque el set salga del
+    // catálogo de novedades: así NOVEDAD dura hasta completar sus dos meses.
+    if (preorder && preorder.launchStatus === "preventa" && preorder.launchMonth && !decision.needsReview) {
+      record.launchMonth = preorder.launchMonth;
+      record.availabilityDate = preorder.availabilityDate || null;
+      record.legoSource.title = preorder.title || record.legoSource.title || null;
+      record.legoSource.preorderDetected = true;
+      mappedPreorders++;
+    } else if (!previous.launchMonth && preorder && preorder.needsReview) {
+      record.legoSource.preorderDetected = true;
+    }
+
+    if (retirementSetNumbers.has(setNumber)) mappedRetirements++;
+    if (decision.needsReview) conflicts++;
+    nextProducts[mapping.path] = record;
+  }
+
+  return {
+    products: nextProducts,
+    stats: {
+      mappedPreorders,
+      mappedRetirements,
+      conflicts,
+      unmappedSetNumbers: unmappedSetNumbers.sort(),
+      mappedSetCount: index.size
+    }
+  };
+}
+
+export function resolveMutuallyExclusiveStatus(preorder, retirement) {
+  if (preorder && retirement) {
+    return { status: null, needsReview: true, reason: "preventa_y_retirada" };
+  }
+  if (preorder) return { status: "preventa", needsReview: false, reason: null };
+  if (retirement) return { status: "retirada", needsReview: false, reason: null };
+  return { status: null, needsReview: false, reason: null };
+}
+
+export function mergeRetirementDetection(previous, detectedAt, sourceUrl) {
+  const existing = previous && previous.retirement && typeof previous.retirement === "object"
+    ? previous.retirement
+    : null;
+  if (existing && existing.detected === true) return existing;
+  return {
+    detected: true,
+    detectedAt: detectedAt || new Date().toISOString(),
+    sourceUrl: sourceUrl || null
+  };
+}
