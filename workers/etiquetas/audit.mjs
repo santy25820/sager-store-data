@@ -35,3 +35,12 @@ export function selectAuditBatch(sitemapProducts, cursor, limit, startPath, isEl
     cursor: lastVisitedPath
   };
 }
+
+
+// Retirar entradas heredadas de la cola si el producto ya fue archivado.
+export function removeArchivedFromQueue(pendingProducts, products) {
+  return pendingProducts.filter((item) => {
+    const record = products[item.path];
+    return !record || record.status !== "expired";
+  });
+}
