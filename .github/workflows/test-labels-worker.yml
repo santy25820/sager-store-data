@@ -32,13 +32,15 @@ jobs:
         with:
           node-version: 22
 
-      - name: Validar sintaxis JavaScript
+      - name: Validar sintaxis JavaScript y pruebas unitarias
         run: |
           node --check workers/etiquetas/index.js
           node --check workers/etiquetas/marker.mjs
           node --check workers/etiquetas/audit.mjs
           node --check workers/etiquetas/lego-source.mjs
+          node --check workers/etiquetas/lego-sync.mjs
           node workers/etiquetas/lego-source.test.mjs
+          node workers/etiquetas/lego-sync.test.mjs
           node workers/etiquetas/marker.test.mjs
           node workers/etiquetas/audit.test.mjs
           node --check loader.js
