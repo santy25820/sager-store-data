@@ -62,6 +62,22 @@ Además de detectar cambios mediante `lastmod`, el Worker hace una auditoría ro
 
 La rotación es gradual: no promete detectar de inmediato un cambio de SKU en cualquier ficha. El tiempo para revisar todo el catálogo depende del número de productos y de las cuatro plazas diarias reservadas para auditoría.
 
+## Sincronización con fuentes oficiales LEGO
+
+El Worker consulta cada 6 horas las fuentes oficiales y relaciona los números de set con las fichas de Sager usando `productos/datos-lego.json`:
+
+- Catálogo oficial de novedades: identifica preventas y su fecha de disponibilidad.
+- Categoría «Última oportunidad»: solo incorpora productos cuyas tarjetas muestran el distintivo «Próxima retirada» / «Retiring soon».
+- La relación se hace por número de set LEGO y por el campo `productUrl` del catálogo Sager; no se modifica el SKU de Tienda Nube.
+- Si el catálogo oficial o cualquiera de las paginaciones no se descarga completo, el Worker no guarda la sincronización parcial y conserva el último estado válido.
+- Las retiradas detectadas se conservan en `retirement` aunque LEGO quite posteriormente el distintivo.
+- Si un producto aparece simultáneamente como preventa y próxima retirada, se marca `needsReview` y no se publica ninguna de esas dos etiquetas automáticamente.
+- Los productos de LEGO que no tengan una ficha coincidente en el catálogo Sager se informan como `unmappedSetNumbers`; no se crean fichas ni etiquetas para ellos.
+
+La API pública mantiene el campo `launchMonth` para PREVENTA / NOVEDAD y añade `retirement` y `needsReview`. El frontend da prioridad a AGOTADO; si coinciden una retirada y una etiqueta de lanzamiento vigente, no muestra ambas automáticamente mientras no se defina una prioridad.
+
+La frecuencia de 6 horas limita las consultas a LEGO; el Cron de auditoría de fichas y cola sigue siendo independiente. Esta integración no se activa hasta desplegar manualmente el Worker desde `main`.
+
 ## Marcadores
 
 En el campo SKU de una variante:
