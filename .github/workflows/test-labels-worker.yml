@@ -33,6 +33,8 @@ jobs:
       - name: Validar sintaxis JavaScript
         run: |
           node --check workers/etiquetas/index.js
+          node --check workers/etiquetas/marker.mjs
+          node workers/etiquetas/marker.test.mjs
           node --check loader.js
           node --check productos/productos.js
           node --check productos/datos-lego-categorias.js
