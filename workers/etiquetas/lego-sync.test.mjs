@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { buildSetProductIndex, mergeLegoSourceData } from "./lego-sync.mjs";
+
+const catalog = {
+  products: {
+    "11391": { setNumber: "11391", productUrl: "https://sagerstore.mitiendanube.com/productos/lego-icons-torre-del-reloj-modular-11391/" },
+    "11392": { setNumber: "11392", productUrl: "https://sagerstore.mitiendanube.com/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/" },
+    "10314": { setNumber: "10314", productUrl: "https://sagerstore.mitiendanube.com/productos/lego-icons-arreglo-floral-10314/" },
+    "60444": { setNumber: "60444", productUrl: "https://example.com/not-a-sager-product/" }
+  }
+};
+
+const index = buildSetProductIndex(catalog);
+assert.equal(index.size, 3);
+assert.equal(index.get("11391").path, "/productos/lego-icons-torre-del-reloj-modular-11391/");
+
+const previous = {
+  "/productos/lego-icons-torre-del-reloj-modular-11391/": { status: "active", launchMonth: "2027-01" },
+  "/productos/lego-icons-arreglo-floral-10314/": {
+    status: "pending",
+    retirement: { detected: true, detectedAt: "2026-12-20T00:00:00.000Z", sourceUrl: "old-source" }
+  }
+};
+
+const result = mergeLegoSourceData(
+  previous,
+  catalog,
+  [
+    { setNumber: "11391", launchStatus: "preventa", launchMonth: "2027-01", availabilityDate: "2027-01-04", title: "Clock Tower", url: "https://www.lego.com/en-us/product/clock-tower-11391" },
+    { setNumber: "11392", launchStatus: "preventa", launchMonth: "2027-01", availabilityDate: "2027-01-01", title: "Dune", url: "https://www.lego.com/en-us/product/dune-11392" }
+  ],
+  [
+    { setNumber: "10314", url: "https://www.lego.com/en-us/product/flower-arrangement-10314" },
+    { setNumber: "11391", url: "https://www.lego.com/en-us/product/clock-tower-11391" }
+  ],
+  "2026-12-24T12:00:00.000Z"
+);
+
+const clock = result.products["/productos/lego-icons-torre-del-reloj-modular-11391/"];
+assert.equal(clock.legoSource.needsReview, true);
+assert.equal(clock.legoSource.reviewReason, "preventa_y_retirada");
+assert.equal(clock.launchMonth, "2027-01", "no se borra el historial previo mientras requiere revisión");
+assert.equal(clock.retirement.detected, true);
+
+const dune = result.products["/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"];
+assert.equal(dune.launchMonth, "2027-01");
+assert.equal(dune.availabilityDate, "2027-01-01");
+assert.equal(dune.legoSource.status, "preventa");
+assert.equal(dune.legoSource.needsReview, false);
+
+const floral = result.products["/productos/lego-icons-arreglo-floral-10314/"];
+assert.equal(floral.retirement.detected, true);
+assert.equal(floral.retirement.detectedAt, "2026-12-20T00:00:00.000Z");
+assert.equal(floral.retirement.sourceUrl, "old-source", "la retirada confirmada debe ser persistente");
+
+assert.deepEqual(result.stats.unmappedSetNumbers, []);
+assert.equal(result.stats.mappedPreorders, 1, "el producto en conflicto no se asigna como preventa");
+assert.equal(result.stats.mappedRetirements, 2);
+assert.equal(result.stats.conflicts, 1);
+
+const unknown = mergeLegoSourceData({}, catalog, [], [{ setNumber: "99999" }], "2026-12-24T12:00:00.000Z");
+assert.deepEqual(unknown.stats.unmappedSetNumbers, ["99999"]);
+
+console.log("lego-sync.test.mjs: pruebas correctas");
