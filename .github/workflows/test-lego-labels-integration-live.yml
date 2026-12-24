@@ -74,7 +74,7 @@ jobs:
               throw new Error("Categoría Última oportunidad incompleta: " + retirement.loadedCount + "/" + retirement.totalCount);
             }
 
-            const merged = mergeLegoSourceData({}, catalog, preorder.products, retirement.products, new Date().toISOString());
+            // La prueba exige que el estado activo sobreviva al mapeo hacia Sager.\n            const merged = mergeLegoSourceData({}, catalog, preorder.products, retirement.products, new Date().toISOString());
             const targetSets = ["11391", "11392"];
             const targetProducts = {};
             for (const [path, record] of Object.entries(merged.products)) {
