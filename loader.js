@@ -149,6 +149,8 @@
           .then(function () {
             return loadJS("sager-category-specs-js-v1", "productos/datos-lego-categorias.js");
           });
+      }).then(function () {
+        return loadJS("sager-etiquetas-js-v1", "productos/etiquetas.js");
       });
   }).then(function () {
     window[STATE_KEY] = "loaded";
