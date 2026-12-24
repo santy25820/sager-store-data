@@ -114,7 +114,9 @@
     );
     if (!container || !card.contains(container)) return;
     var product = products[path] || null;
-    var label = labelForProduct(product, null, path);
+    var hasSkuFallback = Object.prototype.hasOwnProperty.call(skuFallbackMonths, path);
+    var fallbackMonth = hasSkuFallback ? skuFallbackMonths[path] : null;
+    var label = labelForProduct(product, fallbackMonth, path);
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
     paint(container, label, "card");
 
@@ -125,7 +127,7 @@
       product.launchMonth ||
       (product.retirement && product.retirement.detected)
     );
-    if (!catalogReady || agotados[path] || label || hasWorkerDecision) return;
+    if (!catalogReady || agotados[path] || label || hasWorkerDecision || hasSkuFallback) return;
     fetchSkuFallbackMonth(path).then(function (fallbackMonth) {
       if (!card.isConnected || !container.isConnected) return;
       var currentProduct = products[path] || null;
