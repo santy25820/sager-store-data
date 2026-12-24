@@ -570,11 +570,11 @@
     }
 
     if (skuHost) {
-      var storedLaunchMonth = skuHost.dataset.sagerLaunchMonth || skuLaunchMonth;
-      if (storedLaunchMonth) {
-        skuHost.hidden = false;
-        applyLabel(skuHost, storedLaunchMonth, "sku", temporarilyOut, retirement, needsReview);
-      }
+      // El marcador SKU antiguo solo conserva el mes como dato de respaldo.
+      // La etiqueta visible se muestra una sola vez, debajo del precio.
+      skuHost.hidden = true;
+      var legacyLabel = skuHost.querySelector(":scope > .sager-product-label");
+      if (legacyLabel) legacyLabel.remove();
     }
 
     // La etiqueta principal de la ficha se coloca inmediatamente debajo del precio.
