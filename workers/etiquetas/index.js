@@ -247,10 +247,10 @@ async function runScan(env) {
     const scannedAt = previous && Date.parse(previous.scannedAt || "");
     const oldWithoutLastmod = !meta.lastmod &&
       (!scannedAt || Date.now() - scannedAt > RESCAN_DAYS_WITHOUT_LASTMOD * 86400000);
-    // No forzar un reescaneo masivo solo por instalar una versión nueva del
-    // Worker. Los registros históricos válidos se revisan por lastmod o por
-    // antigüedad; los registros nuevos reciben PRODUCT_SCAN_VERSION.
-    const needsVersionRescan = !previous || previous.scanVersion !== PRODUCT_SCAN_VERSION;
+    // No forzar un reescaneo masivo al cambiar el lector. Los productos editados
+    // se detectan por lastmod; los que no lo incluyen se revisan cada 30 días.
+    // Los registros nuevos reciben PRODUCT_SCAN_VERSION.
+    const needsVersionRescan = !previous || previous.scanVersion == null;
     const changed = needsVersionRescan || (meta.lastmod && meta.lastmod !== previous.lastmod) || oldWithoutLastmod;
     if (changed) enqueueProduct(store, meta, !!meta.lastmod && !!previous);
   }
