@@ -213,7 +213,7 @@
     try {
       var url = new URL(value, window.location.origin);
       if (url.origin !== window.location.origin) return null;
-      return url.pathname.replace(/\\/+$/, "") + "/";
+      return url.pathname.replace(/\/+$/, "") + "/";
     } catch (error) {
       return null;
     }
@@ -231,7 +231,7 @@
   }
 
   function labelForLaunchMonth(value) {
-    var match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+    var match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
     if (!match) return null;
     var launch = Number(match[1]) * 12 + Number(match[2]) - 1;
     var difference = currentMonthKey() - launch;
