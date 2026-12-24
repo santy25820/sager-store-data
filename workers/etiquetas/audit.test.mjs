@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { selectAuditBatch } from "./audit.mjs";
+import { selectAuditBatch, removeArchivedFromQueue } from "./audit.mjs";
 
 const products = new Map([
   ["/productos/a/", { url: "https://sagerstore.mitiendanube.com/productos/a/", lastmod: null }],
@@ -39,5 +39,17 @@ assert.deepEqual(missingCursor.items.map((item) => item.path), ["/productos/a/"]
 const empty = selectAuditBatch(new Map(), null, 2);
 assert.deepEqual(empty.items, []);
 assert.equal(empty.cursor, null);
+
+const pendingWithArchived = [
+  { path: "/productos/a/", url: "https://sagerstore.mitiendanube.com/productos/a/" },
+  { path: "/productos/b/", url: "https://sagerstore.mitiendanube.com/productos/b/" },
+  { path: "/productos/c/", url: "https://sagerstore.mitiendanube.com/productos/c/" }
+];
+const queueAfterArchive = removeArchivedFromQueue(pendingWithArchived, {
+  "/productos/b/": { status: "expired" }
+});
+assert.deepEqual(queueAfterArchive.map((item) => item.path), [
+  "/productos/a/", "/productos/c/"
+]);
 
 console.log("Pruebas de auditoría rotativa: OK");
