@@ -8,9 +8,9 @@ const CATEGORY_PAGES_PER_RUN = 4;
 // Mantener el lote pequeño: la frecuencia del Cron se configura por separado
 // en wrangler.toml.example y no debe acortarse sin pruebas de capacidad.
 const PRODUCTS_PER_RUN = 8;
-// Dos fichas por ejecución se reservan para una auditoría rotativa del HTML público.
-// Las seis restantes mantienen el avance de la cola histórica.
-const AUDIT_PRODUCTS_PER_RUN = 2;
+// Cuatro fichas por ejecución se reservan para una auditoría rotativa del HTML público.
+// Las cuatro restantes mantienen el avance de la cola histórica.
+const AUDIT_PRODUCTS_PER_RUN = 4;
 // En el primer ciclo se comprueba el producto usado para validar el formato SKU.
 // Después, el cursor persistido en KV controla la rotación y esta ruta deja de intervenir.
 const AUDIT_START_PATH = "/productos/lego-minecraft-ataque-en-el-bosque-21599/";
