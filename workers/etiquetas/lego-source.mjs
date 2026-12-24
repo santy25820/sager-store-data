@@ -281,7 +281,7 @@ function extractNewProductCards(html, baseUrl) {
   const source = String(html || "");
   const anchorPattern = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
   const matches = [...source.matchAll(anchorPattern)];
-  const anchors = [];
+  const anchorsBySet = new Map();
 
   for (const match of matches) {
     const opening = /^<a\b[^>]*>/i.exec(match[0]);
@@ -296,24 +296,28 @@ function extractNewProductCards(html, baseUrl) {
     const setNumber = extractSetNumberFromUrl(url.href);
     if (!setNumber) continue;
 
-    anchors.push({
+    const title = textFromHtml(match[0]);
+    const existing = anchorsBySet.get(setNumber);
+    if (existing) {
+      if (!existing.title && title) existing.title = title;
+      continue;
+    }
+
+    anchorsBySet.set(setNumber, {
       setNumber,
       url: url.origin + url.pathname,
-      title: textFromHtml(match[0]),
+      title,
       start: match.index,
       end: match.index + match[0].length
     });
   }
 
-  const products = new Map();
+  const anchors = [...anchorsBySet.values()].sort((a, b) => a.start - b.start);
+  const products = [];
   for (let i = 0; i < anchors.length; i++) {
     const item = anchors[i];
-    if (products.has(item.setNumber)) continue;
-
-    const previous = anchors.slice(0, i).reverse()
-      .find((candidate) => candidate.setNumber !== item.setNumber);
-    const next = anchors.slice(i + 1)
-      .find((candidate) => candidate.setNumber !== item.setNumber);
+    const previous = anchors[i - 1];
+    const next = anchors[i + 1];
     const cardStart = previous ? previous.end : item.start;
     const cardEnd = next ? next.start : Math.min(source.length, item.end + 12000);
     const cardText = textFromHtml(source.slice(cardStart, cardEnd));
@@ -325,7 +329,7 @@ function extractNewProductCards(html, baseUrl) {
     const isPreorder = /\breservar\b|\bpróximamente\b|\bcoming soon\b|\bpre[- ]?order\b/.test(normalized);
     const parsedDate = parseAvailabilityDate(availabilityText);
 
-    products.set(item.setNumber, {
+    products.push({
       setNumber: item.setNumber,
       url: item.url,
       title: item.title,
@@ -337,7 +341,7 @@ function extractNewProductCards(html, baseUrl) {
     });
   }
 
-  return [...products.values()];
+  return products;
 }
 
 export function parseLegoNewProductsPage(html, url) {
