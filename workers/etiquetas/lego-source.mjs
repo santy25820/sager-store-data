@@ -210,6 +210,8 @@ export async function fetchLegoLastChanceProducts(options = {}) {
   let currentUrl = startUrl;
   let expectedTotal = null;
   let pagesFetched = 0;
+  const pageDiagnostics = [];
+  const firstSeenPage = new Map();
   let lastLoadedCount = 0;
 
   while (currentUrl && pagesFetched < maxPages) {
@@ -230,6 +232,20 @@ export async function fetchLegoLastChanceProducts(options = {}) {
     if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
     lastLoadedCount = parsed.loadedCount;
 
+    const pageSetNumbers = parsed.products.map((product) => product.setNumber).filter(Boolean);
+    const repeatedWithinPage = pageSetNumbers.filter((setNumber, index) => pageSetNumbers.indexOf(setNumber) !== index);
+    const repeatedFromEarlierPage = pageSetNumbers.filter((setNumber) => firstSeenPage.has(setNumber));
+    for (const setNumber of pageSetNumbers) {
+      if (!firstSeenPage.has(setNumber)) firstSeenPage.set(setNumber, pagesFetched);
+    }
+    pageDiagnostics.push({
+      page: pagesFetched,
+      url: currentUrl,
+      productCount: parsed.products.length,
+      setNumbers: pageSetNumbers,
+      repeatedWithinPage: [...new Set(repeatedWithinPage)],
+      repeatedFromEarlierPage: [...new Set(repeatedFromEarlierPage)]
+    });
     for (const product of parsed.products) {
       if (product.setNumber) products.set(product.setNumber, product);
     }
@@ -414,7 +430,9 @@ export async function fetchLegoNewProducts(options = {}) {
         pagesFetched,
         loadedCount: products.size,
         totalCount: expectedTotal,
-        complete: expectedTotal !== null && products.size >= expectedTotal
+        countDifference: expectedTotal === null ? null : products.size - expectedTotal,
+        pageDiagnostics,
+        complete: expectedTotal !== null && products.size === expectedTotal
       };
     }
 
