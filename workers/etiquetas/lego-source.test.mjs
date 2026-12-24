@@ -58,6 +58,9 @@ assert.equal(category.loadedCount, 2);
 assert.equal(category.totalCount, 62);
 assert.equal(category.hasLoadMore, true);
 assert.equal(category.needsPagination, true);
+assert.equal(category.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
+const categoryPageTwo = parseLegoLastChancePage(lastChanceHtml, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
+assert.equal(categoryPageTwo.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=3");
 assert.equal(category.paginationUrls.length, 1);
 assert.match(category.paginationUrls[0], /offset=20/);
 
