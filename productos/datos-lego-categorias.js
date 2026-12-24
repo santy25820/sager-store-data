@@ -316,11 +316,11 @@
     var temporarilyOut = !!agotados[path];
     var retirement = !!(product.retirement && product.retirement.detected);
     var launchLabel = labelForLaunchMonth(product.launchMonth);
-    // No resolver automáticamente la coincidencia entre retirada y lanzamiento.
-    var unresolvedOverlap = retirement && !!launchLabel;
+    // La retirada prevalece sobre NOVEDAD. Las preventas incompatibles
+    // siguen bloqueadas mediante needsReview desde el Worker.
     var label = temporarilyOut
       ? "AGOTADO TEMPORALMENTE"
-      : (product.needsReview || unresolvedOverlap
+      : (product.needsReview
         ? null
         : (retirement ? "PRÓXIMA RETIRADA" : launchLabel));
     var statusClass = temporarilyOut
