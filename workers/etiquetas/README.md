@@ -40,10 +40,12 @@ El workflow `.github/workflows/deploy-labels-worker.yml` genera el archivo Wrang
 
 ## Marcadores
 
-En la descripción de una ficha:
+En el campo SKU de una variante:
 
-```html
-<!-- SAGER_LANZAMIENTO:2027-01 -->
+```text
+SAGER-LANZAMIENTO:2027-01
 ```
+
+El Worker lee los SKU publicados en los datos de variantes y, como respaldo, el elemento visible `.js-product-sku`. Reconoce guiones escapados como `\\u002D`, valida meses del 01 al 12 y solo acepta un marcador único entre todas las variantes. Si detecta meses distintos en un mismo producto, no activa ninguna etiqueta para evitar una elección ambigua.
 
 Reglas: PREVENTA antes del mes de lanzamiento; NOVEDAD durante el mes de lanzamiento y el siguiente; luego desaparece la etiqueta. Zona horaria `America/Guayaquil`.
