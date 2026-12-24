@@ -272,7 +272,7 @@
   // No iniciar el catálogo en páginas que no contienen productos.
   if (!isProductPage && !hasProductLinks(document)) return;
 
-  var API = window.SAGER_CATALOGO_API || "";
+  var API = window.SAGER_ETIQUETAS_API || "";
 
   function currentMonthKey() {
     var parts = new Intl.DateTimeFormat("en-CA", {
