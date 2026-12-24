@@ -4,7 +4,7 @@ compatibility_date = "2026-12-13"
 workers_dev = true
 
 [triggers]
-crons = ["*/30 * * * *"]
+crons = ["* * * * *"]
 
 # El workflow sustituye este marcador por el ID del namespace KV configurado
 # en el secreto ETIQUETAS_KV_NAMESPACE_ID.
