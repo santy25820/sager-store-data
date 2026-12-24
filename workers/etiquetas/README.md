@@ -7,7 +7,7 @@ Este servicio mantiene el catálogo de marcadores de lanzamiento y publica las e
 - Nombre Cloudflare: `sager-etiquetas`.
 - Endpoint público: `GET /catalog.json`.
 - Almacenamiento: binding KV `ETIQUETAS_KV`.
-- Cron: `15 7 * * *` (02:15 hora de Ecuador).
+- Cron configurado en `wrangler.toml.example`: `*/30 * * * *` (cada 30 minutos).
 - No depende de `workers/catalogo`, de sus rutas ni de sus despliegues.
 
 ## Conservación de datos existentes
