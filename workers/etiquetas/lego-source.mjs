@@ -177,7 +177,8 @@ export function parseLegoLastChancePage(html, url) {
     paginationUrls: extractPaginationUrls(source, url),
     loadedCount: currentMatch ? Number(currentMatch[1]) : extractCategoryProductLinks(source, url).length,
     totalCount: totalMatch ? Number(totalMatch[1]) : null,
-    hasLoadMore: loadMore
+    hasLoadMore: loadMore,
+    needsPagination: Boolean(totalMatch && currentMatch && Number(currentMatch[1]) < Number(totalMatch[1]))
   };
 }
 
