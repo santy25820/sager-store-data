@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildSetProductIndex, mergeLegoSourceData, resolveLaunchLifecycle } from "./lego-sync.mjs";
+import { buildSetProductIndex, mergeLegoSourceData, resolveLaunchLifecycle, expireLaunchRecords } from "./lego-sync.mjs";
 
 const catalog = {
   products: {
@@ -43,6 +43,19 @@ assert.equal(
   expiredBySync.products["/productos/lego-icons-torre-del-reloj-modular-11391/"].expiredLaunchMonth,
   "2027-01"
 );
+
+const sweep = expireLaunchRecords({
+  "/expired/": { status: "active", launchMonth: "2027-01" },
+  "/still-active/": { status: "active", launchMonth: "2027-02" },
+  "/already-expired/": { status: "expired", launchMonth: "2026-12", expiredLaunchMonth: "2026-12" },
+  "/without-launch/": { status: "pending" }
+}, launchIndex + 2);
+assert.equal(sweep.expiredCount, 1);
+assert.equal(sweep.products["/expired/"].status, "expired");
+assert.equal(sweep.products["/expired/"].expiredLaunchMonth, "2027-01");
+assert.equal(sweep.products["/still-active/"].status, "active");
+assert.equal(sweep.products["/already-expired/"].status, "expired");
+assert.equal(sweep.products["/without-launch/"].status, "pending");
 
 const index = buildSetProductIndex(catalog);
 assert.equal(index.size, 3);
