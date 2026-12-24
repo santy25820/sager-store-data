@@ -90,14 +90,14 @@ jobs:
             const targetSets = new Set(["11391", "11392"]);
             const cardResults = new Map();
             const pageDiagnostics = [];
-            for (let page = 1; page <= 4; page++) {
+            for (let page = 1; page <= 8; page++) {
               const params = new URLSearchParams({
                 page: String(page),
                 "sort.key": "AVAILABILITY_DATE",
-                "sort.direction": "DESC",
+                "sort.direction": "ASC",
                 "filters.i0.key": "variants.attributes.availabilityStatus.zxx-US",
                 "filters.i0.values.i0": '"A_PRE_ORDER_FOR_DATE","C_PRE_ORDER"',
-                offset: "0"
+                offset: String((page - 1) * 20)
               });
               const url = "https://www.lego.com/en-us/categories/new-sets-and-products?" + params.toString();
               const response = await fetchLive(url, { headers: { "Referer": "https://www.lego.com/en-us/" } });
@@ -116,6 +116,8 @@ jobs:
                 const setMatch = /^\/[^/]+\/product\/[^/]*?(\d{4,8})\/?$/i.exec(parsedUrl.pathname);
                 return setMatch ? { setNumber: setMatch[1], start: match.index, end: match.index + match[0].length } : null;
               }).filter(Boolean);
+              pageDiagnostics[pageDiagnostics.length - 1].productAnchorCount = productAnchors.length;
+              pageDiagnostics[pageDiagnostics.length - 1].sampleSetNumbers = [...new Set(productAnchors.map((item) => item.setNumber))].slice(0, 20);
               for (let i = 0; i < productAnchors.length; i++) {
                 const item = productAnchors[i];
                 const next = productAnchors.slice(i + 1).find((candidate) => candidate.setNumber !== item.setNumber);
