@@ -10,6 +10,7 @@ on:
       - "workers/etiquetas/**"
       - ".github/workflows/deploy-labels-worker.yml"
       - ".github/workflows/test-labels-worker.yml"
+      - ".github/workflows/test-lego-source-live.yml"
       - "loader.js"
       - "productos/productos.js"
       - "productos/datos-lego-categorias.js"
@@ -35,6 +36,8 @@ jobs:
           node --check workers/etiquetas/index.js
           node --check workers/etiquetas/marker.mjs
           node --check workers/etiquetas/audit.mjs
+          node --check workers/etiquetas/lego-source.mjs
+          node workers/etiquetas/lego-source.test.mjs
           node workers/etiquetas/marker.test.mjs
           node workers/etiquetas/audit.test.mjs
           node --check loader.js

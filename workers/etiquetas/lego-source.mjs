@@ -1,0 +1,272 @@
+const LEGO_ORIGIN = "https://www.lego.com";
+const PRODUCT_PATH = /^\/[^/]+\/product\/[^/]*?(\d{4,8})\/?$/i;
+const MONTHS_ES = {
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6,
+  julio: 7, agosto: 8, septiembre: 9, setiembre: 9,
+  octubre: 10, noviembre: 11, diciembre: 12
+};
+const MONTHS_EN = {
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12
+};
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;|&#34;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+function textFromHtml(value) {
+  return decodeHtml(String(value || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function monthKey(year, month) {
+  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
+  return String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0");
+}
+
+function parseAvailabilityDate(value) {
+  const text = textFromHtml(value).toLowerCase();
+  let match = /\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})\b/i.exec(text);
+  if (match) {
+    const day = Number(match[1]);
+    const month = MONTHS_ES[match[2]];
+    const year = Number(match[3]);
+    if (day >= 1 && day <= 31) return { date: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"), launchMonth: monthKey(year, month) };
+  }
+
+  match = /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})\b/i.exec(text);
+  if (match) {
+    const month = MONTHS_EN[match[1]];
+    const day = Number(match[2]);
+    const year = Number(match[3]);
+    if (day >= 1 && day <= 31) return { date: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"), launchMonth: monthKey(year, month) };
+  }
+
+  match = /\b(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/.exec(text);
+  if (match) return { date: match[0], launchMonth: match[1] + "-" + match[2] };
+  return { date: null, launchMonth: null };
+}
+
+function extractSetNumberFromUrl(value) {
+  try {
+    const url = new URL(value, LEGO_ORIGIN);
+    if (url.origin !== LEGO_ORIGIN) return null;
+    const match = PRODUCT_PATH.exec(url.pathname);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+function extractAvailabilityText(html) {
+  const source = String(html || "");
+  const selectors = [
+    /<[^>]*data-test=["']product-overview-availability["'][^>]*>([\s\S]*?)<\/[^>]+>/i,
+    /<[^>]*data-testid=["']product-overview-availability["'][^>]*>([\s\S]*?)<\/[^>]+>/i
+  ];
+  for (const pattern of selectors) {
+    const match = pattern.exec(source);
+    if (match) return textFromHtml(match[1]);
+  }
+
+  const plain = textFromHtml(source);
+  const match = /(reservar(?: ahora)?[^.]{0,180}(?:disponible|estará disponible)[^.]{0,100}|disponible próximamente[^.]{0,100}|coming soon[^.]{0,100}|pre-order[^.]{0,100})/i.exec(plain);
+  return match ? match[1].trim() : "";
+}
+
+export function parseLegoProductPage(html, url) {
+  const setNumber = extractSetNumberFromUrl(url);
+  const availabilityText = extractAvailabilityText(html);
+  const normalized = availabilityText.toLowerCase();
+  const isPreorder = /\breservar\b|\bpróximamente\b|\bcoming soon\b|\bpre[- ]order\b/.test(normalized);
+  const parsedDate = parseAvailabilityDate(availabilityText);
+
+  return {
+    setNumber,
+    availabilityText,
+    launchStatus: isPreorder && parsedDate.launchMonth ? "preventa" : null,
+    availabilityDate: isPreorder ? parsedDate.date : null,
+    launchMonth: isPreorder ? parsedDate.launchMonth : null,
+    needsReview: isPreorder && !parsedDate.launchMonth
+  };
+}
+
+function extractAttribute(tag, name) {
+  const pattern = new RegExp('\\b' + name + '\\s*=\\s*"(.*?)"', 'i');
+  const match = pattern.exec(tag);
+  return match ? decodeHtml(match[1]) : null;
+}
+
+function extractCategoryProductLinks(html, baseUrl) {
+  const source = String(html || "");
+  const anchorPattern = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
+  const matches = [];
+  let match;
+  while ((match = anchorPattern.exec(source))) {
+    const opening = /^<a\b[^>]*>/i.exec(match[0]);
+    if (!opening) continue;
+    const href = extractAttribute(opening[0], "href");
+    if (!href) continue;
+    let url;
+    try { url = new URL(href, baseUrl || LEGO_ORIGIN); } catch { continue; }
+    if (url.origin !== LEGO_ORIGIN) continue;
+    const setNumber = extractSetNumberFromUrl(url.href);
+    if (!setNumber) continue;
+    matches.push({ setNumber, url: url.origin + url.pathname, start: match.index, end: anchorPattern.lastIndex });
+  }
+
+  const products = new Map();
+  for (let i = 0; i < matches.length; i++) {
+    const item = matches[i];
+    if (products.has(item.setNumber)) continue;
+    const nextDifferent = matches.slice(i + 1).find((candidate) => candidate.setNumber !== item.setNumber);
+    const cardText = textFromHtml(source.slice(item.end, nextDifferent ? nextDifferent.start : source.length));
+    if (!/próxima retirada|retiring soon/i.test(cardText)) continue;
+    products.set(item.setNumber, { setNumber: item.setNumber, url: item.url });
+  }
+  return [...products.values()];
+}
+function extractPaginationUrls(html, baseUrl) {
+  const found = new Set();
+  const source = String(html || "");
+  const anchors = source.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
+  for (const anchor of anchors) {
+    const opening = /^<a\b[^>]*>/i.exec(anchor);
+    if (!opening) continue;
+    const href = extractAttribute(opening[0], "href");
+    if (!href) continue;
+    let url;
+    try { url = new URL(href, baseUrl || LEGO_ORIGIN); } catch { continue; }
+    if (url.origin !== LEGO_ORIGIN) continue;
+    if (url.searchParams.has("offset") || url.searchParams.has("page") || /load[-_]?more|pagination/i.test(anchor)) {
+      found.add(url.href);
+    }
+  }
+
+  const buttons = source.match(/<button\b[^>]*>/gi) || [];
+  for (const button of buttons) {
+    for (const attr of ["data-url", "data-href", "data-next-url"]) {
+      const value = extractAttribute(button, attr);
+      if (!value) continue;
+      try {
+        const url = new URL(value, baseUrl || LEGO_ORIGIN);
+        if (url.origin === LEGO_ORIGIN) found.add(url.href);
+      } catch {}
+    }
+  }
+  return [...found];
+}
+
+export function parseLegoLastChancePage(html, url) {
+  const source = String(html || "");
+  const plain = textFromHtml(source);
+  const totalMatch = /(?:showing\s+\d+\s+of\s+|mostrando\s+\d+\s+de\s+)(\d+)\s+(?:products?|productos)/i.exec(plain);
+  const currentMatch = /(?:showing|mostrando)\s+(\d+)\s+(?:of|de)\s+\d+\s+(?:products?|productos)/i.exec(plain);
+  const loadMore = /\bload more\b|\bcargar más\b/i.test(plain);
+  const needsPagination = Boolean(totalMatch && currentMatch && Number(currentMatch[1]) < Number(totalMatch[1]));
+  let nextPageUrl = null;
+  if (needsPagination && url) {
+    try {
+      const next = new URL(url, LEGO_ORIGIN);
+      const currentPage = Math.max(1, Number(next.searchParams.get("page") || 1));
+      next.searchParams.set("page", String(currentPage + 1));
+      nextPageUrl = next.href;
+    } catch {}
+  }
+  return {
+    products: extractCategoryProductLinks(source, url),
+    paginationUrls: extractPaginationUrls(source, url),
+    loadedCount: currentMatch ? Number(currentMatch[1]) : extractCategoryProductLinks(source, url).length,
+    totalCount: totalMatch ? Number(totalMatch[1]) : null,
+    hasLoadMore: loadMore,
+    needsPagination,
+    nextPageUrl
+  };
+}
+
+
+export async function fetchLegoLastChanceProducts(options = {}) {
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const startUrl = options.url || LEGO_ORIGIN + "/es-us/categories/last-chance-to-buy";
+  const maxPages = Number.isInteger(options.maxPages) && options.maxPages > 0 ? options.maxPages : 8;
+  if (typeof fetchImpl !== "function") throw new Error("fetch no está disponible");
+
+  const products = new Map();
+  let currentUrl = startUrl;
+  let expectedTotal = null;
+  let pagesFetched = 0;
+  let lastLoadedCount = 0;
+
+  while (currentUrl && pagesFetched < maxPages) {
+    const response = await fetchImpl(currentUrl, {
+      headers: {
+        Accept: "text/html",
+        "Accept-Language": "es-US,es;q=0.9,en;q=0.8"
+      }
+    });
+    if (!response || !response.ok) {
+      const status = response && Number.isFinite(response.status) ? response.status : "sin respuesta";
+      throw new Error("No se pudo consultar la categoría LEGO: " + status);
+    }
+
+    const html = await response.text();
+    const parsed = parseLegoLastChancePage(html, currentUrl);
+    pagesFetched += 1;
+    if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
+    lastLoadedCount = parsed.loadedCount;
+
+    for (const product of parsed.products) {
+      if (product.setNumber) products.set(product.setNumber, product);
+    }
+
+    if (!parsed.needsPagination) {
+      if (expectedTotal !== null && lastLoadedCount < expectedTotal) {
+        throw new Error("La categoría LEGO no llegó al total anunciado; extracción incompleta");
+      }
+      return {
+        products: [...products.values()],
+        pagesFetched,
+        loadedCount: lastLoadedCount,
+        totalCount: expectedTotal,
+        complete: true
+      };
+    }
+
+    if (!parsed.nextPageUrl) {
+      throw new Error("LEGO indica que hay más productos, pero no se pudo calcular la siguiente página");
+    }
+    currentUrl = parsed.nextPageUrl;
+  }
+
+  throw new Error("Se alcanzó el límite de páginas antes de completar la categoría LEGO");
+}
+
+export function mergeRetirementDetection(previous, detectedAt, sourceUrl) {
+  const existing = previous && previous.retirement && typeof previous.retirement === "object"
+    ? previous.retirement
+    : null;
+  if (existing && existing.detected === true) return existing;
+  return {
+    detected: true,
+    detectedAt: detectedAt || new Date().toISOString(),
+    sourceUrl: sourceUrl || null
+  };
+}
+
+export function resolveMutuallyExclusiveStatus(preorder, retirement) {
+  if (preorder && retirement) {
+    return { status: null, needsReview: true, reason: "preventa_y_retirada" };
+  }
+  if (preorder) return { status: "preventa", needsReview: false, reason: null };
+  if (retirement) return { status: "retirada", needsReview: false, reason: null };
+  return { status: null, needsReview: false, reason: null };
+}
