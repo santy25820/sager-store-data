@@ -546,14 +546,24 @@
 
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
     var sku = document.querySelector(".js-product-sku");
-    var skuContainer = sku && sku.parentElement;
+    var skuHost = document.querySelector(".sager-launch-sku-host");
     var temporarilyOut = !!(path && AGOTADOS[path]);
 
-    if (skuLaunchMonth && skuContainer) {
-      skuContainer.textContent = "";
-      skuContainer.hidden = false;
-      skuContainer.classList.add("sager-launch-sku-host");
-      applyLabel(skuContainer, skuLaunchMonth, "sku", temporarilyOut);
+    // Reemplazar solo el elemento SKU, no su contenedor: así se conserva
+    // cualquier texto vecino (por ejemplo, la etiqueta fija "SKU:").
+    if (skuLaunchMonth && !skuHost && sku) {
+      skuHost = document.createElement("span");
+      skuHost.className = "sager-launch-sku-host";
+      skuHost.dataset.sagerLaunchMonth = skuLaunchMonth;
+      sku.replaceWith(skuHost);
+    }
+
+    if (skuHost) {
+      var storedLaunchMonth = skuHost.dataset.sagerLaunchMonth || skuLaunchMonth;
+      if (storedLaunchMonth) {
+        skuHost.hidden = false;
+        applyLabel(skuHost, storedLaunchMonth, "sku", temporarilyOut);
+      }
     }
   }
 
