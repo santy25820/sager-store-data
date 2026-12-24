@@ -1,0 +1,62 @@
+name: Prueba HTTP manual del extractor LEGO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Consultar categoría oficial LEGO
+        run: |
+          node --input-type=module <<'NODE'
+          import { fetchLegoLastChanceProducts } from "./workers/etiquetas/lego-source.mjs";
+
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 30000);
+
+          try {
+            const result = await fetchLegoLastChanceProducts({
+              maxPages: 8,
+              fetchImpl: (url, init = {}) => fetch(url, {
+                ...init,
+                signal: controller.signal,
+                redirect: "follow"
+              })
+            });
+
+            const summary = {
+              check: "GitHub Actions HTTP live check",
+              note: "Esto valida el acceso desde GitHub Actions, no desde Cloudflare Workers.",
+              pagesFetched: result.pagesFetched,
+              loadedCount: result.loadedCount,
+              totalCount: result.totalCount,
+              retirementProductsDetected: result.products.length,
+              sampleSetNumbers: result.products.slice(0, 10).map((item) => item.setNumber),
+              complete: result.complete
+            };
+
+            console.log(JSON.stringify(summary, null, 2));
+
+            if (!result.complete || !result.totalCount || result.loadedCount < result.totalCount) {
+              throw new Error("La consulta real no confirmó la carga completa de la categoría.");
+            }
+            if (result.products.length === 0) {
+              throw new Error("No se detectaron productos con el distintivo de próxima retirada.");
+            }
+          } finally {
+            clearTimeout(timeout);
+          }
+          NODE
