@@ -2,6 +2,11 @@ name: Prueba HTTP manual del extractor LEGO
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/lego-source-extractor
+    paths:
+      - .github/workflows/test-lego-source-live.yml
 
 permissions:
   contents: read
