@@ -19,42 +19,85 @@ jobs:
         with:
           node-version: 22
 
-      - name: Consultar categoría oficial LEGO
+      - name: Consultar categoría oficial LEGO y fichas de preventa
         run: |
           node --input-type=module <<'NODE'
-          import { fetchLegoLastChanceProducts } from "./workers/etiquetas/lego-source.mjs";
+          import {
+            fetchLegoLastChanceProducts,
+            parseLegoProductPage
+          } from "./workers/etiquetas/lego-source.mjs";
 
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 30000);
+          const timeout = setTimeout(() => controller.abort(), 60000);
+          const fetchLive = (url, init = {}) => fetch(url, {
+            ...init,
+            signal: controller.signal,
+            redirect: "follow",
+            headers: {
+              "Accept": "text/html",
+              "Accept-Language": "es-US,es;q=0.9,en;q=0.8",
+              ...(init.headers || {})
+            }
+          });
 
           try {
-            const result = await fetchLegoLastChanceProducts({
+            const category = await fetchLegoLastChanceProducts({
               maxPages: 8,
-              fetchImpl: (url, init = {}) => fetch(url, {
-                ...init,
-                signal: controller.signal,
-                redirect: "follow"
-              })
+              fetchImpl: fetchLive
             });
 
-            const summary = {
-              check: "GitHub Actions HTTP live check",
-              note: "Esto valida el acceso desde GitHub Actions, no desde Cloudflare Workers.",
-              pagesFetched: result.pagesFetched,
-              loadedCount: result.loadedCount,
-              totalCount: result.totalCount,
-              retirementProductsDetected: result.products.length,
-              sampleSetNumbers: result.products.slice(0, 10).map((item) => item.setNumber),
-              complete: result.complete
+            const uniqueSetNumbers = [...new Set(category.products.map((item) => item.setNumber))];
+            const categorySummary = {
+              check: "LEGO Last Chance live check",
+              pagesFetched: category.pagesFetched,
+              loadedCount: category.loadedCount,
+              totalCount: category.totalCount,
+              retirementProductsDetected: category.products.length,
+              uniqueSetNumbers: uniqueSetNumbers.length,
+              allDetectedSetNumbers: uniqueSetNumbers,
+              complete: category.complete
             };
+            console.log("CATEGORY_RESULT=" + JSON.stringify(categorySummary, null, 2));
 
-            console.log(JSON.stringify(summary, null, 2));
-
-            if (!result.complete || !result.totalCount || result.loadedCount < result.totalCount) {
+            if (!category.complete || !category.totalCount || category.loadedCount < category.totalCount) {
               throw new Error("La consulta real no confirmó la carga completa de la categoría.");
             }
-            if (result.products.length === 0) {
+            if (uniqueSetNumbers.length !== category.products.length) {
+              throw new Error("Se detectaron números de set duplicados.");
+            }
+            if (category.products.length === 0) {
               throw new Error("No se detectaron productos con el distintivo de próxima retirada.");
+            }
+
+            const preorderUrls = [
+              "https://www.lego.com/es-us/product/clock-tower-11391",
+              "https://www.lego.com/es-us/product/dune-shai-hulud-sandworm-of-arrakis-11392"
+            ];
+            const preorderResults = [];
+
+            for (const url of preorderUrls) {
+              const response = await fetchLive(url);
+              if (!response.ok) {
+                throw new Error("No se pudo consultar la ficha LEGO " + url + ": HTTP " + response.status);
+              }
+              const html = await response.text();
+              const parsed = parseLegoProductPage(html, url);
+              preorderResults.push({
+                setNumber: parsed.setNumber,
+                availabilityText: parsed.availabilityText,
+                launchStatus: parsed.launchStatus,
+                availabilityDate: parsed.availabilityDate,
+                launchMonth: parsed.launchMonth,
+                needsReview: parsed.needsReview
+              });
+            }
+
+            console.log("PREORDER_RESULT=" + JSON.stringify(preorderResults, null, 2));
+
+            for (const result of preorderResults) {
+              if (result.launchStatus !== "preventa" || result.launchMonth !== "2027-01" || result.needsReview) {
+                throw new Error("La ficha LEGO no confirmó la preventa esperada para el set " + result.setNumber);
+              }
             }
           } finally {
             clearTimeout(timeout);
