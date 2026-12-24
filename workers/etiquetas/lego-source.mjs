@@ -402,6 +402,8 @@ export async function fetchLegoNewProducts(options = {}) {
   let currentUrl = startUrl;
   let expectedTotal = null;
   let pagesFetched = 0;
+  const pageDiagnostics = [];
+  const firstSeenPage = new Map();
 
   while (currentUrl && pagesFetched < maxPages) {
     const response = await fetchImpl(currentUrl, {
@@ -419,6 +421,21 @@ export async function fetchLegoNewProducts(options = {}) {
     const parsed = parseLegoNewProductsPage(html, currentUrl);
     pagesFetched += 1;
     if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
+
+    const pageSetNumbers = parsed.products.map((product) => product.setNumber).filter(Boolean);
+    const repeatedWithinPage = pageSetNumbers.filter((setNumber, index) => pageSetNumbers.indexOf(setNumber) !== index);
+    const repeatedFromEarlierPage = pageSetNumbers.filter((setNumber) => firstSeenPage.has(setNumber));
+    for (const setNumber of pageSetNumbers) {
+      if (!firstSeenPage.has(setNumber)) firstSeenPage.set(setNumber, pagesFetched);
+    }
+    pageDiagnostics.push({
+      page: pagesFetched,
+      url: currentUrl,
+      productCount: parsed.products.length,
+      setNumbers: pageSetNumbers,
+      repeatedWithinPage: [...new Set(repeatedWithinPage)],
+      repeatedFromEarlierPage: [...new Set(repeatedFromEarlierPage)]
+    });
 
     for (const product of parsed.products) {
       if (product.setNumber) products.set(product.setNumber, product);
