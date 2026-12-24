@@ -1,0 +1,13 @@
+name = "sager-etiquetas"
+main = "index.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+
+[triggers]
+crons = ["15 7 * * *"]
+
+# El workflow sustituye este marcador por el ID del namespace KV configurado
+# en el secreto ETIQUETAS_KV_NAMESPACE_ID.
+[[kv_namespaces]]
+binding = "ETIQUETAS_KV"
+id = "REEMPLAZAR_CON_ID_DEL_NAMESPACE"
