@@ -293,8 +293,42 @@ export function resolveMutuallyExclusiveStatus(preorder, retirement) {
   return { status: null, needsReview: false, reason: null };
 }
 
+function extractItemListSetNumbers(html) {
+  const source = String(html || "");
+  const scripts = source.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) || [];
+  const setNumbers = new Set();
+
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+    if (types.includes("ItemList") && Array.isArray(node.itemListElement)) {
+      for (const entry of node.itemListElement) {
+        const item = entry && entry.item ? entry.item : entry;
+        if (!item || typeof item !== "object") continue;
+        const fromSku = String(item.sku || "").match(/^\d{4,8}$/)?.[0];
+        const fromUrl = item.url ? extractSetNumberFromUrl(item.url) : null;
+        const setNumber = fromSku || fromUrl;
+        if (setNumber) setNumbers.add(setNumber);
+      }
+    }
+    if (node["@graph"]) visit(node["@graph"]);
+  };
+
+  for (const script of scripts) {
+    const json = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
+    try { visit(JSON.parse(json)); } catch {}
+  }
+  return setNumbers;
+}
+
 function extractNewProductCards(html, baseUrl) {
   const source = String(html || "");
+  const itemListSetNumbers = extractItemListSetNumbers(source);
+  const hasAuthoritativeItemList = itemListSetNumbers.size > 0;
   const anchorPattern = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
   const matches = [...source.matchAll(anchorPattern)];
   const anchorsBySet = new Map();
@@ -311,6 +345,9 @@ function extractNewProductCards(html, baseUrl) {
 
     const setNumber = extractSetNumberFromUrl(url.href);
     if (!setNumber) continue;
+    // Cuando LEGO publica ItemList en JSON-LD, esa lista define qué productos
+    // pertenecen al catálogo; evita capturar recomendaciones o módulos externos.
+    if (hasAuthoritativeItemList && !itemListSetNumbers.has(setNumber)) continue;
 
     const title = textFromHtml(match[0]);
     const existing = anchorsBySet.get(setNumber);
