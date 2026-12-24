@@ -99,7 +99,12 @@
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
     paint(price, label, "price");
     var sku = document.querySelector(".js-product-sku");
-    if (sku && sku.hidden !== !!label) sku.hidden = !!label;
+    if (sku) {
+      // Ocultar también el renglón completo para que no quede visible el texto "SKU:".
+      var skuRow = sku.closest(".font-smallest.opacity-60.mb-3.text-center.text-md-left");
+      if (skuRow && skuRow.hidden !== !!label) skuRow.hidden = !!label;
+      if (sku.hidden !== !!label) sku.hidden = !!label;
+    }
   }
 
   function applyCard(card) {
