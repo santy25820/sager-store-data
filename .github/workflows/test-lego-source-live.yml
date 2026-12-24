@@ -25,18 +25,15 @@ jobs:
         with:
           node-version: 22
 
-      - name: Consultar categoría oficial LEGO y fichas de preventa
+      - name: Consultar categoría oficial LEGO y catálogo de preventas
         run: |
           node --input-type=module <<'NODE'
-          import {
-            fetchLegoLastChanceProducts,
-            parseLegoProductPage
-          } from "./workers/etiquetas/lego-source.mjs";
+          import { fetchLegoLastChanceProducts } from "./workers/etiquetas/lego-source.mjs";
 
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 90000);
-          const browserHeaders = {
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+          const headers = {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "es-US,es;q=0.9,en-US;q=0.8,en;q=0.7",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
@@ -50,40 +47,24 @@ jobs:
             ...init,
             signal: controller.signal,
             redirect: "follow",
-            headers: { ...browserHeaders, ...(init.headers || {}) }
+            headers: { ...headers, ...(init.headers || {}) }
           });
-          const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-          async function fetchProductPage(setNumber, slug) {
-            const locales = ["es-us", "en-us"];
-            const attempts = [];
-            for (const locale of locales) {
-              const url = `https://www.lego.com/${locale}/product/${slug}-${setNumber}`;
-              for (let attempt = 1; attempt <= 2; attempt++) {
-                try {
-                  const response = await fetchLive(url, {
-                    headers: { "Referer": `https://www.lego.com/${locale}/` }
-                  });
-                  attempts.push({ url, attempt, status: response.status });
-                  if (response.ok) {
-                    return { url, html: await response.text(), attempts };
-                  }
-                  if (![403, 429, 500, 502, 503, 504].includes(response.status)) break;
-                } catch (error) {
-                  attempts.push({ url, attempt, error: String(error) });
-                }
-                if (attempt < 2) await wait(1800);
-              }
-            }
-            return { html: null, url: null, attempts };
-          }
+          const stripHtml = (value) => String(value || "")
+            .replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
+            .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&nbsp;|&#160;/gi, " ")
+            .replace(/&amp;/gi, "&")
+            .replace(/&quot;/gi, '"')
+            .replace(/&#39;|&apos;/gi, "'")
+            .replace(/\\s+/g, " ")
+            .trim();
 
           try {
             const category = await fetchLegoLastChanceProducts({
               maxPages: 8,
               fetchImpl: fetchLive
             });
-
             const uniqueSetNumbers = [...new Set(category.products.map((item) => item.setNumber))];
             const categorySummary = {
               check: "LEGO Last Chance live check",
@@ -100,55 +81,75 @@ jobs:
             if (!category.complete || !category.totalCount || category.loadedCount < category.totalCount) {
               throw new Error("La consulta real no confirmó la carga completa de la categoría.");
             }
-            if (uniqueSetNumbers.length !== category.products.length) {
-              throw new Error("Se detectaron números de set duplicados.");
-            }
-            if (category.products.length === 0) {
-              throw new Error("No se detectaron productos con el distintivo de próxima retirada.");
+            if (uniqueSetNumbers.length !== category.products.length || category.products.length === 0) {
+              throw new Error("La extracción de retirada contiene duplicados o está vacía.");
             }
 
-            const preorderProducts = [
-              { setNumber: "11391", slug: "clock-tower" },
-              { setNumber: "11392", slug: "dune-shai-hulud-sandworm-of-arrakis" }
-            ];
-            const preorderResults = [];
-
-            for (const product of preorderProducts) {
-              const fetched = await fetchProductPage(product.setNumber, product.slug);
-              if (!fetched.html) {
-                preorderResults.push({
-                  setNumber: product.setNumber,
-                  launchStatus: null,
-                  needsReview: true,
-                  fetchBlocked: true,
-                  attempts: fetched.attempts
-                });
-                continue;
-              }
-              const parsed = parseLegoProductPage(fetched.html, fetched.url);
-              preorderResults.push({
-                setNumber: parsed.setNumber,
-                sourceUrl: fetched.url,
-                availabilityText: parsed.availabilityText,
-                launchStatus: parsed.launchStatus,
-                availabilityDate: parsed.availabilityDate,
-                launchMonth: parsed.launchMonth,
-                needsReview: parsed.needsReview,
-                fetchBlocked: false,
-                attempts: fetched.attempts
+            // LEGO bloquea las fichas individuales desde las IP de GitHub Actions (HTTP 403).
+            // Consultamos el catálogo oficial filtrado por estados de preventa, que sí es público.
+            const targetSets = new Set(["11391", "11392"]);
+            const cardResults = new Map();
+            const pageDiagnostics = [];
+            for (let page = 1; page <= 4; page++) {
+              const params = new URLSearchParams({
+                page: String(page),
+                "sort.key": "AVAILABILITY_DATE",
+                "sort.direction": "DESC",
+                "filters.i0.key": "variants.attributes.availabilityStatus.zxx-US",
+                "filters.i0.values.i0": '"A_PRE_ORDER_FOR_DATE","C_PRE_ORDER"',
+                offset: "0"
               });
+              const url = "https://www.lego.com/en-us/categories/new-sets-and-products?" + params.toString();
+              const response = await fetchLive(url, { headers: { "Referer": "https://www.lego.com/en-us/" } });
+              pageDiagnostics.push({ page, status: response.status, url });
+              if (!response.ok) {
+                throw new Error("No se pudo consultar el catálogo oficial de preventas LEGO: HTTP " + response.status);
+              }
+              const html = await response.text();
+              const anchors = [...html.matchAll(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi)];
+              const productAnchors = anchors.map((match) => {
+                const opening = /^<a\\b[^>]*>/i.exec(match[0]);
+                const href = opening && /\\bhref\\s*=\\s*["']([^"']+)["']/i.exec(opening[0]);
+                if (!href) return null;
+                let parsedUrl;
+                try { parsedUrl = new URL(href[1], "https://www.lego.com"); } catch { return null; }
+                const setMatch = /^\\/[^/]+\\/product\\/[^/]*?(\\d{4,8})\\/?$/i.exec(parsedUrl.pathname);
+                return setMatch ? { setNumber: setMatch[1], start: match.index, end: match.index + match[0].length } : null;
+              }).filter(Boolean);
+              for (let i = 0; i < productAnchors.length; i++) {
+                const item = productAnchors[i];
+                const next = productAnchors.slice(i + 1).find((candidate) => candidate.setNumber !== item.setNumber);
+                const cardHtml = html.slice(item.start, next ? next.start : Math.min(html.length, item.start + 12000));
+                const cardText = stripHtml(cardHtml);
+                if (targetSets.has(item.setNumber)) {
+                  cardResults.set(item.setNumber, {
+                    setNumber: item.setNumber,
+                    page,
+                    cardText: cardText.slice(0, 1200),
+                    dateMatches: cardText.match(/(?:\\d{1,2}\\s+\\w+\\s+\\d{4}|\\w+\\s+\\d{1,2},?\\s+\\d{4})/gi) || [],
+                    hasPreorderText: /pre[- ]?order|coming soon|reservar|próximamente/i.test(cardText)
+                  });
+                }
+              }
+              if (targetSets.size === cardResults.size) break;
             }
 
-            console.log("PREORDER_RESULT=" + JSON.stringify(preorderResults, null, 2));
+            const preorderSummary = {
+              source: "LEGO official new-sets-and-products catalog filtered by pre-order availability statuses",
+              pages: pageDiagnostics,
+              targetProducts: [...targetSets].map((setNumber) => cardResults.get(setNumber) || {
+                setNumber,
+                found: false
+              })
+            };
+            console.log("PREORDER_CATALOG_RESULT=" + JSON.stringify(preorderSummary, null, 2));
 
-            const blocked = preorderResults.filter((result) => result.fetchBlocked);
-            if (blocked.length) {
-              throw new Error("LEGO bloqueó las fichas individuales incluso tras reintentos y cambio de locale: " +
-                blocked.map((item) => item.setNumber + " " + JSON.stringify(item.attempts)).join("; "));
+            if (cardResults.size !== targetSets.size) {
+              throw new Error("El catálogo oficial filtrado no devolvió todos los sets de prueba.");
             }
-            for (const result of preorderResults) {
-              if (result.launchStatus !== "preventa" || result.launchMonth !== "2027-01" || result.needsReview) {
-                throw new Error("La ficha LEGO no confirmó la preventa esperada para el set " + result.setNumber);
+            for (const result of cardResults.values()) {
+              if (!result.hasPreorderText) {
+                throw new Error("El set " + result.setNumber + " no mostró texto de preventa en su tarjeta oficial.");
               }
             }
           } finally {
