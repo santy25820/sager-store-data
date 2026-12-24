@@ -232,28 +232,12 @@
   function start() {
     var observer = new MutationObserver(function (mutations) {
       mutations.forEach(function (mutation) {
-        if (mutation.type === "attributes") {
-          var target = mutation.target;
-          var card = target && target.closest
-            ? target.closest(".js-item-product")
-            : null;
-          if (card) applyCard(card);
-          return;
-        }
-
         mutation.addedNodes.forEach(function (node) {
           if (node.nodeType === 1) applyWithin(node);
         });
       });
     });
-    if (document.body) {
-      observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["href", "src", "class"]
-      });
-    }
+    if (document.body) observer.observe(document.body, { childList: true, subtree: true });
 
     Promise.allSettled([loadCatalog(), loadAgotados()]).then(function (results) {
       if (results[0].status === "rejected") {
