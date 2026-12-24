@@ -19,6 +19,20 @@ assert.equal(second.cursor, "/productos/b/");
 const third = selectAuditBatch(products, second.cursor, 2);
 assert.deepEqual(third.items.map((item) => item.path), ["/productos/c/", "/productos/d/"]);
 
+const skipArchived = selectAuditBatch(
+  products,
+  null,
+  2,
+  "/productos/a/",
+  (path) => path !== "/productos/b/" && path !== "/productos/c/"
+);
+assert.deepEqual(skipArchived.items.map((item) => item.path), ["/productos/a/", "/productos/d/"]);
+assert.equal(skipArchived.cursor, "/productos/d/");
+
+const allArchived = selectAuditBatch(products, null, 2, null, () => false);
+assert.deepEqual(allArchived.items, []);
+assert.equal(allArchived.cursor, "/productos/d/");
+
 const missingCursor = selectAuditBatch(products, "/productos/z/", 1);
 assert.deepEqual(missingCursor.items.map((item) => item.path), ["/productos/a/"]);
 
