@@ -256,6 +256,9 @@ async function runScan(env) {
 
   for (const [path, meta] of sitemapProducts) {
     const previous = store.products[path];
+    // Un producto cuyo periodo de etiqueta terminó queda archivado. No se
+    // vuelve a encolar por lastmod: conserva su histórico sin consumir consultas.
+    if (previous && previous.status === "expired") continue;
     const scannedAt = previous && Date.parse(previous.scannedAt || "");
     const oldWithoutLastmod = !meta.lastmod &&
       (!scannedAt || Date.now() - scannedAt > RESCAN_DAYS_WITHOUT_LASTMOD * 86400000);
@@ -297,7 +300,8 @@ async function runScan(env) {
     sitemapProducts,
     store.auditCursorPath,
     AUDIT_PRODUCTS_PER_RUN,
-    AUDIT_START_PATH
+    AUDIT_START_PATH,
+    (path) => !store.products[path] || store.products[path].status !== "expired"
   );
   store.auditCursorPath = audit.cursor;
 
@@ -327,6 +331,9 @@ async function runScan(env) {
   store.stats = {
     discoveredInSitemap: sitemapProducts.size,
     knownProducts: Object.keys(store.products).length,
+    activeLabelProducts: Object.values(store.products).filter((item) => item && item.status === "active" && item.launchMonth).length,
+    archivedProducts: Object.values(store.products).filter((item) => item && item.status === "expired").length,
+    untaggedProducts: Object.values(store.products).filter((item) => item && item.status !== "expired" && item.status !== "active").length,
     scannedThisRun: scanned,
     auditedThisRun: audit.items.length,
     queuedThisRun: queueBatch.length,
