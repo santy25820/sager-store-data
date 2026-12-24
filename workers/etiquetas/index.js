@@ -214,9 +214,9 @@ async function scanProduct(item, previous) {
     lastmod: item.lastmod || null,
     scannedAt: new Date().toISOString(),
     scanVersion: PRODUCT_SCAN_VERSION,
-    launchMonth: null,
+    launchMonth: previous && previous.launchMonth || null,
     expiredLaunchMonth: previous && previous.expiredLaunchMonth || null,
-    status: "pending"
+    status: previous && previous.status === "active" ? "active" : "pending"
   };
 
   if (!marker) return record;
@@ -299,6 +299,7 @@ async function runScan(env) {
   const xml = await fetchText(SITEMAP_URL, "application/xml,text/xml,*/*");
   if (!/<urlset\b/i.test(xml)) throw new Error("El sitemap no contiene un <urlset> válido.");
   const sitemapProducts = parseSitemap(xml);
+  const legoSourceStats = await syncOfficialLegoSources(store);
 
   const home = await fetchText(SHOP_ORIGIN + "/", "text/html,*/*");
   const categoryLinks = parseCategoryLinks(home);
@@ -399,7 +400,8 @@ async function runScan(env) {
     failedThisRun: failed,
     pendingProducts: store.pendingProducts.length,
     categoriesVisitedThisRun: categoriesVisited,
-    knownCategoryPages: store.categoryQueue.length
+    knownCategoryPages: store.categoryQueue.length,
+    legoSourceSync: legoSourceStats || store.legoSourceStats || null
   };
 
   await env.ETIQUETAS_KV.put(STORE_KEY, JSON.stringify(store));
