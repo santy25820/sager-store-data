@@ -100,13 +100,19 @@ jobs:
               pagesFetched: launchCatalog.pagesFetched,
               loadedCount: launchCatalog.loadedCount,
               totalCount: launchCatalog.totalCount,
+              countDifference: launchCatalog.countDifference,
+              pageDiagnostics: launchCatalog.pageDiagnostics,
               complete: launchCatalog.complete,
               targetProducts: preorderResults
             };
             console.log("PREORDER_RESULT=" + JSON.stringify(preorderSummary, null, 2));
 
-            if (!launchCatalog.complete || launchCatalog.loadedCount < launchCatalog.totalCount) {
-              throw new Error("El extractor no confirmó la carga completa del catálogo de novedades LEGO.");
+            if (!launchCatalog.complete) {
+              throw new Error(
+                "El conteo del catálogo de novedades LEGO no coincide: extraídos " +
+                launchCatalog.loadedCount + ", anunciados " + launchCatalog.totalCount +
+                ", diferencia " + launchCatalog.countDifference
+              );
             }
             const expectedDates = { "11391": "2027-01-04", "11392": "2027-01-01" };
             for (const result of preorderResults) {
