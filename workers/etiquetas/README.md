@@ -42,14 +42,14 @@ El workflow `.github/workflows/deploy-labels-worker.yml` genera el archivo Wrang
 
 Además de detectar cambios mediante `lastmod`, el Worker hace una auditoría rotativa de fichas públicas:
 
-- En cada ejecución consulta hasta 2 fichas adicionales de la rotación y reserva las otras 6 plazas del límite de 8 para la cola de descubrimientos y pendientes.
+- En cada ejecución consulta hasta 4 fichas de la rotación y reserva las otras 4 plazas del límite de 8 para la cola de descubrimientos y pendientes.
 - La auditoría descarga el HTML público y vuelve a extraer los SKU; no depende de que Tienda Nube actualice `lastmod`.
 - El cursor `auditCursorPath` se conserva en `catalog:v1`, por lo que cada ejecución continúa donde terminó la anterior.
 - Si una ficha auditada ya estaba en la cola, se procesa una sola vez y se elimina únicamente esa entrada pendiente; las demás conservan su orden.
 - En el primer ciclo, la rotación comienza por la ficha 21599 para validar el marcador publicado. Después, el cursor persistido controla el recorrido.
 - El límite total sigue siendo de 8 fichas de producto por ejecución. No se reinicia ni se reconstruye la cola histórica.
 
-La rotación es gradual: no promete detectar de inmediato un cambio de SKU en cualquier ficha. El tiempo para revisar todo el catálogo depende del número de productos y de las dos plazas diarias reservadas para auditoría.
+La rotación es gradual: no promete detectar de inmediato un cambio de SKU en cualquier ficha. El tiempo para revisar todo el catálogo depende del número de productos y de las cuatro plazas diarias reservadas para auditoría.
 
 ## Marcadores
 
