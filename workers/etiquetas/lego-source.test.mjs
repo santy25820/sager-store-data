@@ -45,11 +45,11 @@ assert.equal(noDate.needsReview, true);
 
 const lastChanceHtml = `
   <main>
-    <p>Showing 2 of 62 Products</p>
+    <p>Mostrando 2 de 62 productos</p>
     <article><a href="/en-us/product/flower-arrangement-10314">Flower Arrangement</a><span>Retiring soon</span></article>
     <article><a href="/en-us/product/decorative-easter-egg-40812">Decorative Easter Egg</a><span>Retiring soon</span></article>
     <a href="?offset=20">Next</a>
-    <button data-next-url="/en-us/categories/last-chance-to-buy?offset=20">Load More</button>
+    <button data-next-url="/en-us/categories/last-chance-to-buy?offset=20">Cargar más</button>
   </main>`;
 const category = parseLegoLastChancePage(lastChanceHtml, "https://www.lego.com/en-us/categories/last-chance-to-buy");
 assert.deepEqual(category.products.map((item) => item.setNumber), ["10314", "40812"]);
