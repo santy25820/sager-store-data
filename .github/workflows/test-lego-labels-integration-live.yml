@@ -1,0 +1,125 @@
+name: Prueba HTTP de integración de etiquetas LEGO
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/lego-labels-integration
+    paths:
+      - .github/workflows/test-lego-labels-integration-live.yml
+      - workers/etiquetas/lego-sync.mjs
+      - workers/etiquetas/lego-source.mjs
+
+permissions:
+  contents: read
+
+jobs:
+  integration-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Consultar fuentes oficiales y relacionarlas con Sager
+        run: |
+          node --input-type=module <<'NODE'
+          import {
+            fetchLegoNewProducts,
+            fetchLegoLastChanceProducts
+          } from "./workers/etiquetas/lego-source.mjs";
+          import { mergeLegoSourceData } from "./workers/etiquetas/lego-sync.mjs";
+
+          const headers = {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "es-US,es;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+            "Upgrade-Insecure-Requests": "1",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "same-origin",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          };
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 120000);
+          const fetchLive = (url, init = {}) => fetch(url, {
+            ...init,
+            signal: controller.signal,
+            redirect: "follow",
+            headers: { ...headers, ...(init.headers || {}) }
+          });
+
+          try {
+            const [catalogResponse, preorder, retirement] = await Promise.all([
+              fetch("https://raw.githubusercontent.com/santy25820/sager-store-data/main/productos/datos-lego.json", {
+                signal: controller.signal,
+                headers: { "Accept": "application/json" }
+              }),
+              fetchLegoNewProducts({ maxPages: 20, fetchImpl: fetchLive }),
+              fetchLegoLastChanceProducts({ maxPages: 8, fetchImpl: fetchLive })
+            ]);
+            if (!catalogResponse.ok) throw new Error("No se pudo leer datos-lego.json: HTTP " + catalogResponse.status);
+            const catalog = await catalogResponse.json();
+
+            if (!preorder.complete || preorder.loadedCount !== preorder.totalCount) {
+              throw new Error("Catálogo de novedades incompleto: " + preorder.loadedCount + "/" + preorder.totalCount);
+            }
+            if (!retirement.complete || retirement.loadedCount < retirement.totalCount) {
+              throw new Error("Categoría Última oportunidad incompleta: " + retirement.loadedCount + "/" + retirement.totalCount);
+            }
+
+            const merged = mergeLegoSourceData({}, catalog, preorder.products, retirement.products, new Date().toISOString());
+            const targetSets = ["11391", "11392"];
+            const targetProducts = {};
+            for (const [path, record] of Object.entries(merged.products)) {
+              if (targetSets.includes(record.legoSetNumber)) {
+                targetProducts[record.legoSetNumber] = {
+                  path,
+                  launchMonth: record.launchMonth || null,
+                  availabilityDate: record.availabilityDate || null,
+                  status: record.legoSource && record.legoSource.status,
+                  needsReview: !!(record.legoSource && record.legoSource.needsReview)
+                };
+              }
+            }
+
+            const summary = {
+              catalogProductsInSager: Object.keys(catalog.products || {}).length,
+              preorderCatalog: {
+                pagesFetched: preorder.pagesFetched,
+                extracted: preorder.loadedCount,
+                announced: preorder.totalCount,
+                complete: preorder.complete
+              },
+              retirementCategory: {
+                pagesFetched: retirement.pagesFetched,
+                loaded: retirement.loadedCount,
+                announced: retirement.totalCount,
+                detectedBadges: retirement.products.length,
+                complete: retirement.complete
+              },
+              mapping: merged.stats,
+              targetProducts
+            };
+            console.log("SAGER_LEGO_INTEGRATION=" + JSON.stringify(summary, null, 2));
+
+            for (const setNumber of targetSets) {
+              const target = targetProducts[setNumber];
+              const source = preorder.products.find((item) => item.setNumber === setNumber);
+              if (!target || !source || target.launchMonth !== "2027-01" || target.needsReview) {
+                throw new Error("No se pudo relacionar correctamente la preventa del set " + setNumber);
+              }
+            }
+            if (merged.stats.mappedRetirements < 1) {
+              throw new Error("No se logró relacionar ningún producto de retirada con Sager.");
+            }
+          } finally {
+            clearTimeout(timeout);
+          }
+          NODE
