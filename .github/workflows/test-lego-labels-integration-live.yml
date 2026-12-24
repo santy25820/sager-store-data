@@ -103,7 +103,11 @@ jobs:
                   name: item && item.name || null,
                   path,
                   productUrl: item && item.productUrl || null,
-                  detectedAt: record.retirement.detectedAt || null
+                  detectedAt: record.retirement.detectedAt || null,
+                  launchMonth: record.launchMonth || null,
+                  status: record.legoSource && record.legoSource.status || null,
+                  needsReview: !!(record.legoSource && record.legoSource.needsReview),
+                  reviewReason: record.legoSource && record.legoSource.reviewReason || null
                 };
               })
               .sort((a, b) => String(a.setNumber).localeCompare(String(b.setNumber)));
@@ -138,6 +142,11 @@ jobs:
             }
             if (merged.stats.mappedRetirements < 1) {
               throw new Error("No se logró relacionar ningún producto de retirada con Sager.");
+            }
+            for (const item of mappedRetirementProducts) {
+              if (item.status !== "retirada" || item.needsReview || item.launchMonth) {
+                throw new Error("La retirada requiere revisión antes de mostrarse: set " + item.setNumber);
+              }
             }
           } finally {
             clearTimeout(timeout);
