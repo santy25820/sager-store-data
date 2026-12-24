@@ -1,0 +1,193 @@
+const LEGO_ORIGIN = "https://www.lego.com";
+const PRODUCT_PATH = /^\\/[^/]+\\/product\\/[^/]*?(\\d{4,8})\\/?$/i;
+const MONTHS_ES = {
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6,
+  julio: 7, agosto: 8, septiembre: 9, setiembre: 9,
+  octubre: 10, noviembre: 11, diciembre: 12
+};
+const MONTHS_EN = {
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12
+};
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;|&#34;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+function textFromHtml(value) {
+  return decodeHtml(String(value || "").replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
+    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " "))
+    .replace(/\\s+/g, " ")
+    .trim();
+}
+
+function monthKey(year, month) {
+  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
+  return String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0");
+}
+
+function parseAvailabilityDate(value) {
+  const text = textFromHtml(value).toLowerCase();
+  let match = /\\b(\\d{1,2})\\s+de\\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\\s+de\\s+(\\d{4})\\b/i.exec(text);
+  if (match) {
+    const day = Number(match[1]);
+    const month = MONTHS_ES[match[2]];
+    const year = Number(match[3]);
+    if (day >= 1 && day <= 31) return { date: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"), launchMonth: monthKey(year, month) };
+  }
+
+  match = /\\b(january|february|march|april|may|june|july|august|september|october|november|december)\\s+(\\d{1,2}),?\\s+(\\d{4})\\b/i.exec(text);
+  if (match) {
+    const month = MONTHS_EN[match[1]];
+    const day = Number(match[2]);
+    const year = Number(match[3]);
+    if (day >= 1 && day <= 31) return { date: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"), launchMonth: monthKey(year, month) };
+  }
+
+  match = /\\b(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])\\b/.exec(text);
+  if (match) return { date: match[0], launchMonth: match[1] + "-" + match[2] };
+  return { date: null, launchMonth: null };
+}
+
+function extractSetNumberFromUrl(value) {
+  try {
+    const url = new URL(value, LEGO_ORIGIN);
+    if (url.origin !== LEGO_ORIGIN) return null;
+    const match = PRODUCT_PATH.exec(url.pathname);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+function extractAvailabilityText(html) {
+  const source = String(html || "");
+  const selectors = [
+    /<[^>]*data-test=["']product-overview-availability["'][^>]*>([\\s\\S]*?)<\\/[^>]+>/i,
+    /<[^>]*data-testid=["']product-overview-availability["'][^>]*>([\\s\\S]*?)<\\/[^>]+>/i
+  ];
+  for (const pattern of selectors) {
+    const match = pattern.exec(source);
+    if (match) return textFromHtml(match[1]);
+  }
+
+  const plain = textFromHtml(source);
+  const match = /(reservar(?: ahora)?[^.]{0,180}(?:disponible|estará disponible)[^.]{0,100}|disponible próximamente[^.]{0,100}|coming soon[^.]{0,100}|pre-order[^.]{0,100})/i.exec(plain);
+  return match ? match[1].trim() : "";
+}
+
+export function parseLegoProductPage(html, url) {
+  const setNumber = extractSetNumberFromUrl(url);
+  const availabilityText = extractAvailabilityText(html);
+  const normalized = availabilityText.toLowerCase();
+  const isPreorder = /\\breservar\\b|\\bpróximamente\\b|\\bcoming soon\\b|\\bpre[- ]order\\b/.test(normalized);
+  const parsedDate = parseAvailabilityDate(availabilityText);
+
+  return {
+    setNumber,
+    availabilityText,
+    launchStatus: isPreorder && parsedDate.launchMonth ? "preventa" : null,
+    availabilityDate: isPreorder ? parsedDate.date : null,
+    launchMonth: isPreorder ? parsedDate.launchMonth : null,
+    needsReview: isPreorder && !parsedDate.launchMonth
+  };
+}
+
+function extractAttribute(tag, name) {
+  const pattern = new RegExp("\\b" + name + "\\s*=\\s*([\\"'])(.*?)\\1", "i");
+  const match = pattern.exec(tag);
+  return match ? decodeHtml(match[2]) : null;
+}
+
+function extractCategoryProductLinks(html, baseUrl) {
+  const found = new Map();
+  const anchors = String(html || "").match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+  for (const anchor of anchors) {
+    const opening = /^<a\\b[^>]*>/i.exec(anchor);
+    if (!opening) continue;
+    const href = extractAttribute(opening[0], "href");
+    if (!href) continue;
+    let url;
+    try { url = new URL(href, baseUrl || LEGO_ORIGIN); } catch { continue; }
+    if (url.origin !== LEGO_ORIGIN) continue;
+    const setNumber = extractSetNumberFromUrl(url.href);
+    if (!setNumber) continue;
+    const cleanUrl = url.origin + url.pathname;
+    found.set(setNumber, { setNumber, url: cleanUrl });
+  }
+  return [...found.values()];
+}
+
+function extractPaginationUrls(html, baseUrl) {
+  const found = new Set();
+  const source = String(html || "");
+  const anchors = source.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+  for (const anchor of anchors) {
+    const opening = /^<a\\b[^>]*>/i.exec(anchor);
+    if (!opening) continue;
+    const href = extractAttribute(opening[0], "href");
+    if (!href) continue;
+    let url;
+    try { url = new URL(href, baseUrl || LEGO_ORIGIN); } catch { continue; }
+    if (url.origin !== LEGO_ORIGIN) continue;
+    if (url.searchParams.has("offset") || url.searchParams.has("page") || /load[-_]?more|pagination/i.test(anchor)) {
+      found.add(url.href);
+    }
+  }
+
+  const buttons = source.match(/<button\\b[^>]*>/gi) || [];
+  for (const button of buttons) {
+    for (const attr of ["data-url", "data-href", "data-next-url"]) {
+      const value = extractAttribute(button, attr);
+      if (!value) continue;
+      try {
+        const url = new URL(value, baseUrl || LEGO_ORIGIN);
+        if (url.origin === LEGO_ORIGIN) found.add(url.href);
+      } catch {}
+    }
+  }
+  return [...found];
+}
+
+export function parseLegoLastChancePage(html, url) {
+  const source = String(html || "");
+  const plain = textFromHtml(source);
+  const totalMatch = /(?:showing\\s+\\d+\\s+of\\s+|mostrando\\s+\\d+\\s+de\\s+)(\\d+)\\s+products?/i.exec(plain);
+  const currentMatch = /(?:showing|mostrando)\\s+(\\d+)\\s+of\\s+\\d+\\s+products?/i.exec(plain);
+  const loadMore = /\\bload more\\b|\\bcargar más\\b/i.test(plain);
+  return {
+    products: extractCategoryProductLinks(source, url),
+    paginationUrls: extractPaginationUrls(source, url),
+    loadedCount: currentMatch ? Number(currentMatch[1]) : extractCategoryProductLinks(source, url).length,
+    totalCount: totalMatch ? Number(totalMatch[1]) : null,
+    hasLoadMore: loadMore
+  };
+}
+
+export function mergeRetirementDetection(previous, detectedAt, sourceUrl) {
+  const existing = previous && previous.retirement && typeof previous.retirement === "object"
+    ? previous.retirement
+    : null;
+  if (existing && existing.detected === true) return existing;
+  return {
+    detected: true,
+    detectedAt: detectedAt || new Date().toISOString(),
+    sourceUrl: sourceUrl || null
+  };
+}
+
+export function resolveMutuallyExclusiveStatus(preorder, retirement) {
+  if (preorder && retirement) {
+    return { status: null, needsReview: true, reason: "preventa_y_retirada" };
+  }
+  if (preorder) return { status: "preventa", needsReview: false, reason: null };
+  if (retirement) return { status: "retirada", needsReview: false, reason: null };
+  return { status: null, needsReview: false, reason: null };
+}
