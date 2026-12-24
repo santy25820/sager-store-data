@@ -104,6 +104,42 @@
       !!document.querySelector('a[href*="/productos/"]');
   }
 
+  // En Tienda Nube, las tarjetas pueden insertarse después de DOMContentLoaded.
+  // Esperar brevemente evita omitir los módulos de productos por una comprobación prematura.
+  function waitForProductContent(timeoutMs) {
+    if (hasProductContent()) return Promise.resolve(true);
+
+    return new Promise(function (resolve) {
+      var finished = false;
+      var observer = null;
+      var timeout = window.setTimeout(function () {
+        finish(false);
+      }, timeoutMs);
+
+      function finish(found) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
+        if (observer) observer.disconnect();
+        resolve(found);
+      }
+
+      if (typeof MutationObserver === "undefined" || !document.documentElement) {
+        finish(false);
+        return;
+      }
+
+      observer = new MutationObserver(function () {
+        if (hasProductContent()) finish(true);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+
+      // Cubre el caso en que el contenido aparezca entre la primera comprobación
+      // y la instalación del observador.
+      if (hasProductContent()) finish(true);
+    });
+  }
+
   // Cadena existente: se conserva sin cambiar sus módulos ni su orden.
   ready().then(function () {
     return loadCSS("sager-footer-css-v2", "checkout/footer.css");
@@ -131,9 +167,12 @@
         return loadJS("sager-ayuda-js-v1", "ayuda/ayuda.js");
       });
   }).then(function () {
-    if (!hasProductContent() || isCheckoutPage()) return;
+    if (isCheckoutPage()) return;
 
-    return loadCSS("sager-productos-css-v25", "productos/productos.css")
+    return waitForProductContent(8000).then(function (found) {
+      if (!found) return;
+
+      return loadCSS("sager-productos-css-v25", "productos/productos.css")
       .catch(function (error) {
         console.warn("SAGER | No se pudo cargar el CSS de productos.", error);
       })
@@ -152,6 +191,7 @@
       }).then(function () {
         return loadJS("sager-etiquetas-js-v1", "productos/etiquetas.js");
       });
+    });
   }).then(function () {
     window[STATE_KEY] = "loaded";
     console.info("SAGER | Cargador externo v2 completado.");
