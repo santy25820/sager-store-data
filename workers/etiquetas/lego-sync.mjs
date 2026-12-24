@@ -69,13 +69,22 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
       ? mergeRetirementDetection(previous, checkedAt, "https://www.lego.com/es-us/categories/last-chance-to-buy")
       : previous.retirement || null;
 
+    const confirmedLaunchMonth = preorder && preorder.launchStatus === "preventa" && preorder.launchMonth
+      ? preorder.launchMonth
+      : (previous.launchMonth || null);
+    const checkedDate = new Date(checkedAt || Date.now());
+    const currentMonth = checkedDate.getUTCFullYear() * 12 + checkedDate.getUTCMonth();
+    const lifecycle = confirmedLaunchMonth
+      ? resolveLaunchLifecycle(confirmedLaunchMonth, currentMonth, previous.expiredLaunchMonth || null)
+      : {
+          status: previous.status === "expired" ? "expired" : (previous.status || "pending"),
+          expiredLaunchMonth: previous.expiredLaunchMonth || null
+        };
+
     const record = {
       ...previous,
-      status: previous.status === "expired"
-        ? "expired"
-        : (preorder && preorder.launchStatus === "preventa" && preorder.launchMonth && !decision.needsReview
-          ? "active"
-          : (previous.status || "pending")),
+      status: lifecycle.status,
+      expiredLaunchMonth: lifecycle.expiredLaunchMonth,
       path: mapping.path,
       legoSetNumber: setNumber,
       retirement,
@@ -96,6 +105,9 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
     if (preorder && preorder.launchStatus === "preventa" && preorder.launchMonth && !decision.needsReview) {
       record.launchMonth = preorder.launchMonth;
       record.availabilityDate = preorder.availabilityDate || null;
+      // La sincronización no puede reactivar una NOVEDAD cuyo ciclo ya expiró.
+      record.status = lifecycle.status;
+      record.expiredLaunchMonth = lifecycle.expiredLaunchMonth;
       record.legoSource.title = preorder.title || record.legoSource.title || null;
       record.legoSource.preorderDetected = true;
       mappedPreorders++;
