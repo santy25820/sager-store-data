@@ -28,7 +28,7 @@ jobs:
       - name: Consultar categoría oficial LEGO y catálogo de preventas
         run: |
           node --input-type=module <<'NODE'
-          import { fetchLegoLastChanceProducts } from "./workers/etiquetas/lego-source.mjs";
+          import { fetchLegoLastChanceProducts, fetchLegoNewProducts } from "./workers/etiquetas/lego-source.mjs";
 
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 90000);
@@ -86,66 +86,37 @@ jobs:
             }
 
             // Las fichas individuales responden HTTP 403 desde GitHub Actions.
-            // El catálogo oficial general sí publica el estado y la fecha en cada tarjeta.
-            const targetSets = new Set(["11391", "11392"]);
-            const cardResults = new Map();
-            const pageDiagnostics = [];
-            for (const page of [1, 2]) {
-              const url = "https://www.lego.com/en-us/categories/new-sets-and-products?page=" + page;
-              const response = await fetchLive(url, { headers: { "Referer": "https://www.lego.com/en-us/" } });
-              pageDiagnostics.push({ page, status: response.status, url });
-              if (!response.ok) {
-                throw new Error("No se pudo consultar el catálogo oficial de novedades LEGO: HTTP " + response.status);
-              }
-              const html = await response.text();
-              const anchors = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)];
-              const productAnchors = anchors.map((match) => {
-                const opening = /^<a\b[^>]*>/i.exec(match[0]);
-                const href = opening && /\bhref\s*=\s*["']([^"']+)["']/i.exec(opening[0]);
-                if (!href) return null;
-                let parsedUrl;
-                try { parsedUrl = new URL(href[1], "https://www.lego.com"); } catch { return null; }
-                const setMatch = /^\/[^/]+\/product\/[^/]*?(\d{4,8})\/?$/i.exec(parsedUrl.pathname);
-                return setMatch ? { setNumber: setMatch[1], start: match.index, end: match.index + match[0].length } : null;
-              }).filter(Boolean);
-
-              for (let i = 0; i < productAnchors.length; i++) {
-                const item = productAnchors[i];
-                if (!targetSets.has(item.setNumber)) continue;
-                const previous = productAnchors.slice(0, i).reverse().find((candidate) => candidate.setNumber !== item.setNumber);
-                const next = productAnchors.slice(i + 1).find((candidate) => candidate.setNumber !== item.setNumber);
-                const cardStart = previous ? previous.end : item.start;
-                const cardEnd = next ? next.start : Math.min(html.length, item.end + 12000);
-                const cardText = stripHtml(html.slice(cardStart, cardEnd));
-                const dateMatches = cardText.match(/(?:\d{1,2}\s+\w+\s+\d{4}|\w+\s+\d{1,2},?\s+\d{4})/gi) || [];
-                const date = dateMatches.find((value) => /2027/.test(value)) || null;
-                cardResults.set(item.setNumber, {
-                  setNumber: item.setNumber,
-                  page,
-                  cardText: cardText.slice(0, 1200),
-                  dateMatches,
-                  launchMonth: date ? "2027-01" : null,
-                  hasPreorderText: /pre[- ]?order|coming soon|reservar|próximamente/i.test(cardText)
-                });
-              }
-            }
-
+            // Usamos el extractor probado contra el catálogo oficial, que publica las fechas.
+            const launchCatalog = await fetchLegoNewProducts({
+              maxPages: 20,
+              fetchImpl: fetchLive
+            });
+            const targetSets = ["11391", "11392"];
+            const preorderResults = targetSets.map((setNumber) => {
+              const product = launchCatalog.products.find((item) => item.setNumber === setNumber);
+              return product || { setNumber, found: false };
+            });
             const preorderSummary = {
-              source: "LEGO official new-sets-and-products pages 1-2",
-              pages: pageDiagnostics,
-              targetProducts: [...targetSets].map((setNumber) => cardResults.get(setNumber) || {
-                setNumber,
-                found: false
-              })
+              pagesFetched: launchCatalog.pagesFetched,
+              loadedCount: launchCatalog.loadedCount,
+              totalCount: launchCatalog.totalCount,
+              complete: launchCatalog.complete,
+              targetProducts: preorderResults
             };
-            console.log("PREORDER_CATALOG_RESULT=" + JSON.stringify(preorderSummary, null, 2));
+            console.log("PREORDER_RESULT=" + JSON.stringify(preorderSummary, null, 2));
 
-            if (cardResults.size !== targetSets.size) {
-              throw new Error("El catálogo oficial no devolvió todos los sets de prueba.");
+            if (!launchCatalog.complete || launchCatalog.loadedCount < launchCatalog.totalCount) {
+              throw new Error("El extractor no confirmó la carga completa del catálogo de novedades LEGO.");
             }
-            for (const result of cardResults.values()) {
-              if (!result.hasPreorderText || result.launchMonth !== "2027-01") {
-                throw new Error("El catálogo oficial no confirmó preventa y mes de lanzamiento para el set " + result.setNumber);
+            const expectedDates = { "11391": "2027-01-04", "11392": "2027-01-01" };
+            for (const result of preorderResults) {
+              if (
+                result.launchStatus !== "preventa" ||
+                result.availabilityDate !== expectedDates[result.setNumber] ||
+                result.launchMonth !== "2027-01" ||
+                result.needsReview
+              ) {
+                throw new Error("El extractor no confirmó la fecha oficial esperada para el set " + result.setNumber);
               }
             }
           } finally {
