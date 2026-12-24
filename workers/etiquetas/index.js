@@ -1,5 +1,7 @@
 import { extractLaunchMarkerFromSkus } from "./marker.mjs";
 import { selectAuditBatch, removeArchivedFromQueue } from "./audit.mjs";
+import { fetchLegoNewProducts, fetchLegoLastChanceProducts } from "./lego-source.mjs";
+import { mergeLegoSourceData } from "./lego-sync.mjs";
 
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
@@ -17,6 +19,8 @@ const AUDIT_START_PATH = "/productos/lego-minecraft-ataque-en-el-bosque-21599/";
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
 // Incrementar esta versión fuerza una revisión única de fichas ya registradas.
 const PRODUCT_SCAN_VERSION = 3;
+const LEGO_SOURCE_CATALOG_URL = "https://raw.githubusercontent.com/santy25820/sager-store-data/main/productos/datos-lego.json";
+const LEGO_SOURCE_SYNC_INTERVAL = 6 * 60 * 60 * 1000;
 
 function normalizePath(value) {
   try {
@@ -237,6 +241,58 @@ async function scanProduct(item, previous) {
   return record;
 }
 
+async function syncOfficialLegoSources(store) {
+  const previousSync = Date.parse(store.legoSourceSyncAt || "");
+  if (previousSync && Date.now() - previousSync < LEGO_SOURCE_SYNC_INTERVAL) {
+    return store.legoSourceStats || null;
+  }
+
+  const [catalogText, preorderCatalog, retirementCatalog] = await Promise.all([
+    fetchText(LEGO_SOURCE_CATALOG_URL, "application/json,*/*"),
+    fetchLegoNewProducts({ maxPages: 20 }),
+    fetchLegoLastChanceProducts({ maxPages: 8 })
+  ]);
+
+  let catalog;
+  try {
+    catalog = JSON.parse(catalogText);
+  } catch {
+    throw new Error("datos-lego.json no contiene JSON válido; se conserva el último catálogo de etiquetas.");
+  }
+  if (!catalog || !catalog.products || typeof catalog.products !== "object") {
+    throw new Error("datos-lego.json no contiene un mapa products válido.");
+  }
+  if (!preorderCatalog.complete || !preorderCatalog.totalCount ||
+      preorderCatalog.loadedCount !== preorderCatalog.totalCount) {
+    throw new Error("La extracción de preventas LEGO no está completa; se conserva el último catálogo de etiquetas.");
+  }
+  if (!retirementCatalog.complete || !retirementCatalog.totalCount ||
+      retirementCatalog.loadedCount < retirementCatalog.totalCount) {
+    throw new Error("La extracción de retiradas LEGO no está completa; se conserva el último catálogo de etiquetas.");
+  }
+
+  const checkedAt = new Date().toISOString();
+  const merged = mergeLegoSourceData(
+    store.products,
+    catalog,
+    preorderCatalog.products,
+    retirementCatalog.products,
+    checkedAt
+  );
+  store.products = merged.products;
+  store.legoSourceSyncAt = checkedAt;
+  store.legoSourceStats = {
+    checkedAt,
+    preorderCatalogCount: preorderCatalog.totalCount,
+    preorderProductsExtracted: preorderCatalog.loadedCount,
+    retirementCategoryCount: retirementCatalog.totalCount,
+    retirementProductsDetected: retirementCatalog.products.length,
+    ...merged.stats
+  };
+  console.log("SAGER etiquetas | Fuentes LEGO sincronizadas", store.legoSourceStats);
+  return store.legoSourceStats;
+}
+
 async function runScan(env) {
   const store = await readStore(env);
 
@@ -378,8 +434,17 @@ export default {
       const store = await readStore(env);
       const products = {};
       for (const [path, record] of Object.entries(store.products)) {
-        if (record.status === "active" && record.launchMonth) {
-          products[path] = { launchMonth: record.launchMonth };
+        const needsReview = !!(record.legoSource && record.legoSource.needsReview);
+        const launchMonth = !needsReview && record.status === "active" ? record.launchMonth : null;
+        const retirement = !needsReview && record.retirement && record.retirement.detected === true
+          ? { detected: true, detectedAt: record.retirement.detectedAt || null }
+          : null;
+        if (launchMonth || retirement || needsReview) {
+          products[path] = {
+            ...(launchMonth ? { launchMonth } : {}),
+            ...(retirement ? { retirement } : {}),
+            ...(needsReview ? { needsReview: true } : {})
+          };
         }
       }
       return new Response(JSON.stringify({
