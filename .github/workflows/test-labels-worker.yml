@@ -10,6 +10,7 @@ on:
       - "workers/etiquetas/**"
       - ".github/workflows/deploy-labels-worker.yml"
       - ".github/workflows/test-labels-worker.yml"
+      - ".github/workflows/test-lego-source-live.yml"
       - "loader.js"
       - "productos/productos.js"
       - "productos/datos-lego-categorias.js"
