@@ -1306,3 +1306,20 @@ input[data-component="product.add-to-cart"][value*="Consultar"] {
   max-height: 44px !important;
   box-sizing: border-box !important;
 }
+
+
+/* Ficha individual | Sustituir el SKU técnico por la etiqueta de lanzamiento. */
+.sager-launch-sku-host {
+  display: block;
+  margin-top: 0;
+  margin-bottom: 12px;
+  opacity: 1 !important;
+  color: inherit !important;
+}
+
+.sager-product-label--sku {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  vertical-align: middle;
+}
