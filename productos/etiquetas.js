@@ -69,11 +69,26 @@
     return match ? match[1] : null;
   }
 
-  function paint(container, label, placement) {
+  function paint(container, label, placement, debugPath) {
     if (!container) return;
     var old = container.querySelector(":scope > .sager-product-label");
+    console.log("[SAGER DEBUG paint]", {
+      placement: placement,
+      path: debugPath || (container.closest(".js-item-product") &&
+        container.closest(".js-item-product").querySelector('a[href*="/productos/"]')?.href) || window.location.pathname,
+      incomingLabel: label ? { text: label.text, type: label.type } : null,
+      existingLabel: old ? old.textContent : null,
+      container: container
+    });
     if (!label) {
-      if (old) old.remove();
+      if (old) {
+        console.trace("[SAGER DEBUG] paint solicita eliminar etiqueta", {
+          placement: placement,
+          path: debugPath || window.location.pathname,
+          existingLabel: old.textContent
+        });
+        old.remove();
+      }
       return;
     }
     if (!old) {
@@ -123,7 +138,7 @@
     var fallbackMonth = hasSkuFallback ? skuFallbackMonths[path] : null;
     var label = labelForProduct(product, fallbackMonth, path);
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
-    paint(container, label, "card");
+    paint(container, label, "card", path);
 
     // Respaldo manual: si el Worker no aporta etiqueta ni conflicto, leer el SKU especial
     // de la ficha pública para que la misma etiqueta aparezca también en las tarjetas.
@@ -137,7 +152,7 @@
       if (!card.isConnected || !container.isConnected) return;
       var currentProduct = products[path] || null;
       var currentLabel = labelForProduct(currentProduct, fallbackMonth, path);
-      paint(container, currentLabel, "card");
+      paint(container, currentLabel, "card", path);
     });
   }
 
