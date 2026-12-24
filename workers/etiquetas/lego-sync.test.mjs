@@ -89,6 +89,27 @@ assert.equal(clock.legoSource.reviewReason, "preventa_y_retirada");
 assert.equal(clock.launchMonth, "2027-01", "no se borra el historial previo mientras requiere revisión");
 assert.equal(clock.retirement.detected, true);
 
+// Una NOVEDAD vigente puede coincidir con una retirada estacional:
+// la etiqueta pública de retirada prevalece y no requiere revisión.
+const seasonalOverlap = mergeLegoSourceData(
+  {
+    "/productos/lego-icons-arreglo-floral-10314/": {
+      status: "active",
+      launchMonth: "2026-12"
+    }
+  },
+  catalog,
+  [],
+  [{ setNumber: "10314" }],
+  "2026-12-24T12:00:00.000Z"
+);
+const seasonalProduct = seasonalOverlap.products["/productos/lego-icons-arreglo-floral-10314/"];
+assert.equal(seasonalProduct.launchMonth, "2026-12", "se conserva el ciclo interno de NOVEDAD");
+assert.equal(seasonalProduct.status, "active");
+assert.equal(seasonalProduct.retirement.detected, true);
+assert.equal(seasonalProduct.legoSource.needsReview, false, "NOVEDAD y retirada no son un conflicto");
+assert.equal(seasonalOverlap.stats.conflicts, 0);
+
 const dune = result.products["/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"];
 assert.equal(dune.launchMonth, "2027-01");
 assert.equal(dune.status, "active");
