@@ -2,6 +2,8 @@ const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
 const SITEMAP_URL = SHOP_ORIGIN + "/sitemap.xml";
 const CATEGORY_PAGES_PER_RUN = 4;
+// Mantener el lote pequeño: la frecuencia del Cron se configura por separado
+// en wrangler.toml.example y no debe acortarse sin pruebas de capacidad.
 const PRODUCTS_PER_RUN = 8;
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
 // Incrementar esta versión fuerza una revisión única de fichas ya registradas.
