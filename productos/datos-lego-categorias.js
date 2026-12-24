@@ -214,6 +214,9 @@
   var launchPromises = Object.create(null);
   var launchCatalog = null;
   var launchCatalogPromise = null;
+  // La lista de agotados conserva su carga independiente del catálogo de lanzamientos.
+  var agotados = Object.create(null);
+  var agotadosPromise = null;
   var MONTHS = [
     "enero", "febrero", "marzo", "abril", "mayo", "junio",
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
