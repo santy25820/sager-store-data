@@ -1,4 +1,5 @@
 import { extractLaunchMarkerFromSkus } from "./marker.mjs";
+import { selectAuditBatch } from "./audit.mjs";
 
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
@@ -7,6 +8,12 @@ const CATEGORY_PAGES_PER_RUN = 4;
 // Mantener el lote pequeño: la frecuencia del Cron se configura por separado
 // en wrangler.toml.example y no debe acortarse sin pruebas de capacidad.
 const PRODUCTS_PER_RUN = 8;
+// Dos fichas por ejecución se reservan para una auditoría rotativa del HTML público.
+// Las seis restantes mantienen el avance de la cola histórica.
+const AUDIT_PRODUCTS_PER_RUN = 2;
+// En el primer ciclo se comprueba el producto usado para validar el formato SKU.
+// Después, el cursor persistido en KV controla la rotación y esta ruta deja de intervenir.
+const AUDIT_START_PATH = "/productos/lego-minecraft-ataque-en-el-bosque-21599/";
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
 // Incrementar esta versión fuerza una revisión única de fichas ya registradas.
 const PRODUCT_SCAN_VERSION = 3;
@@ -129,7 +136,8 @@ async function readStore(env) {
       products: {},
       pendingProducts: [],
       categoryQueue: [],
-      categoryIndex: 0
+      categoryIndex: 0,
+      auditCursorPath: null
     };
   }
 
@@ -149,6 +157,10 @@ async function readStore(env) {
   }
   if (!("pendingProducts" in stored)) stored.pendingProducts = [];
   if (!("categoryQueue" in stored)) stored.categoryQueue = [];
+  if ("auditCursorPath" in stored && stored.auditCursorPath !== null && typeof stored.auditCursorPath !== "string") {
+    throw new Error("auditCursorPath no es válido; se evita modificar el KV.");
+  }
+  if (!("auditCursorPath" in stored)) stored.auditCursorPath = null;
 
   if (stored.pendingProducts.some((item) =>
     !item || typeof item !== "object" || typeof item.path !== "string" || typeof item.url !== "string"
@@ -279,9 +291,25 @@ async function runScan(env) {
     }
   }
 
+  // Auditoría rotativa independiente de lastmod: consulta directamente fichas
+  // públicas y compara sus SKU aunque el sitemap no refleje la edición.
+  const audit = selectAuditBatch(
+    sitemapProducts,
+    store.auditCursorPath,
+    AUDIT_PRODUCTS_PER_RUN,
+    AUDIT_START_PATH
+  );
+  store.auditCursorPath = audit.cursor;
+
+  // Si una ficha auditada también estaba pendiente, se procesa una sola vez
+  // en este ciclo y se retira solo esa entrada; el resto de la cola conserva su orden.
+  const auditedPaths = new Set(audit.items.map((item) => item.path));
+  store.pendingProducts = store.pendingProducts.filter((item) => !auditedPaths.has(item.path));
+
   let scanned = 0;
   let failed = 0;
-  const batch = store.pendingProducts.splice(0, PRODUCTS_PER_RUN);
+  const queueBatch = store.pendingProducts.splice(0, PRODUCTS_PER_RUN - audit.items.length);
+  const batch = audit.items.concat(queueBatch);
 
   for (const item of batch) {
     try {
@@ -300,6 +328,9 @@ async function runScan(env) {
     discoveredInSitemap: sitemapProducts.size,
     knownProducts: Object.keys(store.products).length,
     scannedThisRun: scanned,
+    auditedThisRun: audit.items.length,
+    queuedThisRun: queueBatch.length,
+    auditCursorPath: store.auditCursorPath,
     failedThisRun: failed,
     pendingProducts: store.pendingProducts.length,
     categoriesVisitedThisRun: categoriesVisited,
