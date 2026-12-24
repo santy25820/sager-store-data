@@ -44,6 +44,7 @@ assert.equal(clock.retirement.detected, true);
 
 const dune = result.products["/productos/lego-icons-dune-shai-hulud-gusano-arena-11392/"];
 assert.equal(dune.launchMonth, "2027-01");
+assert.equal(dune.status, "active");
 assert.equal(dune.availabilityDate, "2027-01-01");
 assert.equal(dune.legoSource.status, "preventa");
 assert.equal(dune.legoSource.needsReview, false);
