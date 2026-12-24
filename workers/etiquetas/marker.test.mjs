@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { extractLaunchMarkerFromSkus } from "./marker.mjs";
+assert.equal(extractLaunchMarkerFromSkus('"sku": "SAGER-LANZAMIENTO:2027-01"'), "2027-01");
+assert.equal(extractLaunchMarkerFromSkus('"sku": "SAGER\\u002DLANZAMIENTO:2027\\u002D01"'), "2027-01");
+assert.equal(extractLaunchMarkerFromSkus('&quot;sku&quot;: &quot;SAGER-LANZAMIENTO:2027-01&quot;'), "2027-01");
+assert.equal(extractLaunchMarkerFromSkus('<span class="js-product-sku">SAGER-LANZAMIENTO:2027-01</span>'), "2027-01");
+assert.equal(extractLaunchMarkerFromSkus('"sku":"SAGER-LANZAMIENTO:2027-01","sku":"SAGER-LANZAMIENTO:2027-01"'), "2027-01");
+assert.equal(extractLaunchMarkerFromSkus('"sku":"SAGER-LANZAMIENTO:2027-01","sku":"SAGER-LANZAMIENTO:2027-03"'), null);
+assert.equal(extractLaunchMarkerFromSkus('"sku":"SAGER-LANZAMIENTO:2027-13"'), null);
+assert.equal(extractLaunchMarkerFromSkus('<!-- SAGER_LANZAMIENTO:2027-01 -->'), null);
+assert.equal(extractLaunchMarkerFromSkus('"sku":"SKU-ORDINARIO-21599"'), null);
+console.log("Pruebas del lector SKU: OK");

@@ -272,7 +272,7 @@
   // No iniciar el catálogo en páginas que no contienen productos.
   if (!isProductPage && !hasProductLinks(document)) return;
 
-  var API = window.SAGER_CATALOGO_API || "";
+  var API = window.SAGER_ETIQUETAS_API || "";
 
   function currentMonthKey() {
     var parts = new Intl.DateTimeFormat("en-CA", {
@@ -399,8 +399,9 @@
   }
 
   function launchMonthFromCurrentProduct() {
-    var html = document.documentElement ? document.documentElement.innerHTML : "";
-    var match = /<!--\s*SAGER_LANZAMIENTO:(\d{4}-\d{2})\s*-->/.exec(html);
+    var sku = document.querySelector(".js-product-sku");
+    var value = sku ? sku.textContent.trim() : "";
+    var match = /^SAGER-LANZAMIENTO:(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
     return match ? match[1] : null;
   }
 
@@ -538,14 +539,32 @@
     applyShippingCostNotice();
 
     var path = getPathKey(window.location.pathname);
-    var product = products && path ? products[path] : null;
-    var launchMonth = product && product.launchMonth
-      ? product.launchMonth
-      : launchMonthFromCurrentProduct();
+    // En la ficha individual, solo el marcador presente en el SKU publicado
+    // autoriza sustituir ese campo. El catálogo remoto no debe borrar un SKU
+    // normal si sus datos quedaron temporalmente desfasados.
+    var skuLaunchMonth = launchMonthFromCurrentProduct();
 
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
+    var sku = document.querySelector(".js-product-sku");
+    var skuHost = document.querySelector(".sager-launch-sku-host");
     var temporarilyOut = !!(path && AGOTADOS[path]);
-    if (price) applyLabel(price, launchMonth, "price", temporarilyOut);
+
+    // Reemplazar solo el elemento SKU, no su contenedor: así se conserva
+    // cualquier texto vecino (por ejemplo, la etiqueta fija "SKU:").
+    if (skuLaunchMonth && !skuHost && sku) {
+      skuHost = document.createElement("span");
+      skuHost.className = "sager-launch-sku-host";
+      skuHost.dataset.sagerLaunchMonth = skuLaunchMonth;
+      sku.replaceWith(skuHost);
+    }
+
+    if (skuHost) {
+      var storedLaunchMonth = skuHost.dataset.sagerLaunchMonth || skuLaunchMonth;
+      if (storedLaunchMonth) {
+        skuHost.hidden = false;
+        applyLabel(skuHost, storedLaunchMonth, "sku", temporarilyOut);
+      }
+    }
   }
 
   function applyCard(card, products) {

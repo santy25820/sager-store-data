@@ -1,0 +1,57 @@
+name: Desplegar Worker independiente de etiquetas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exigir la rama main
+        run: |
+          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "::error::El Worker de etiquetas solo se puede desplegar desde main."
+            exit 1
+          fi
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar sintaxis del Worker
+        run: node --check workers/etiquetas/index.js
+
+      - name: Preparar configuración de Cloudflare
+        run: |
+          if [[ -z "${ETIQUETAS_KV_NAMESPACE_ID:-}" ]]; then
+            echo "::error::Falta el secreto ETIQUETAS_KV_NAMESPACE_ID."
+            exit 1
+          fi
+          cp workers/etiquetas/wrangler.toml.example workers/etiquetas/wrangler.toml
+          sed -i "s/REEMPLAZAR_CON_ID_DEL_NAMESPACE/${ETIQUETAS_KV_NAMESPACE_ID}/" workers/etiquetas/wrangler.toml
+          if grep -q "REEMPLAZAR_CON_ID_DEL_NAMESPACE" workers/etiquetas/wrangler.toml; then
+            echo "::error::No se pudo configurar el namespace KV."
+            exit 1
+          fi
+        env:
+          ETIQUETAS_KV_NAMESPACE_ID: ${{ secrets.ETIQUETAS_KV_NAMESPACE_ID }}
+
+      - name: Desplegar Worker independiente de etiquetas
+        run: |
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+          npx --yes wrangler@4 deploy --config workers/etiquetas/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

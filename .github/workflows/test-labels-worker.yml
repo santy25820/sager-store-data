@@ -1,0 +1,64 @@
+name: Validar servicio independiente de etiquetas
+
+on:
+  push:
+    branches:
+      - main
+      - fix/independent-labels-worker
+  pull_request:
+    paths:
+      - "workers/etiquetas/**"
+      - ".github/workflows/deploy-labels-worker.yml"
+      - ".github/workflows/test-labels-worker.yml"
+      - "loader.js"
+      - "productos/productos.js"
+      - "productos/datos-lego-categorias.js"
+      - "productos/datos-lego-relacionados.js"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar sintaxis JavaScript
+        run: |
+          node --check workers/etiquetas/index.js
+          node --check workers/etiquetas/marker.mjs
+          node --check workers/etiquetas/audit.mjs
+          node workers/etiquetas/marker.test.mjs
+          node workers/etiquetas/audit.test.mjs
+          node --check loader.js
+          node --check productos/productos.js
+          node --check productos/datos-lego-categorias.js
+          node --check productos/datos-lego-relacionados.js
+
+      - name: Verificar separación de servicios
+        run: |
+          grep -q 'name = "sager-etiquetas"' workers/etiquetas/wrangler.toml.example
+          grep -q 'binding = "ETIQUETAS_KV"' workers/etiquetas/wrangler.toml.example
+          grep -q 'window.SAGER_CATALOGO_API = CATALOGO_API;' loader.js
+          grep -q 'window.SAGER_ETIQUETAS_API = ETIQUETAS_API;' loader.js
+          grep -q 'window.SAGER_ETIQUETAS_API' productos/productos.js
+          grep -q 'labelsApiBase' productos/datos-lego-categorias.js
+          grep -q 'labelsApiBase' productos/datos-lego-relacionados.js
+          ! grep -q 'CATALOGO_KV' workers/etiquetas/index.js
+          grep -q 'stored === null' workers/etiquetas/index.js
+          grep -q 'previous.scanVersion == null' workers/etiquetas/index.js
+          grep -q 'var agotados = Object.create(null);' productos/datos-lego-relacionados.js
+          grep -q 'var agotadosPromise = null;' productos/datos-lego-relacionados.js
+          grep -q 'var agotados = Object.create(null);' productos/datos-lego-categorias.js
+          grep -q 'var agotadosPromise = null;' productos/datos-lego-categorias.js
+
+          ! grep -q 'SAGER_LANZAMIENTO:' productos/productos.js
+          grep -q 'js-product-sku' productos/productos.js
+          grep -q 'sager-launch-sku-host' productos/productos.js

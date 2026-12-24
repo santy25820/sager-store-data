@@ -10,6 +10,7 @@
   var assetBase = scriptUrl.slice(0, scriptUrl.lastIndexOf("productos/"));
   var catalogUrl = assetBase + "productos/datos-lego.json";
   var apiBase = window.SAGER_CATALOGO_API || "";
+  var labelsApiBase = window.SAGER_ETIQUETAS_API || "";
   var products = Object.create(null);
   var pending = Object.create(null);
   var requested = Object.create(null);
@@ -199,18 +200,27 @@
     }
   }
 
-  // Etiquetas de estado para tarjetas: la fuente de lanzamiento es el comentario
-  // SAGER_LANZAMIENTO presente en el HTML público de cada ficha individual.
+  // Etiquetas de estado: consultar el catálogo independiente de lanzamientos.
   var launchPromises = Object.create(null);
-  var launchQueue = [];
-  var activeLaunchRequests = 0;
-  var MAX_LAUNCH_REQUESTS = 4;
+  var launchCatalog = null;
+  var launchCatalogPromise = null;
+  // La lista de agotados sigue siendo independiente del catálogo de lanzamientos.
   var agotados = Object.create(null);
   var agotadosPromise = null;
   var MONTHS = [
     "enero", "febrero", "marzo", "abril", "mayo", "junio",
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
   ];
+
+  function normalizeProductPath(value) {
+    try {
+      var url = new URL(value, window.location.origin);
+      if (url.origin !== window.location.origin) return null;
+      return url.pathname.replace(/\/+$/, "") + "/";
+    } catch (error) {
+      return null;
+    }
+  }
 
   function currentMonthKey() {
     var parts = new Intl.DateTimeFormat("en-CA", {
@@ -234,37 +244,37 @@
     return difference <= 1 ? "NOVEDAD" : null;
   }
 
-  function drainLaunchQueue() {
-    while (activeLaunchRequests < MAX_LAUNCH_REQUESTS && launchQueue.length) {
-      (function (task) {
-        activeLaunchRequests += 1;
-        fetch(task.url, {
-          method: "GET",
-          credentials: "same-origin",
-          cache: "no-cache"
-        }).then(function (response) {
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          return response.text();
-        }).then(function (html) {
-          var match = /<!--[\s]*SAGER_LANZAMIENTO:(\d{4}-(?:0[1-9]|1[0-2]))[\s]*-->/.exec(html);
-          task.resolve(match ? match[1] : null);
-        }).catch(function (error) {
-          console.warn("SAGER | No se pudo leer la fecha de lanzamiento de " + task.url, error);
-          task.resolve(null);
-        }).finally(function () {
-          activeLaunchRequests -= 1;
-          drainLaunchQueue();
-        });
-      })(launchQueue.shift());
-    }
+  function loadLaunchCatalog() {
+    if (launchCatalog) return Promise.resolve(launchCatalog);
+    if (launchCatalogPromise) return launchCatalogPromise;
+    if (!labelsApiBase) return Promise.resolve({});
+
+    launchCatalogPromise = fetch(labelsApiBase.replace(/\/+$/, "") + "/catalog.json", {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-cache"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (data) {
+      launchCatalog = data && data.products && typeof data.products === "object"
+        ? data.products
+        : {};
+      return launchCatalog;
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo consultar el catálogo independiente de etiquetas.", error);
+      launchCatalog = {};
+      return launchCatalog;
+    });
+    return launchCatalogPromise;
   }
 
   function fetchLaunchMonth(path) {
     if (!path) return Promise.resolve(null);
     if (launchPromises[path]) return launchPromises[path];
-    launchPromises[path] = new Promise(function (resolve) {
-      launchQueue.push({ url: path, resolve: resolve });
-      drainLaunchQueue();
+    launchPromises[path] = loadLaunchCatalog().then(function (catalog) {
+      var product = catalog && catalog[path];
+      return product && product.launchMonth ? product.launchMonth : null;
     });
     return launchPromises[path];
   }
