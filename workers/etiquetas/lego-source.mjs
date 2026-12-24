@@ -103,14 +103,16 @@ export function parseLegoProductPage(html, url) {
 function extractAttribute(tag, name) {
   const pattern = new RegExp('\\b' + name + '\\s*=\\s*"(.*?)"', 'i');
   const match = pattern.exec(tag);
-  return match ? decodeHtml(match[2]) : null;
+  return match ? decodeHtml(match[1]) : null;
 }
 
 function extractCategoryProductLinks(html, baseUrl) {
-  const found = new Map();
-  const anchors = String(html || "").match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
-  for (const anchor of anchors) {
-    const opening = /^<a\b[^>]*>/i.exec(anchor);
+  const source = String(html || "");
+  const anchorPattern = /<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi;
+  const matches = [];
+  let match;
+  while ((match = anchorPattern.exec(source))) {
+    const opening = /^<a\\b[^>]*>/i.exec(match[0]);
     if (!opening) continue;
     const href = extractAttribute(opening[0], "href");
     if (!href) continue;
@@ -119,12 +121,20 @@ function extractCategoryProductLinks(html, baseUrl) {
     if (url.origin !== LEGO_ORIGIN) continue;
     const setNumber = extractSetNumberFromUrl(url.href);
     if (!setNumber) continue;
-    const cleanUrl = url.origin + url.pathname;
-    found.set(setNumber, { setNumber, url: cleanUrl });
+    matches.push({ setNumber, url: url.origin + url.pathname, start: match.index, end: anchorPattern.lastIndex });
   }
-  return [...found.values()];
-}
 
+  const products = new Map();
+  for (let i = 0; i < matches.length; i++) {
+    const item = matches[i];
+    if (products.has(item.setNumber)) continue;
+    const nextDifferent = matches.slice(i + 1).find((candidate) => candidate.setNumber !== item.setNumber);
+    const cardText = textFromHtml(source.slice(item.end, nextDifferent ? nextDifferent.start : source.length));
+    if (!/próxima retirada|retiring soon/i.test(cardText)) continue;
+    products.set(item.setNumber, { setNumber: item.setNumber, url: item.url });
+  }
+  return [...products.values()];
+}
 function extractPaginationUrls(html, baseUrl) {
   const found = new Set();
   const source = String(html || "");
