@@ -246,7 +246,7 @@
     if (launchCatalogPromise) return launchCatalogPromise;
     if (!labelsApiBase) return Promise.resolve({});
 
-    launchCatalogPromise = fetch(labelsApiBase.replace(/\\/+$/, "") + "/catalog.json", {
+    launchCatalogPromise = fetch(labelsApiBase.replace(/\/+$/, "") + "/catalog.json", {
       method: "GET",
       credentials: "omit",
       cache: "no-cache"
