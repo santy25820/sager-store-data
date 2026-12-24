@@ -172,14 +172,24 @@ export function parseLegoLastChancePage(html, url) {
   const totalMatch = /(?:showing\s+\d+\s+of\s+|mostrando\s+\d+\s+de\s+)(\d+)\s+(?:products?|productos)/i.exec(plain);
   const currentMatch = /(?:showing|mostrando)\s+(\d+)\s+(?:of|de)\s+\d+\s+(?:products?|productos)/i.exec(plain);
   const loadMore = /\bload more\b|\bcargar más\b/i.test(plain);
+  const needsPagination = Boolean(totalMatch && currentMatch && Number(currentMatch[1]) < Number(totalMatch[1]));
+  let nextPageUrl = null;
+  if (needsPagination && url) {
+    try {
+      const next = new URL(url, LEGO_ORIGIN);
+      const currentPage = Math.max(1, Number(next.searchParams.get("page") || 1));
+      next.searchParams.set("page", String(currentPage + 1));
+      nextPageUrl = next.href;
+    } catch {}
+  }
   return {
     products: extractCategoryProductLinks(source, url),
     paginationUrls: extractPaginationUrls(source, url),
     loadedCount: currentMatch ? Number(currentMatch[1]) : extractCategoryProductLinks(source, url).length,
     totalCount: totalMatch ? Number(totalMatch[1]) : null,
     hasLoadMore: loadMore,
-    needsPagination: Boolean(totalMatch && currentMatch && Number(currentMatch[1]) < Number(totalMatch[1]))
-  };
+    needsPagination,
+    nextPageUrl
 }
 
 export function mergeRetirementDetection(previous, detectedAt, sourceUrl) {
