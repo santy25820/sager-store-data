@@ -1,0 +1,179 @@
+(function () {
+  "use strict";
+
+  if (window.__SAGER_ETIQUETAS_WORKER__) return;
+  window.__SAGER_ETIQUETAS_WORKER__ = true;
+
+  var API = "https://sager-etiquetas.santy25820.workers.dev";
+  var scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
+  var BASE = scriptUrl.slice(0, scriptUrl.lastIndexOf("productos/"));
+  var products = Object.create(null);
+  var agotados = Object.create(null);
+  var MONTHS = [
+    "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
+    "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+  ];
+
+  function normalizePath(value) {
+    try {
+      var url = new URL(value, window.location.origin);
+      if (url.origin !== window.location.origin) return null;
+      return url.pathname.replace(/\\/+$/, "") + "/";
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function currentMonthIndex() {
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Guayaquil",
+      year: "numeric",
+      month: "2-digit"
+    }).formatToParts(new Date());
+    var year = Number(parts.find(function (part) { return part.type === "year"; }).value);
+    var month = Number(parts.find(function (part) { return part.type === "month"; }).value);
+    return year * 12 + month - 1;
+  }
+
+  function labelForMonth(value) {
+    var match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(value || "");
+    if (!match) return null;
+    var monthIndex = Number(match[1]) * 12 + Number(match[2]) - 1;
+    var difference = currentMonthIndex() - monthIndex;
+    if (difference < 0) return "PREVENTA · " + MONTHS[Number(match[2]) - 1] + " " + match[1];
+    return difference <= 1 ? "NOVEDAD" : null;
+  }
+
+  function labelForProduct(product, fallbackMonth, path) {
+    if (agotados[path]) return { text: "AGOTADO TEMPORALMENTE", type: "agotado" };
+    if (product && product.needsReview) return null;
+    if (product && product.retirement && product.retirement.detected) {
+      return { text: "PRÓXIMA RETIRADA", type: "retirada" };
+    }
+    var month = product && product.launchMonth ? product.launchMonth : fallbackMonth;
+    var text = labelForMonth(month);
+    if (!text) return null;
+    return { text: text, type: text.indexOf("PREVENTA") === 0 ? "preventa" : "novedad" };
+  }
+
+  function skuFallbackMonth() {
+    var sku = document.querySelector(".js-product-sku");
+    var value = sku ? sku.textContent.trim() : "";
+    var match = /^SAGER-LANZAMIENTO:(\\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
+    return match ? match[1] : null;
+  }
+
+  function paint(container, label, placement) {
+    if (!container) return;
+    var old = container.querySelector(":scope > .sager-product-label");
+    if (!label) {
+      if (old) old.remove();
+      return;
+    }
+    if (!old) {
+      old = document.createElement("span");
+      container.appendChild(old);
+    }
+    old.className = "sager-product-label sager-product-label--" + placement +
+      " sager-product-label--" + label.type;
+    old.textContent = label.text;
+    old.setAttribute("aria-label", label.text);
+  }
+
+  function applyProductPage() {
+    if (!/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname)) return;
+    var path = normalizePath(window.location.pathname);
+    if (!path) return;
+    var product = products[path] || null;
+    var fallback = product && product.needsReview ? null : skuFallbackMonth();
+    var label = labelForProduct(product, fallback, path);
+    var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
+    paint(price, label, "price");
+    var sku = document.querySelector(".js-product-sku");
+    if (sku) sku.hidden = !!label;
+  }
+
+  function applyCard(card) {
+    if (!card || !card.matches || !card.matches(".js-item-product")) return;
+    var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
+    if (!link) return;
+    var path = normalizePath(link.href);
+    if (!path) return;
+    var image = link.querySelector("img");
+    var container = image && image.closest(
+      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
+    );
+    if (!container || !card.contains(container)) return;
+    var product = products[path] || null;
+    var label = labelForProduct(product, null, path);
+    if (getComputedStyle(container).position === "static") container.style.position = "relative";
+    paint(container, label, "card");
+  }
+
+  function applyWithin(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches(".js-item-product")) applyCard(root);
+    if (root.closest && root.closest(".js-item-product")) applyCard(root.closest(".js-item-product"));
+    root.querySelectorAll(".js-item-product").forEach(applyCard);
+    applyProductPage();
+  }
+
+  function loadCatalog() {
+    return fetch(API + "/catalog.json", {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-cache"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (catalog) {
+      products = catalog && catalog.products && typeof catalog.products === "object"
+        ? catalog.products
+        : Object.create(null);
+    });
+  }
+
+  function loadAgotados() {
+    if (!BASE) return Promise.resolve();
+    return fetch(BASE + "productos/agotados.json", {
+      method: "GET",
+      credentials: "omit",
+      cache: "no-cache"
+    }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (data) {
+      (data && Array.isArray(data.urls) ? data.urls : []).forEach(function (url) {
+        var path = normalizePath(url);
+        if (path) agotados[path] = true;
+      });
+    });
+  }
+
+  function start() {
+    var observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        mutation.addedNodes.forEach(function (node) {
+          if (node.nodeType === 1) applyWithin(node);
+        });
+      });
+    });
+    if (document.body) observer.observe(document.body, { childList: true, subtree: true });
+
+    Promise.allSettled([loadCatalog(), loadAgotados()]).then(function (results) {
+      if (results[0].status === "rejected") {
+        console.warn("SAGER | No se pudo consultar el catálogo de etiquetas.", results[0].reason);
+      }
+      if (results[1].status === "rejected") {
+        console.warn("SAGER | No se pudo consultar la lista de agotados.", results[1].reason);
+      }
+      applyWithin(document);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
