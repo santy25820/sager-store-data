@@ -408,12 +408,11 @@
   function applyLabel(container, launchMonth, placement, temporarilyOut, retirement, needsReview) {
     if (!container) return;
     var launchLabel = labelFor(launchMonth);
-    // Si coinciden retirada y una etiqueta de lanzamiento vigente, no elegir
-    // una prioridad no definida: se ocultan ambas hasta revisión.
-    var unresolvedOverlap = !!retirement && !!launchLabel;
+    // La retirada prevalece sobre NOVEDAD. Si la fuente detecta una
+    // incompatibilidad real con PREVENTA, el Worker marca needsReview.
     var label = temporarilyOut
       ? "AGOTADO TEMPORALMENTE"
-      : (needsReview || unresolvedOverlap
+      : (needsReview
         ? null
         : (retirement ? "PRÓXIMA RETIRADA" : launchLabel));
     var statusClass = temporarilyOut
