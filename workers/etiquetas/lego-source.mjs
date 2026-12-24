@@ -190,6 +190,7 @@ export function parseLegoLastChancePage(html, url) {
     hasLoadMore: loadMore,
     needsPagination,
     nextPageUrl
+  };
 }
 
 export function mergeRetirementDetection(previous, detectedAt, sourceUrl) {
