@@ -168,7 +168,7 @@
           var page = new DOMParser().parseFromString(html, "text/html");
           var sku = page.querySelector(".js-product-sku");
           var value = sku ? sku.textContent.trim() : "";
-          var match = /^SAGER-LANZAMIENTO:(\\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
+          var match = /^SAGER-LANZAMIENTO:(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
           task.resolve(match ? match[1] : null);
         }).catch(function (error) {
           console.warn("SAGER | No se pudo leer el SKU de respaldo de " + task.path, error);
