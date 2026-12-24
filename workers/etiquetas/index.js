@@ -1,7 +1,7 @@
 import { extractLaunchMarkerFromSkus } from "./marker.mjs";
 import { selectAuditBatch, removeArchivedFromQueue } from "./audit.mjs";
 import { fetchLegoNewProducts, fetchLegoLastChanceProducts } from "./lego-source.mjs";
-import { mergeLegoSourceData, resolveLaunchLifecycle } from "./lego-sync.mjs";
+import { mergeLegoSourceData, resolveLaunchLifecycle, expireLaunchRecords } from "./lego-sync.mjs";
 
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
@@ -307,6 +307,11 @@ async function runScan(env) {
   if (!/<urlset\b/i.test(xml)) throw new Error("El sitemap no contiene un <urlset> válido.");
   const sitemapProducts = parseSitemap(xml);
   const legoSourceStats = await syncOfficialLegoSources(store);
+
+  // El ciclo de NOVEDAD se evalúa sobre todo el catálogo en cada ejecución,
+  // sin esperar a que la auditoría HTTP alcance cada ficha individual.
+  const lifecycleSweep = expireLaunchRecords(store.products, currentMonthIndex());
+  store.products = lifecycleSweep.products;
 
   const home = await fetchText(SHOP_ORIGIN + "/", "text/html,*/*");
   const categoryLinks = parseCategoryLinks(home);
