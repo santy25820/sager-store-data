@@ -2,6 +2,12 @@ name: Prueba HTTP manual del extractor LEGO
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/lego-pagination-count
+    paths:
+      - .github/workflows/test-lego-source-live.yml
+      - workers/etiquetas/lego-source.mjs
 
 permissions:
   contents: read
@@ -19,42 +25,95 @@ jobs:
         with:
           node-version: 22
 
-      - name: Consultar categoría oficial LEGO
+      - name: Consultar categoría oficial LEGO y catálogo de preventas
         run: |
           node --input-type=module <<'NODE'
-          import { fetchLegoLastChanceProducts } from "./workers/etiquetas/lego-source.mjs";
+          import { fetchLegoLastChanceProducts, fetchLegoNewProducts } from "./workers/etiquetas/lego-source.mjs";
 
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 30000);
-
+          const timeout = setTimeout(() => controller.abort(), 90000);
+          const headers = {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "es-US,es;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+            "Upgrade-Insecure-Requests": "1",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "same-origin",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          };
+          const fetchLive = (url, init = {}) => fetch(url, {
+            ...init,
+            signal: controller.signal,
+            redirect: "follow",
+            headers: { ...headers, ...(init.headers || {}) }
+          });
           try {
-            const result = await fetchLegoLastChanceProducts({
+            const category = await fetchLegoLastChanceProducts({
               maxPages: 8,
-              fetchImpl: (url, init = {}) => fetch(url, {
-                ...init,
-                signal: controller.signal,
-                redirect: "follow"
-              })
+              fetchImpl: fetchLive
             });
-
-            const summary = {
-              check: "GitHub Actions HTTP live check",
-              note: "Esto valida el acceso desde GitHub Actions, no desde Cloudflare Workers.",
-              pagesFetched: result.pagesFetched,
-              loadedCount: result.loadedCount,
-              totalCount: result.totalCount,
-              retirementProductsDetected: result.products.length,
-              sampleSetNumbers: result.products.slice(0, 10).map((item) => item.setNumber),
-              complete: result.complete
+            const uniqueSetNumbers = [...new Set(category.products.map((item) => item.setNumber))];
+            const categorySummary = {
+              check: "LEGO Last Chance live check",
+              pagesFetched: category.pagesFetched,
+              loadedCount: category.loadedCount,
+              totalCount: category.totalCount,
+              retirementProductsDetected: category.products.length,
+              uniqueSetNumbers: uniqueSetNumbers.length,
+              allDetectedSetNumbers: uniqueSetNumbers,
+              complete: category.complete
             };
+            console.log("CATEGORY_RESULT=" + JSON.stringify(categorySummary, null, 2));
 
-            console.log(JSON.stringify(summary, null, 2));
-
-            if (!result.complete || !result.totalCount || result.loadedCount < result.totalCount) {
+            if (!category.complete || !category.totalCount || category.loadedCount < category.totalCount) {
               throw new Error("La consulta real no confirmó la carga completa de la categoría.");
             }
-            if (result.products.length === 0) {
-              throw new Error("No se detectaron productos con el distintivo de próxima retirada.");
+            if (uniqueSetNumbers.length !== category.products.length || category.products.length === 0) {
+              throw new Error("La extracción de retirada contiene duplicados o está vacía.");
+            }
+
+            // Las fichas individuales responden HTTP 403 desde GitHub Actions.
+            // Usamos el extractor probado contra el catálogo oficial, que publica las fechas.
+            const launchCatalog = await fetchLegoNewProducts({
+              maxPages: 20,
+              fetchImpl: fetchLive
+            });
+
+            const targetSets = ["11391", "11392"];
+            const preorderResults = targetSets.map((setNumber) => {
+              const product = launchCatalog.products.find((item) => item.setNumber === setNumber);
+              return product || { setNumber, found: false };
+            });
+            const preorderSummary = {
+              pagesFetched: launchCatalog.pagesFetched,
+              loadedCount: launchCatalog.loadedCount,
+              totalCount: launchCatalog.totalCount,
+              countDifference: launchCatalog.countDifference,
+              pageDiagnostics: launchCatalog.pageDiagnostics,
+              complete: launchCatalog.complete,
+              targetProducts: preorderResults
+            };
+            console.log("PREORDER_RESULT=" + JSON.stringify(preorderSummary, null, 2));
+
+            if (!launchCatalog.complete) {
+              throw new Error(
+                "El conteo del catálogo de novedades LEGO no coincide: extraídos " +
+                launchCatalog.loadedCount + ", anunciados " + launchCatalog.totalCount +
+                ", diferencia " + launchCatalog.countDifference
+              );
+            }
+            const expectedDates = { "11391": "2027-01-04", "11392": "2027-01-01" };
+            for (const result of preorderResults) {
+              if (
+                result.launchStatus !== "preventa" ||
+                result.availabilityDate !== expectedDates[result.setNumber] ||
+                result.launchMonth !== "2027-01" ||
+                result.needsReview
+              ) {
+                throw new Error("El extractor no confirmó la fecha oficial esperada para el set " + result.setNumber);
+              }
             }
           } finally {
             clearTimeout(timeout);

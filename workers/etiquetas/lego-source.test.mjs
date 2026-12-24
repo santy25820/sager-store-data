@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import {
   parseLegoProductPage,
+  parseLegoNewProductsPage,
+  fetchLegoNewProducts,
   parseLegoLastChancePage,
   fetchLegoLastChanceProducts,
   mergeRetirementDetection,
@@ -46,7 +48,8 @@ assert.equal(noDate.needsReview, true);
 
 const lastChanceHtml = `
   <main>
-    <p>Mostrando 2 de 62 productos</p>
+    <p>62 productos</p>
+    <p>Mostrando 2 de 62</p>
     <article><a href="/en-us/product/flower-arrangement-10314">Flower Arrangement</a><span>Retiring soon</span></article>
     <article><a href="/en-us/product/decorative-easter-egg-40812">Decorative Easter Egg</a><span>Retiring soon</span></article>
     <article><a href="/en-us/product/example-exclusive-60444">Example Exclusive</a><span>Exclusives</span></article>
@@ -60,6 +63,14 @@ assert.equal(category.totalCount, 62);
 assert.equal(category.hasLoadMore, true);
 assert.equal(category.needsPagination, true);
 assert.equal(category.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
+const rangeCounter = parseLegoLastChancePage(
+  lastChanceHtml.replace("Mostrando 2 de 62", "Showing 1-20 of 62"),
+  "https://www.lego.com/en-us/categories/last-chance-to-buy"
+);
+assert.equal(rangeCounter.loadedCount, 20);
+assert.equal(rangeCounter.totalCount, 62);
+assert.equal(rangeCounter.needsPagination, true);
+
 const categoryPageTwo = parseLegoLastChancePage(lastChanceHtml, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
 assert.equal(categoryPageTwo.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=3");
 assert.equal(category.paginationUrls.length, 1);
@@ -75,7 +86,7 @@ const fullCategory = await fetchLegoLastChanceProducts({
     return {
       ok: true,
       status: 200,
-      text: async () => lastChanceHtml.replace("Mostrando 2 de 62 productos", `Mostrando ${count} de 62 productos`)
+      text: async () => lastChanceHtml.replace("Mostrando 2 de 62", `Mostrando ${count} de 62`)
     };
   }
 });
@@ -100,5 +111,127 @@ assert.deepEqual(resolveMutuallyExclusiveStatus(true, true), {
 });
 assert.equal(resolveMutuallyExclusiveStatus(true, false).status, "preventa");
 assert.equal(resolveMutuallyExclusiveStatus(false, true).status, "retirada");
+
+
+
+function buildNewProductsPage(items, totalCount) {
+  return `
+    <main>
+      <p>Showing ${totalCount} Products</p>
+      ${items.map((item) => `
+        <article>
+          <a href="/en-us/product/${item.slug || "test-set"}-${item.setNumber}"><img src="/placeholder.jpg" alt=""></a>
+          <a href="/en-us/product/${item.slug || "test-set"}-${item.setNumber}">${item.title}</a>
+          <p>${item.availability || ""}</p>
+          <span>New</span>
+        </article>
+      `).join("")}
+    </main>`;
+}
+
+const launchPageFixture = buildNewProductsPage([
+  {
+    setNumber: "11391",
+    slug: "clock-tower",
+    title: "Clock Tower",
+    availability: "Coming soon on January 4, 2027"
+  },
+  {
+    setNumber: "11392",
+    slug: "dune-shai-hulud-sandworm-of-arrakis",
+    title: "Dune: Shai-Hulud - Sandworm of Arrakis",
+    availability: "Pre-order this item today, it will ship from January 1, 2027"
+  },
+  {
+    setNumber: "60444",
+    title: "Available Set",
+    availability: "Available now"
+  }
+], 40);
+
+const parsedLaunchPage = parseLegoNewProductsPage(
+  launchPageFixture,
+  "https://www.lego.com/en-us/categories/new-sets-and-products?page=1"
+);
+assert.equal(parsedLaunchPage.totalCount, 40);
+assert.equal(parsedLaunchPage.nextPageUrl, "https://www.lego.com/en-us/categories/new-sets-and-products?page=2");
+const clockTowerLaunch = parsedLaunchPage.products.find((item) => item.setNumber === "11391");
+assert.equal(clockTowerLaunch.launchStatus, "preventa");
+assert.equal(clockTowerLaunch.availabilityDate, "2027-01-04");
+assert.equal(clockTowerLaunch.launchMonth, "2027-01");
+assert.equal(clockTowerLaunch.needsReview, false);
+const duneLaunch = parsedLaunchPage.products.find((item) => item.setNumber === "11392");
+assert.equal(duneLaunch.launchStatus, "preventa");
+assert.equal(duneLaunch.availabilityDate, "2027-01-01");
+assert.equal(duneLaunch.launchMonth, "2027-01");
+assert.equal(duneLaunch.needsReview, false);
+assert.equal(parsedLaunchPage.products.find((item) => item.setNumber === "60444").launchStatus, null);
+
+// El JSON-LD ItemList es la fuente autoritativa de pertenencia al catálogo.
+// Un enlace promocional adicional en el HTML no debe contarse como producto.
+const itemListFilteredHtml = buildNewProductsPage([
+  { setNumber: "11391", slug: "clock-tower", title: "Clock Tower", availability: "Coming soon on January 4, 2027" },
+  { setNumber: "60444", title: "Promoted product", availability: "Available now" }
+], 20).replace(
+  "</main>",
+  `<script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    numberOfItems: 1,
+    itemListElement: [{
+      "@type": "ListItem",
+      position: 1,
+      item: {
+        "@type": "Product",
+        sku: "11391",
+        url: "https://www.lego.com/en-us/product/clock-tower-11391",
+        name: "Clock Tower"
+      }
+    }]
+  })}</script></main>`
+);
+const itemListFiltered = parseLegoNewProductsPage(
+  itemListFilteredHtml,
+  "https://www.lego.com/en-us/categories/new-sets-and-products?page=1"
+);
+assert.deepEqual(itemListFiltered.products.map((item) => item.setNumber), ["11391"]);
+assert.equal(itemListFiltered.loadedCount, 1);
+
+const firstPageItems = [
+  { setNumber: "11391", slug: "clock-tower", title: "Clock Tower", availability: "Coming soon on January 4, 2027" },
+  { setNumber: "11392", slug: "dune-shai-hulud-sandworm-of-arrakis", title: "Dune: Shai-Hulud - Sandworm of Arrakis", availability: "Pre-order this item today, it will ship from January 1, 2027" },
+  ...Array.from({ length: 18 }, (_, i) => ({
+    setNumber: String(60001 + i),
+    title: "Test product " + (i + 1),
+    availability: "Available now"
+  }))
+];
+const secondPageItems = Array.from({ length: 20 }, (_, i) => ({
+  setNumber: String(60021 + i),
+  title: "Test product " + (i + 21),
+  availability: "Available now"
+}));
+const requestedLaunchPages = [];
+const fullLaunchCatalog = await fetchLegoNewProducts({
+  fetchImpl: async (url) => {
+    requestedLaunchPages.push(url);
+    const page = Number(new URL(url).searchParams.get("page") || 1);
+    const html = buildNewProductsPage(page === 1 ? firstPageItems : secondPageItems, 40);
+    return { ok: true, status: 200, text: async () => html };
+  }
+});
+assert.equal(fullLaunchCatalog.complete, true);
+assert.equal(fullLaunchCatalog.pagesFetched, 2);
+assert.equal(fullLaunchCatalog.loadedCount, 40);
+assert.equal(fullLaunchCatalog.totalCount, 40);
+assert.equal(fullLaunchCatalog.countDifference, 0);
+assert.equal(fullLaunchCatalog.pageDiagnostics.length, 2);
+assert.equal(fullLaunchCatalog.pageDiagnostics[0].productCount, 20);
+assert.equal(fullLaunchCatalog.pageDiagnostics[1].productCount, 20);
+assert.deepEqual(fullLaunchCatalog.pageDiagnostics[0].repeatedFromEarlierPage, []);
+assert.deepEqual(fullLaunchCatalog.pageDiagnostics[1].repeatedFromEarlierPage, []);
+assert.equal(requestedLaunchPages[1], "https://www.lego.com/en-us/categories/new-sets-and-products?page=2");
+assert.equal(fullLaunchCatalog.products.find((item) => item.setNumber === "11391").availabilityDate, "2027-01-04");
+assert.equal(fullLaunchCatalog.products.find((item) => item.setNumber === "11392").availabilityDate, "2027-01-01");
 
 console.log("lego-source.test.mjs: pruebas correctas");

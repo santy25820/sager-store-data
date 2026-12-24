@@ -169,10 +169,16 @@ function extractPaginationUrls(html, baseUrl) {
 export function parseLegoLastChancePage(html, url) {
   const source = String(html || "");
   const plain = textFromHtml(source);
-  const totalMatch = /(?:showing\s+\d+\s+of\s+|mostrando\s+\d+\s+de\s+)(\d+)\s+(?:products?|productos)/i.exec(plain);
-  const currentMatch = /(?:showing|mostrando)\s+(\d+)\s+(?:of|de)\s+\d+\s+(?:products?|productos)/i.exec(plain);
+  // LEGO muestra el contador como "Mostrando 20 de 62" y el texto
+  // "62 productos" puede aparecer en otro elemento, sin formar parte del contador.
+  // También admitimos el formato de rango "Showing 1-20 of 62".
+  const countMatch = /(?:showing|mostrando)\s+(?:(\d+)\s*[-–]\s*(\d+)|(\d+))\s+(?:of|de)\s+([\d,.]+)/i.exec(plain);
+  const loadedCount = countMatch
+    ? Number((countMatch[2] || countMatch[3]).replace(/[.,\s]/g, ""))
+    : extractCategoryProductLinks(source, url).length;
+  const totalCount = countMatch ? Number(countMatch[4].replace(/[.,\s]/g, "")) : null;
   const loadMore = /\bload more\b|\bcargar más\b/i.test(plain);
-  const needsPagination = Boolean(totalMatch && currentMatch && Number(currentMatch[1]) < Number(totalMatch[1]));
+  const needsPagination = Boolean(totalCount !== null && loadedCount < totalCount);
   let nextPageUrl = null;
   if (needsPagination && url) {
     try {
@@ -185,8 +191,8 @@ export function parseLegoLastChancePage(html, url) {
   return {
     products: extractCategoryProductLinks(source, url),
     paginationUrls: extractPaginationUrls(source, url),
-    loadedCount: currentMatch ? Number(currentMatch[1]) : extractCategoryProductLinks(source, url).length,
-    totalCount: totalMatch ? Number(totalMatch[1]) : null,
+    loadedCount,
+    totalCount,
     hasLoadMore: loadMore,
     needsPagination,
     nextPageUrl
@@ -204,6 +210,8 @@ export async function fetchLegoLastChanceProducts(options = {}) {
   let currentUrl = startUrl;
   let expectedTotal = null;
   let pagesFetched = 0;
+  const pageDiagnostics = [];
+  const firstSeenPage = new Map();
   let lastLoadedCount = 0;
 
   while (currentUrl && pagesFetched < maxPages) {
@@ -224,6 +232,20 @@ export async function fetchLegoLastChanceProducts(options = {}) {
     if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
     lastLoadedCount = parsed.loadedCount;
 
+    const pageSetNumbers = parsed.products.map((product) => product.setNumber).filter(Boolean);
+    const repeatedWithinPage = pageSetNumbers.filter((setNumber, index) => pageSetNumbers.indexOf(setNumber) !== index);
+    const repeatedFromEarlierPage = pageSetNumbers.filter((setNumber) => firstSeenPage.has(setNumber));
+    for (const setNumber of pageSetNumbers) {
+      if (!firstSeenPage.has(setNumber)) firstSeenPage.set(setNumber, pagesFetched);
+    }
+    pageDiagnostics.push({
+      page: pagesFetched,
+      url: currentUrl,
+      productCount: parsed.products.length,
+      setNumbers: pageSetNumbers,
+      repeatedWithinPage: [...new Set(repeatedWithinPage)],
+      repeatedFromEarlierPage: [...new Set(repeatedFromEarlierPage)]
+    });
     for (const product of parsed.products) {
       if (product.setNumber) products.set(product.setNumber, product);
     }
@@ -269,4 +291,207 @@ export function resolveMutuallyExclusiveStatus(preorder, retirement) {
   if (preorder) return { status: "preventa", needsReview: false, reason: null };
   if (retirement) return { status: "retirada", needsReview: false, reason: null };
   return { status: null, needsReview: false, reason: null };
+}
+
+function extractItemListSetNumbers(html) {
+  const source = String(html || "");
+  const scripts = source.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) || [];
+  const setNumbers = new Set();
+
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+    if (types.includes("ItemList") && Array.isArray(node.itemListElement)) {
+      for (const entry of node.itemListElement) {
+        const item = entry && entry.item ? entry.item : entry;
+        if (!item || typeof item !== "object") continue;
+        const fromSku = String(item.sku || "").match(/^\d{4,8}$/)?.[0];
+        const fromUrl = item.url ? extractSetNumberFromUrl(item.url) : null;
+        const setNumber = fromSku || fromUrl;
+        if (setNumber) setNumbers.add(setNumber);
+      }
+    }
+    if (node["@graph"]) visit(node["@graph"]);
+  };
+
+  for (const script of scripts) {
+    const json = script.replace(/^<script\b[^>]*>/i, "").replace(/<\/script>$/i, "");
+    try { visit(JSON.parse(json)); } catch {}
+  }
+  return setNumbers;
+}
+
+function extractNewProductCards(html, baseUrl) {
+  const source = String(html || "");
+  const itemListSetNumbers = extractItemListSetNumbers(source);
+  const hasAuthoritativeItemList = itemListSetNumbers.size > 0;
+  const anchorPattern = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
+  const matches = [...source.matchAll(anchorPattern)];
+  const anchorsBySet = new Map();
+
+  for (const match of matches) {
+    const opening = /^<a\b[^>]*>/i.exec(match[0]);
+    if (!opening) continue;
+    const href = extractAttribute(opening[0], "href");
+    if (!href) continue;
+
+    let url;
+    try { url = new URL(href, baseUrl || LEGO_ORIGIN); } catch { continue; }
+    if (url.origin !== LEGO_ORIGIN) continue;
+
+    const setNumber = extractSetNumberFromUrl(url.href);
+    if (!setNumber) continue;
+    // Cuando LEGO publica ItemList en JSON-LD, esa lista define qué productos
+    // pertenecen al catálogo; evita capturar recomendaciones o módulos externos.
+    if (hasAuthoritativeItemList && !itemListSetNumbers.has(setNumber)) continue;
+
+    const title = textFromHtml(match[0]);
+    const existing = anchorsBySet.get(setNumber);
+    if (existing) {
+      if (!existing.title && title) existing.title = title;
+      continue;
+    }
+
+    anchorsBySet.set(setNumber, {
+      setNumber,
+      url: url.origin + url.pathname,
+      title,
+      start: match.index,
+      end: match.index + match[0].length
+    });
+  }
+
+  const anchors = [...anchorsBySet.values()].sort((a, b) => a.start - b.start);
+  const products = [];
+  for (let i = 0; i < anchors.length; i++) {
+    const item = anchors[i];
+    const previous = anchors[i - 1];
+    const next = anchors[i + 1];
+    const cardStart = previous ? previous.end : item.start;
+    const cardEnd = next ? next.start : Math.min(source.length, item.end + 12000);
+    const cardText = textFromHtml(source.slice(cardStart, cardEnd));
+    const titleIndex = item.title ? cardText.lastIndexOf(item.title) : -1;
+    const availabilityText = titleIndex >= 0
+      ? cardText.slice(titleIndex + item.title.length).trim()
+      : cardText;
+    const normalized = availabilityText.toLowerCase();
+    const isPreorder = /\breservar\b|\bpróximamente\b|\bcoming soon\b|\bpre[- ]?order\b/.test(normalized);
+    const parsedDate = parseAvailabilityDate(availabilityText);
+
+    products.push({
+      setNumber: item.setNumber,
+      url: item.url,
+      title: item.title,
+      availabilityText,
+      launchStatus: isPreorder && parsedDate.launchMonth ? "preventa" : null,
+      availabilityDate: isPreorder ? parsedDate.date : null,
+      launchMonth: isPreorder ? parsedDate.launchMonth : null,
+      needsReview: isPreorder && !parsedDate.launchMonth
+    });
+  }
+
+  return products;
+}
+
+export function parseLegoNewProductsPage(html, url) {
+  const source = String(html || "");
+  const plain = textFromHtml(source);
+  const countMatch = /(?:showing|mostrando)\s+(?:(\d+)\s*[-–]\s*(\d+)|(\d+))\s+(?:of\s+([\d,.]+)|products|productos)/i.exec(plain);
+  const totalCount = countMatch
+    ? Number((countMatch[4] || countMatch[3] || countMatch[2]).replace(/[.,\s]/g, ""))
+    : null;
+  const products = extractNewProductCards(source, url);
+
+  let nextPageUrl = null;
+  if (totalCount !== null && url) {
+    try {
+      const current = new URL(url, LEGO_ORIGIN);
+      const currentPage = Math.max(1, Number(current.searchParams.get("page") || 1));
+      const pageSize = 24;
+      if (currentPage * pageSize < totalCount) {
+        current.searchParams.set("page", String(currentPage + 1));
+        current.searchParams.delete("offset");
+        nextPageUrl = current.href;
+      }
+    } catch {}
+  }
+
+  return {
+    products,
+    loadedCount: products.length,
+    totalCount,
+    nextPageUrl,
+    complete: totalCount !== null && products.length > 0 && !nextPageUrl
+  };
+}
+
+export async function fetchLegoNewProducts(options = {}) {
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const startUrl = options.url || LEGO_ORIGIN + "/en-us/categories/new-sets-and-products?page=1";
+  const maxPages = Number.isInteger(options.maxPages) && options.maxPages > 0 ? options.maxPages : 20;
+  if (typeof fetchImpl !== "function") throw new Error("fetch no está disponible");
+
+  const products = new Map();
+  let currentUrl = startUrl;
+  let expectedTotal = null;
+  let pagesFetched = 0;
+  const pageDiagnostics = [];
+  const firstSeenPage = new Map();
+
+  while (currentUrl && pagesFetched < maxPages) {
+    const response = await fetchImpl(currentUrl, {
+      headers: {
+        Accept: "text/html",
+        "Accept-Language": "en-US,en;q=0.9"
+      }
+    });
+    if (!response || !response.ok) {
+      const status = response && Number.isFinite(response.status) ? response.status : "sin respuesta";
+      throw new Error("No se pudo consultar el catálogo de novedades LEGO: " + status);
+    }
+
+    const html = await response.text();
+    const parsed = parseLegoNewProductsPage(html, currentUrl);
+    pagesFetched += 1;
+    if (parsed.totalCount !== null) expectedTotal = parsed.totalCount;
+
+    const pageSetNumbers = parsed.products.map((product) => product.setNumber).filter(Boolean);
+    const repeatedWithinPage = pageSetNumbers.filter((setNumber, index) => pageSetNumbers.indexOf(setNumber) !== index);
+    const repeatedFromEarlierPage = pageSetNumbers.filter((setNumber) => firstSeenPage.has(setNumber));
+    for (const setNumber of pageSetNumbers) {
+      if (!firstSeenPage.has(setNumber)) firstSeenPage.set(setNumber, pagesFetched);
+    }
+    pageDiagnostics.push({
+      page: pagesFetched,
+      url: currentUrl,
+      productCount: parsed.products.length,
+      setNumbers: pageSetNumbers,
+      repeatedWithinPage: [...new Set(repeatedWithinPage)],
+      repeatedFromEarlierPage: [...new Set(repeatedFromEarlierPage)]
+    });
+
+    for (const product of parsed.products) {
+      if (product.setNumber) products.set(product.setNumber, product);
+    }
+
+    if (!parsed.nextPageUrl) {
+      return {
+        products: [...products.values()],
+        pagesFetched,
+        loadedCount: products.size,
+        totalCount: expectedTotal,
+        countDifference: expectedTotal === null ? null : products.size - expectedTotal,
+        pageDiagnostics,
+        complete: expectedTotal !== null && products.size === expectedTotal
+      };
+    }
+
+    currentUrl = parsed.nextPageUrl;
+  }
+
+  throw new Error("Se alcanzó el límite de páginas antes de completar el catálogo LEGO");
 }

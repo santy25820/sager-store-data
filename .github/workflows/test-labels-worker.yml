@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix/independent-labels-worker
+      - fix/lego-pagination-count
   pull_request:
     paths:
       - "workers/etiquetas/**"
