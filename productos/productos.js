@@ -399,8 +399,9 @@
   }
 
   function launchMonthFromCurrentProduct() {
-    var html = document.documentElement ? document.documentElement.innerHTML : "";
-    var match = /<!--\s*SAGER_LANZAMIENTO:(\d{4}-\d{2})\s*-->/.exec(html);
+    var sku = document.querySelector(".js-product-sku");
+    var value = sku ? sku.textContent.trim() : "";
+    var match = /^SAGER-LANZAMIENTO:(\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
     return match ? match[1] : null;
   }
 
@@ -544,8 +545,20 @@
       : launchMonthFromCurrentProduct();
 
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
+    var sku = document.querySelector(".js-product-sku");
+    var skuContainer = sku && sku.parentElement;
     var temporarilyOut = !!(path && AGOTADOS[path]);
-    if (price) applyLabel(price, launchMonth, "price", temporarilyOut);
+
+    // En fichas con marcador, sustituir el SKU técnico por la etiqueta en el
+    // mismo bloque donde Tienda Nube muestra el SKU. No exponer el marcador.
+    if (launchMonth && skuContainer) {
+      skuContainer.textContent = "";
+      skuContainer.hidden = false;
+      skuContainer.classList.add("sager-launch-sku-host");
+      applyLabel(skuContainer, launchMonth, "sku", temporarilyOut);
+    } else if (price) {
+      applyLabel(price, launchMonth, "price", temporarilyOut);
+    }
   }
 
   function applyCard(card, products) {
