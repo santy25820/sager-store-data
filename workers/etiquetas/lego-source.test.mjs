@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import {
   parseLegoProductPage,
+  parseLegoNewProductsPage,
+  fetchLegoNewProducts,
   parseLegoLastChancePage,
   fetchLegoLastChanceProducts,
   mergeRetirementDetection,
@@ -109,5 +111,90 @@ assert.deepEqual(resolveMutuallyExclusiveStatus(true, true), {
 });
 assert.equal(resolveMutuallyExclusiveStatus(true, false).status, "preventa");
 assert.equal(resolveMutuallyExclusiveStatus(false, true).status, "retirada");
+
+
+
+function buildNewProductsPage(items, totalCount) {
+  return `
+    <main>
+      <p>Showing ${totalCount} Products</p>
+      ${items.map((item) => `
+        <article>
+          <a href="/en-us/product/${item.slug || "test-set"}-${item.setNumber}">${item.title}</a>
+          <p>${item.availability || ""}</p>
+          <span>New</span>
+        </article>
+      `).join("")}
+    </main>`;
+}
+
+const launchPageFixture = buildNewProductsPage([
+  {
+    setNumber: "11391",
+    slug: "clock-tower",
+    title: "Clock Tower",
+    availability: "Coming soon on January 4, 2027"
+  },
+  {
+    setNumber: "11392",
+    slug: "dune-shai-hulud-sandworm-of-arrakis",
+    title: "Dune: Shai-Hulud - Sandworm of Arrakis",
+    availability: "Pre-order this item today, it will ship from January 1, 2027"
+  },
+  {
+    setNumber: "60444",
+    title: "Available Set",
+    availability: "Available now"
+  }
+], 40);
+
+const parsedLaunchPage = parseLegoNewProductsPage(
+  launchPageFixture,
+  "https://www.lego.com/en-us/categories/new-sets-and-products?page=1"
+);
+assert.equal(parsedLaunchPage.totalCount, 40);
+assert.equal(parsedLaunchPage.nextPageUrl, "https://www.lego.com/en-us/categories/new-sets-and-products?page=2");
+const clockTowerLaunch = parsedLaunchPage.products.find((item) => item.setNumber === "11391");
+assert.equal(clockTowerLaunch.launchStatus, "preventa");
+assert.equal(clockTowerLaunch.availabilityDate, "2027-01-04");
+assert.equal(clockTowerLaunch.launchMonth, "2027-01");
+assert.equal(clockTowerLaunch.needsReview, false);
+const duneLaunch = parsedLaunchPage.products.find((item) => item.setNumber === "11392");
+assert.equal(duneLaunch.launchStatus, "preventa");
+assert.equal(duneLaunch.availabilityDate, "2027-01-01");
+assert.equal(duneLaunch.launchMonth, "2027-01");
+assert.equal(duneLaunch.needsReview, false);
+assert.equal(parsedLaunchPage.products.find((item) => item.setNumber === "60444").launchStatus, null);
+
+const firstPageItems = [
+  { setNumber: "11391", slug: "clock-tower", title: "Clock Tower", availability: "Coming soon on January 4, 2027" },
+  { setNumber: "11392", slug: "dune-shai-hulud-sandworm-of-arrakis", title: "Dune: Shai-Hulud - Sandworm of Arrakis", availability: "Pre-order this item today, it will ship from January 1, 2027" },
+  ...Array.from({ length: 18 }, (_, i) => ({
+    setNumber: String(60001 + i),
+    title: "Test product " + (i + 1),
+    availability: "Available now"
+  }))
+];
+const secondPageItems = Array.from({ length: 20 }, (_, i) => ({
+  setNumber: String(60021 + i),
+  title: "Test product " + (i + 21),
+  availability: "Available now"
+}));
+const requestedLaunchPages = [];
+const fullLaunchCatalog = await fetchLegoNewProducts({
+  fetchImpl: async (url) => {
+    requestedLaunchPages.push(url);
+    const page = Number(new URL(url).searchParams.get("page") || 1);
+    const html = buildNewProductsPage(page === 1 ? firstPageItems : secondPageItems, 40);
+    return { ok: true, status: 200, text: async () => html };
+  }
+});
+assert.equal(fullLaunchCatalog.complete, true);
+assert.equal(fullLaunchCatalog.pagesFetched, 2);
+assert.equal(fullLaunchCatalog.loadedCount, 40);
+assert.equal(fullLaunchCatalog.totalCount, 40);
+assert.equal(requestedLaunchPages[1], "https://www.lego.com/en-us/categories/new-sets-and-products?page=2");
+assert.equal(fullLaunchCatalog.products.find((item) => item.setNumber === "11391").availabilityDate, "2027-01-04");
+assert.equal(fullLaunchCatalog.products.find((item) => item.setNumber === "11392").availabilityDate, "2027-01-01");
 
 console.log("lego-source.test.mjs: pruebas correctas");
