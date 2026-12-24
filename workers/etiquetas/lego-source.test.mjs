@@ -167,6 +167,36 @@ assert.equal(duneLaunch.launchMonth, "2027-01");
 assert.equal(duneLaunch.needsReview, false);
 assert.equal(parsedLaunchPage.products.find((item) => item.setNumber === "60444").launchStatus, null);
 
+// El JSON-LD ItemList es la fuente autoritativa de pertenencia al catálogo.
+// Un enlace promocional adicional en el HTML no debe contarse como producto.
+const itemListFilteredHtml = buildNewProductsPage([
+  { setNumber: "11391", slug: "clock-tower", title: "Clock Tower", availability: "Coming soon on January 4, 2027" },
+  { setNumber: "60444", title: "Promoted product", availability: "Available now" }
+], 20).replace(
+  "</main>",
+  `<script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    numberOfItems: 1,
+    itemListElement: [{
+      "@type": "ListItem",
+      position: 1,
+      item: {
+        "@type": "Product",
+        sku: "11391",
+        url: "https://www.lego.com/en-us/product/clock-tower-11391",
+        name: "Clock Tower"
+      }
+    }]
+  })}</script></main>`
+);
+const itemListFiltered = parseLegoNewProductsPage(
+  itemListFilteredHtml,
+  "https://www.lego.com/en-us/categories/new-sets-and-products?page=1"
+);
+assert.deepEqual(itemListFiltered.products.map((item) => item.setNumber), ["11391"]);
+assert.equal(itemListFiltered.loadedCount, 1);
+
 const firstPageItems = [
   { setNumber: "11391", slug: "clock-tower", title: "Clock Tower", availability: "Coming soon on January 4, 2027" },
   { setNumber: "11392", slug: "dune-shai-hulud-sandworm-of-arrakis", title: "Dune: Shai-Hulud - Sandworm of Arrakis", availability: "Pre-order this item today, it will ship from January 1, 2027" },
