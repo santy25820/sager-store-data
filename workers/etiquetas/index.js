@@ -1,3 +1,5 @@
+import { extractLaunchMarkerFromSkus } from "./marker.mjs";
+
 const STORE_KEY = "catalog:v1";
 const SHOP_ORIGIN = "https://sagerstore.mitiendanube.com";
 const SITEMAP_URL = SHOP_ORIGIN + "/sitemap.xml";
@@ -7,7 +9,7 @@ const CATEGORY_PAGES_PER_RUN = 4;
 const PRODUCTS_PER_RUN = 8;
 const RESCAN_DAYS_WITHOUT_LASTMOD = 30;
 // Incrementar esta versión fuerza una revisión única de fichas ya registradas.
-const PRODUCT_SCAN_VERSION = 2;
+const PRODUCT_SCAN_VERSION = 3;
 
 function normalizePath(value) {
   try {
@@ -188,8 +190,8 @@ function enqueueProduct(store, meta, priority) {
 
 async function scanProduct(item, previous) {
   const html = await fetchText(item.url, "text/html,*/*;q=0.8");
-  const match = /<!--\s*SAGER_LANZAMIENTO:(\d{4}-\d{2})\s*-->/.exec(html);
-  const marker = match ? match[1] : null;
+  const marker = extractLaunchMarkerFromSkus(html);
+
   const record = {
     ...(previous && typeof previous === "object" ? previous : {}),
     path: item.path,
@@ -248,7 +250,7 @@ async function runScan(env) {
     // No forzar un reescaneo masivo solo por instalar una versión nueva del
     // Worker. Los registros históricos válidos se revisan por lastmod o por
     // antigüedad; los registros nuevos reciben PRODUCT_SCAN_VERSION.
-    const needsVersionRescan = !previous || previous.scanVersion == null;
+    const needsVersionRescan = !previous || previous.scanVersion !== PRODUCT_SCAN_VERSION;
     const changed = needsVersionRescan || (meta.lastmod && meta.lastmod !== previous.lastmod) || oldWithoutLastmod;
     if (changed) enqueueProduct(store, meta, !!meta.lastmod && !!previous);
   }
