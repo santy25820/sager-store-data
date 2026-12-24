@@ -121,13 +121,13 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
 }
 
 export function resolveLaunchLifecycle(launchMonth, currentMonth, expiredLaunchMonth = null) {
-  if (!/^\\d{4}-(0[1-9]|1[0-2])$/.test(launchMonth || "")) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(launchMonth || "")) {
     return { status: "pending", expiredLaunchMonth: expiredLaunchMonth || null };
   }
   if (expiredLaunchMonth === launchMonth) {
     return { status: "expired", expiredLaunchMonth };
   }
-  const match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(launchMonth);
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(launchMonth);
   const launchIndex = Number(match[1]) * 12 + Number(match[2]) - 1;
   if (currentMonth - launchIndex >= 2) {
     return { status: "expired", expiredLaunchMonth: launchMonth };
