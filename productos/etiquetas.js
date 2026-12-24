@@ -9,6 +9,12 @@
   var BASE = scriptUrl.slice(0, scriptUrl.lastIndexOf("productos/"));
   var products = Object.create(null);
   var agotados = Object.create(null);
+  var catalogReady = false;
+  var skuFallbackPromises = Object.create(null);
+  var skuFallbackMonths = Object.create(null);
+  var skuFallbackQueue = [];
+  var activeSkuFallbackRequests = 0;
+  var MAX_SKU_FALLBACK_REQUESTS = 4;
   var MONTHS = [
     "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
     "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
@@ -111,6 +117,69 @@
     var label = labelForProduct(product, null, path);
     if (getComputedStyle(container).position === "static") container.style.position = "relative";
     paint(container, label, "card");
+
+    // Respaldo manual: si el Worker no aporta etiqueta ni conflicto, leer el SKU especial
+    // de la ficha pública para que la misma etiqueta aparezca también en las tarjetas.
+    var hasWorkerDecision = product && (
+      product.needsReview ||
+      product.launchMonth ||
+      (product.retirement && product.retirement.detected)
+    );
+    if (!catalogReady || agotados[path] || label || hasWorkerDecision) return;
+    fetchSkuFallbackMonth(path).then(function (fallbackMonth) {
+      if (!card.isConnected || !container.isConnected) return;
+      var currentProduct = products[path] || null;
+      var currentLabel = labelForProduct(currentProduct, fallbackMonth, path);
+      paint(container, currentLabel, "card");
+    });
+  }
+
+  function fetchSkuFallbackMonth(path) {
+    if (Object.prototype.hasOwnProperty.call(skuFallbackMonths, path)) {
+      return Promise.resolve(skuFallbackMonths[path]);
+    }
+    if (skuFallbackPromises[path]) return skuFallbackPromises[path];
+
+    skuFallbackPromises[path] = new Promise(function (resolve) {
+      skuFallbackQueue.push({
+        path: path,
+        resolve: function (value) {
+          skuFallbackMonths[path] = value;
+          resolve(value);
+        }
+      });
+      drainSkuFallbackQueue();
+    });
+    return skuFallbackPromises[path];
+  }
+
+  function drainSkuFallbackQueue() {
+    while (activeSkuFallbackRequests < MAX_SKU_FALLBACK_REQUESTS && skuFallbackQueue.length) {
+      (function (task) {
+        activeSkuFallbackRequests += 1;
+        fetch(task.path, {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-cache"
+        }).then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        }).then(function (html) {
+          var page = new DOMParser().parseFromString(html, "text/html");
+          var sku = page.querySelector(".js-product-sku");
+          var value = sku ? sku.textContent.trim() : "";
+          var match = /^SAGER-LANZAMIENTO:(\\d{4}-(?:0[1-9]|1[0-2]))$/.exec(value);
+          task.resolve(match ? match[1] : null);
+        }).catch(function (error) {
+          console.warn("SAGER | No se pudo leer el SKU de respaldo de " + task.path, error);
+          task.resolve(null);
+        }).finally(function () {
+          delete skuFallbackPromises[task.path];
+          activeSkuFallbackRequests -= 1;
+          drainSkuFallbackQueue();
+        });
+      })(skuFallbackQueue.shift());
+    }
   }
 
   function applyWithin(root) {
@@ -170,6 +239,7 @@
       if (results[1].status === "rejected") {
         console.warn("SAGER | No se pudo consultar la lista de agotados.", results[1].reason);
       }
+      catalogReady = true;
       applyWithin(document);
     });
   }
