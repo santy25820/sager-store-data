@@ -172,12 +172,12 @@ export function parseLegoLastChancePage(html, url) {
   // LEGO muestra el contador como "Mostrando 20 de 62" y el texto
   // "62 productos" puede aparecer en otro elemento, sin formar parte del contador.
   // También admitimos el formato de rango "Showing 1-20 of 62".
-  const countMatch = /(?:showing|mostrando)\\s+(?:(\\d+)\\s*[-–]\\s*(\\d+)|(\\d+))\\s+(?:of|de)\\s+([\\d,.]+)/i.exec(plain);
+  const countMatch = /(?:showing|mostrando)\s+(?:(\d+)\s*[-–]\s*(\d+)|(\d+))\s+(?:of|de)\s+([\d,.]+)/i.exec(plain);
   const loadedCount = countMatch
-    ? Number((countMatch[2] || countMatch[3]).replace(/[.,\\s]/g, ""))
+    ? Number((countMatch[2] || countMatch[3]).replace(/[.,\s]/g, ""))
     : extractCategoryProductLinks(source, url).length;
-  const totalCount = countMatch ? Number(countMatch[4].replace(/[.,\\s]/g, "")) : null;
-  const loadMore = /\\bload more\\b|\\bcargar más\\b/i.test(plain);
+  const totalCount = countMatch ? Number(countMatch[4].replace(/[.,\s]/g, "")) : null;
+  const loadMore = /\bload more\b|\bcargar más\b/i.test(plain);
   const needsPagination = Boolean(totalCount !== null && loadedCount < totalCount);
   let nextPageUrl = null;
   if (needsPagination && url) {
