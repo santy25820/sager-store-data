@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   parseLegoProductPage,
   parseLegoLastChancePage,
+  fetchLegoLastChanceProducts,
   mergeRetirementDetection,
   resolveMutuallyExclusiveStatus
 } from "./lego-source.mjs";
@@ -63,6 +64,28 @@ const categoryPageTwo = parseLegoLastChancePage(lastChanceHtml, "https://www.leg
 assert.equal(categoryPageTwo.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=3");
 assert.equal(category.paginationUrls.length, 1);
 assert.match(category.paginationUrls[0], /offset=20/);
+
+const pageCounts = [20, 44, 62];
+const requestedUrls = [];
+const fullCategory = await fetchLegoLastChanceProducts({
+  url: "https://www.lego.com/en-us/categories/last-chance-to-buy",
+  fetchImpl: async (url) => {
+    requestedUrls.push(url);
+    const count = pageCounts[requestedUrls.length - 1];
+    return {
+      ok: true,
+      status: 200,
+      text: async () => lastChanceHtml.replace("Mostrando 2 de 62 productos", `Mostrando ${count} de 62 productos`)
+    };
+  }
+});
+assert.equal(fullCategory.complete, true);
+assert.equal(fullCategory.pagesFetched, 3);
+assert.equal(fullCategory.loadedCount, 62);
+assert.equal(fullCategory.totalCount, 62);
+assert.equal(fullCategory.products.length, 2);
+assert.equal(requestedUrls[1], "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
+assert.equal(requestedUrls[2], "https://www.lego.com/en-us/categories/last-chance-to-buy?page=3");
 
 const sticky = mergeRetirementDetection(
   { retirement: { detected: true, detectedAt: "2026-12-20T00:00:00.000Z", sourceUrl: "old" } },
