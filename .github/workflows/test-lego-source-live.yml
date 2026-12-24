@@ -91,6 +91,13 @@ jobs:
               maxPages: 20,
               fetchImpl: fetchLive
             });
+
+            const firstPageResponse = await fetchLive("https://www.lego.com/en-us/categories/new-sets-and-products?page=1");
+            const firstPageHtml = await firstPageResponse.text();
+            const promoIndex = firstPageHtml.indexOf("/product/sagrada-familia-21065");
+            console.log("FIRST_PAGE_21065_CONTEXT=" + JSON.stringify(
+              promoIndex >= 0 ? firstPageHtml.slice(Math.max(0, promoIndex - 1800), promoIndex + 3200) : "not-found"
+            ));
             const targetSets = ["11391", "11392"];
             const preorderResults = targetSets.map((setNumber) => {
               const product = launchCatalog.products.find((item) => item.setNumber === setNumber);
