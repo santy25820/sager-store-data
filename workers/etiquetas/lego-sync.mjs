@@ -73,7 +73,12 @@ export function mergeLegoSourceData(previousProducts, catalog, preorderProducts,
       ? preorder.launchMonth
       : (previous.launchMonth || null);
     const checkedDate = new Date(checkedAt || Date.now());
-    const currentMonth = checkedDate.getUTCFullYear() * 12 + checkedDate.getUTCMonth();
+    const monthParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Guayaquil", year: "numeric", month: "2-digit"
+    }).formatToParts(checkedDate);
+    const currentYear = Number(monthParts.find((part) => part.type === "year").value);
+    const currentMonthNumber = Number(monthParts.find((part) => part.type === "month").value);
+    const currentMonth = currentYear * 12 + currentMonthNumber - 1;
     const lifecycle = confirmedLaunchMonth
       ? resolveLaunchLifecycle(confirmedLaunchMonth, currentMonth, previous.expiredLaunchMonth || null)
       : {
