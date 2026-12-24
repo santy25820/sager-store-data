@@ -47,12 +47,12 @@ const lastChanceHtml = `
   <main>
     <p>Showing 2 of 62 Products</p>
     <article><a href="/en-us/product/flower-arrangement-10314">Flower Arrangement</a><span>Retiring soon</span></article>
-    <article><a href="/en-us/product/decorative-easter-egg-408 egg">Decorative Easter Egg</a><span>Retiring soon</span></article>
+    <article><a href="/en-us/product/decorative-easter-egg-40812">Decorative Easter Egg</a><span>Retiring soon</span></article>
     <a href="?offset=20">Next</a>
     <button data-next-url="/en-us/categories/last-chance-to-buy?offset=20">Load More</button>
   </main>`;
 const category = parseLegoLastChancePage(lastChanceHtml, "https://www.lego.com/en-us/categories/last-chance-to-buy");
-assert.deepEqual(category.products.map((item) => item.setNumber), ["10314"]);
+assert.deepEqual(category.products.map((item) => item.setNumber), ["10314", "40812"]);
 assert.equal(category.loadedCount, 2);
 assert.equal(category.totalCount, 62);
 assert.equal(category.hasLoadMore, true);
