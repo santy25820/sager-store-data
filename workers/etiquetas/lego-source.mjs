@@ -1,5 +1,5 @@
 const LEGO_ORIGIN = "https://www.lego.com";
-const PRODUCT_PATH = /^\\/[^/]+\\/product\\/[^/]*?(\\d{4,8})\\/?$/i;
+const PRODUCT_PATH = /^\/[^/]+\/product\/[^/]*?(\d{4,8})\/?$/i;
 const MONTHS_ES = {
   enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6,
   julio: 7, agosto: 8, septiembre: 9, setiembre: 9,
@@ -21,10 +21,10 @@ function decodeHtml(value) {
 }
 
 function textFromHtml(value) {
-  return decodeHtml(String(value || "").replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+  return decodeHtml(String(value || "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " "))
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -35,7 +35,7 @@ function monthKey(year, month) {
 
 function parseAvailabilityDate(value) {
   const text = textFromHtml(value).toLowerCase();
-  let match = /\\b(\\d{1,2})\\s+de\\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\\s+de\\s+(\\d{4})\\b/i.exec(text);
+  let match = /\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})\b/i.exec(text);
   if (match) {
     const day = Number(match[1]);
     const month = MONTHS_ES[match[2]];
@@ -43,7 +43,7 @@ function parseAvailabilityDate(value) {
     if (day >= 1 && day <= 31) return { date: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"), launchMonth: monthKey(year, month) };
   }
 
-  match = /\\b(january|february|march|april|may|june|july|august|september|october|november|december)\\s+(\\d{1,2}),?\\s+(\\d{4})\\b/i.exec(text);
+  match = /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})\b/i.exec(text);
   if (match) {
     const month = MONTHS_EN[match[1]];
     const day = Number(match[2]);
@@ -51,7 +51,7 @@ function parseAvailabilityDate(value) {
     if (day >= 1 && day <= 31) return { date: year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0"), launchMonth: monthKey(year, month) };
   }
 
-  match = /\\b(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])\\b/.exec(text);
+  match = /\b(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/.exec(text);
   if (match) return { date: match[0], launchMonth: match[1] + "-" + match[2] };
   return { date: null, launchMonth: null };
 }
@@ -70,8 +70,8 @@ function extractSetNumberFromUrl(value) {
 function extractAvailabilityText(html) {
   const source = String(html || "");
   const selectors = [
-    /<[^>]*data-test=["']product-overview-availability["'][^>]*>([\\s\\S]*?)<\\/[^>]+>/i,
-    /<[^>]*data-testid=["']product-overview-availability["'][^>]*>([\\s\\S]*?)<\\/[^>]+>/i
+    /<[^>]*data-test=["']product-overview-availability["'][^>]*>([\s\S]*?)<\/[^>]+>/i,
+    /<[^>]*data-testid=["']product-overview-availability["'][^>]*>([\s\S]*?)<\/[^>]+>/i
   ];
   for (const pattern of selectors) {
     const match = pattern.exec(source);
@@ -87,7 +87,7 @@ export function parseLegoProductPage(html, url) {
   const setNumber = extractSetNumberFromUrl(url);
   const availabilityText = extractAvailabilityText(html);
   const normalized = availabilityText.toLowerCase();
-  const isPreorder = /\\breservar\\b|\\bpróximamente\\b|\\bcoming soon\\b|\\bpre[- ]order\\b/.test(normalized);
+  const isPreorder = /\breservar\b|\bpróximamente\b|\bcoming soon\b|\bpre[- ]order\b/.test(normalized);
   const parsedDate = parseAvailabilityDate(availabilityText);
 
   return {
@@ -101,16 +101,16 @@ export function parseLegoProductPage(html, url) {
 }
 
 function extractAttribute(tag, name) {
-  const pattern = new RegExp("\\b" + name + "\\s*=\\s*([\\"'])(.*?)\\1", "i");
+  const pattern = new RegExp("\\b" + name + "\\s*=\\s*(['"])(.*?)\\1", "i");
   const match = pattern.exec(tag);
   return match ? decodeHtml(match[2]) : null;
 }
 
 function extractCategoryProductLinks(html, baseUrl) {
   const found = new Map();
-  const anchors = String(html || "").match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+  const anchors = String(html || "").match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
   for (const anchor of anchors) {
-    const opening = /^<a\\b[^>]*>/i.exec(anchor);
+    const opening = /^<a\b[^>]*>/i.exec(anchor);
     if (!opening) continue;
     const href = extractAttribute(opening[0], "href");
     if (!href) continue;
@@ -128,9 +128,9 @@ function extractCategoryProductLinks(html, baseUrl) {
 function extractPaginationUrls(html, baseUrl) {
   const found = new Set();
   const source = String(html || "");
-  const anchors = source.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+  const anchors = source.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
   for (const anchor of anchors) {
-    const opening = /^<a\\b[^>]*>/i.exec(anchor);
+    const opening = /^<a\b[^>]*>/i.exec(anchor);
     if (!opening) continue;
     const href = extractAttribute(opening[0], "href");
     if (!href) continue;
@@ -142,7 +142,7 @@ function extractPaginationUrls(html, baseUrl) {
     }
   }
 
-  const buttons = source.match(/<button\\b[^>]*>/gi) || [];
+  const buttons = source.match(/<button\b[^>]*>/gi) || [];
   for (const button of buttons) {
     for (const attr of ["data-url", "data-href", "data-next-url"]) {
       const value = extractAttribute(button, attr);
@@ -159,9 +159,9 @@ function extractPaginationUrls(html, baseUrl) {
 export function parseLegoLastChancePage(html, url) {
   const source = String(html || "");
   const plain = textFromHtml(source);
-  const totalMatch = /(?:showing\\s+\\d+\\s+of\\s+|mostrando\\s+\\d+\\s+de\\s+)(\\d+)\\s+(?:products?|productos)/i.exec(plain);
-  const currentMatch = /(?:showing|mostrando)\\s+(\\d+)\\s+of\\s+\\d+\\s+products?/i.exec(plain);
-  const loadMore = /\\bload more\\b|\\bcargar más\\b/i.test(plain);
+  const totalMatch = /(?:showing\s+\d+\s+of\s+|mostrando\s+\d+\s+de\s+)(\d+)\s+(?:products?|productos)/i.exec(plain);
+  const currentMatch = /(?:showing|mostrando)\s+(\d+)\s+of\s+\d+\s+products?/i.exec(plain);
+  const loadMore = /\bload more\b|\bcargar más\b/i.test(plain);
   return {
     products: extractCategoryProductLinks(source, url),
     paginationUrls: extractPaginationUrls(source, url),
