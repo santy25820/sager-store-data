@@ -46,7 +46,8 @@ assert.equal(noDate.needsReview, true);
 
 const lastChanceHtml = `
   <main>
-    <p>Mostrando 2 de 62 productos</p>
+    <p>62 productos</p>
+    <p>Mostrando 2 de 62</p>
     <article><a href="/en-us/product/flower-arrangement-10314">Flower Arrangement</a><span>Retiring soon</span></article>
     <article><a href="/en-us/product/decorative-easter-egg-40812">Decorative Easter Egg</a><span>Retiring soon</span></article>
     <article><a href="/en-us/product/example-exclusive-60444">Example Exclusive</a><span>Exclusives</span></article>
@@ -60,6 +61,14 @@ assert.equal(category.totalCount, 62);
 assert.equal(category.hasLoadMore, true);
 assert.equal(category.needsPagination, true);
 assert.equal(category.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
+const rangeCounter = parseLegoLastChancePage(
+  lastChanceHtml.replace("Mostrando 2 de 62", "Showing 1-20 of 62"),
+  "https://www.lego.com/en-us/categories/last-chance-to-buy"
+);
+assert.equal(rangeCounter.loadedCount, 20);
+assert.equal(rangeCounter.totalCount, 62);
+assert.equal(rangeCounter.needsPagination, true);
+
 const categoryPageTwo = parseLegoLastChancePage(lastChanceHtml, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=2");
 assert.equal(categoryPageTwo.nextPageUrl, "https://www.lego.com/en-us/categories/last-chance-to-buy?page=3");
 assert.equal(category.paginationUrls.length, 1);
@@ -75,7 +84,7 @@ const fullCategory = await fetchLegoLastChanceProducts({
     return {
       ok: true,
       status: 200,
-      text: async () => lastChanceHtml.replace("Mostrando 2 de 62 productos", `Mostrando ${count} de 62 productos`)
+      text: async () => lastChanceHtml.replace("Mostrando 2 de 62", `Mostrando ${count} de 62`)
     };
   }
 });
