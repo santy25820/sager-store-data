@@ -11,6 +11,17 @@ const catalog = {
 };
 
 const launchIndex = 2027 * 12;
+// 2027-01-01 02:00 UTC todavía es 31 de diciembre en Ecuador.
+// El cambio de ciclo debe ocurrir según America/Guayaquil.
+const ecuadorMonthIndex = (value) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Guayaquil", year: "numeric", month: "2-digit"
+  }).formatToParts(new Date(value));
+  return Number(parts.find((part) => part.type === "year").value) * 12 +
+    Number(parts.find((part) => part.type === "month").value) - 1;
+};
+assert.equal(ecuadorMonthIndex("2027-01-01T02:00:00.000Z"), 2026 * 12 + 11);
+assert.equal(ecuadorMonthIndex("2027-01-01T05:00:00.000Z"), 2027 * 12);
 assert.equal(resolveLaunchLifecycle("2027-01", launchIndex - 1).status, "active");
 assert.equal(resolveLaunchLifecycle("2027-01", launchIndex).status, "active");
 assert.equal(resolveLaunchLifecycle("2027-01", launchIndex + 1).status, "active");
