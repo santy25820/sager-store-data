@@ -539,25 +539,21 @@
     applyShippingCostNotice();
 
     var path = getPathKey(window.location.pathname);
-    var product = products && path ? products[path] : null;
-    var launchMonth = product && product.launchMonth
-      ? product.launchMonth
-      : launchMonthFromCurrentProduct();
+    // En la ficha individual, solo el marcador presente en el SKU publicado
+    // autoriza sustituir ese campo. El catálogo remoto no debe borrar un SKU
+    // normal si sus datos quedaron temporalmente desfasados.
+    var skuLaunchMonth = launchMonthFromCurrentProduct();
 
     var price = document.querySelector(".js-price-container.mb-4.mb-md-3");
     var sku = document.querySelector(".js-product-sku");
     var skuContainer = sku && sku.parentElement;
     var temporarilyOut = !!(path && AGOTADOS[path]);
 
-    // En fichas con marcador, sustituir el SKU técnico por la etiqueta en el
-    // mismo bloque donde Tienda Nube muestra el SKU. No exponer el marcador.
-    if (launchMonth && skuContainer) {
+    if (skuLaunchMonth && skuContainer) {
       skuContainer.textContent = "";
       skuContainer.hidden = false;
       skuContainer.classList.add("sager-launch-sku-host");
-      applyLabel(skuContainer, launchMonth, "sku", temporarilyOut);
-    } else if (price) {
-      applyLabel(price, launchMonth, "price", temporarilyOut);
+      applyLabel(skuContainer, skuLaunchMonth, "sku", temporarilyOut);
     }
   }
 
