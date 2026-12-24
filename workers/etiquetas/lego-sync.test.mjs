@@ -43,7 +43,7 @@ const expiredBySync = mergeLegoSourceData(
     { setNumber: "11391", launchStatus: "preventa", launchMonth: "2027-01", availabilityDate: "2027-01-04" }
   ],
   [],
-  "2027-03-01T00:00:00.000Z"
+  "2027-03-01T05:00:00.000Z"
 );
 assert.equal(
   expiredBySync.products["/productos/lego-icons-torre-del-reloj-modular-11391/"].status,
