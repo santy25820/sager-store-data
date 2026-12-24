@@ -57,6 +57,7 @@ assert.deepEqual(category.products.map((item) => item.setNumber), ["10314", "408
 assert.equal(category.loadedCount, 2);
 assert.equal(category.totalCount, 62);
 assert.equal(category.hasLoadMore, true);
+assert.equal(category.needsPagination, true);
 assert.equal(category.paginationUrls.length, 1);
 assert.match(category.paginationUrls[0], /offset=20/);
 
