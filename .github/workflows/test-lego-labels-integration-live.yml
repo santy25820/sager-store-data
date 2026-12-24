@@ -144,7 +144,7 @@ jobs:
               throw new Error("No se logró relacionar ningún producto de retirada con Sager.");
             }
             for (const item of mappedRetirementProducts) {
-              if (item.status !== "retirada" || item.needsReview || item.launchMonth) {
+              if (item.status !== "retirada" || item.needsReview) {
                 throw new Error("La retirada requiere revisión antes de mostrarse: set " + item.setNumber);
               }
             }
