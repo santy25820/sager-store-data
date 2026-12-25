@@ -14,6 +14,9 @@
   var selected = "";
   var selectedPriceRanges = [];
   var selectedProductTypes = [];
+  var typePages = Object.create(null);
+  var typeScanReady = false;
+  var listingContext = null;
   var PRODUCT_TYPES = [
     { id: "llaveros", label: "Llaveros" },
     { id: "etiquetas", label: "Etiquetas" },
@@ -109,10 +112,9 @@
     };
   }
 
-  function getProductType(card) {
-    var path = productPath(card);
+  function getProductTypeFromUrl(value) {
+    var path = normalizePath(value);
     if (!path) return null;
-
     var slug = path.split("/").filter(Boolean).pop() || "";
     try { slug = decodeURIComponent(slug); } catch (error) {}
     slug = slug.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -123,26 +125,190 @@
     if (/(^|-)mochila(s)?(-|$)/.test(slug)) return "mochilas";
     if (/(^|-)expositor(es)?(-|$)/.test(slug)) return "exhibidores";
     if (/(^|-)\d{5}(-|$)/.test(slug)) return "sets";
-
     return null;
+  }
+
+  function getProductType(card) {
+    var link = card.querySelector('a[href*="/productos/"]');
+    return link ? getProductTypeFromUrl(link.href) : null;
   }
 
   function getCards() {
     return Array.prototype.slice.call(document.querySelectorAll(".js-item-product"));
   }
 
+  function getListingContext() {
+    var current = new URL(window.location.href);
+    var pathMatch = /\/page\/(\d+)\/?$/i.exec(current.pathname);
+    var basePath = pathMatch
+      ? current.pathname.replace(/page\/\d+\/?$/i, "")
+      : current.pathname;
+    if (!basePath.endsWith("/")) basePath += "/";
+
+    var pageParam = ["page", "p"].find(function (key) {
+      return current.searchParams.has(key);
+    }) || null;
+    var currentPage = pathMatch ? Number(pathMatch[1]) :
+      (pageParam ? Math.max(1, Number(current.searchParams.get(pageParam)) || 1) : 1);
+
+    function stableParams(url) {
+      return Array.from(url.searchParams.entries())
+        .filter(function (entry) {
+          return !["page", "p", "sort", "sort_by", "order", "order_by"].includes(entry[0]);
+        })
+        .sort(function (a, b) {
+          return a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]);
+        })
+        .map(function (entry) {
+          return encodeURIComponent(entry[0]) + "=" + encodeURIComponent(entry[1]);
+        }).join("&");
+    }
+
+    return {
+      origin: current.origin,
+      basePath: basePath,
+      pageParam: pageParam,
+      currentPage: currentPage,
+      paramsKey: stableParams(current),
+      key: current.origin + basePath + "?" + stableParams(current),
+      pathPagination: !!pathMatch
+    };
+  }
+
+  function listingPageNumber(url) {
+    var match = /\/page\/(\d+)\/?$/i.exec(url.pathname);
+    if (match) return Math.max(1, Number(match[1]));
+    if (listingContext && listingContext.pageParam) {
+      return Math.max(1, Number(url.searchParams.get(listingContext.pageParam)) || 1);
+    }
+    return 1;
+  }
+
+  function isListingPageUrl(value) {
+    try {
+      var url = new URL(value, window.location.origin);
+      if (!listingContext || url.origin !== listingContext.origin) return false;
+      var path = url.pathname.replace(/\/page\/\d+\/?$/i, "");
+      if (!path.endsWith("/")) path += "/";
+      if (path !== listingContext.basePath) return false;
+
+      var params = Array.from(url.searchParams.entries())
+        .filter(function (entry) {
+          return !["page", "p", "sort", "sort_by", "order", "order_by"].includes(entry[0]);
+        })
+        .sort(function (a, b) {
+          return a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]);
+        })
+        .map(function (entry) {
+          return encodeURIComponent(entry[0]) + "=" + encodeURIComponent(entry[1]);
+        }).join("&");
+      return params === listingContext.paramsKey;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function buildListingPageUrl(page) {
+    var url = new URL(window.location.href);
+    url.pathname = listingContext.basePath;
+    url.searchParams.delete("page");
+    url.searchParams.delete("p");
+
+    if (page > 1) {
+      if (listingContext.pathPagination || !listingContext.pageParam) {
+        url.pathname = listingContext.basePath.replace(/\/$/, "") + "/page/" + page + "/";
+      } else {
+        url.searchParams.set(listingContext.pageParam, String(page));
+      }
+    }
+    return url.href;
+  }
+
+  function persistFilterState() {
+    if (!listingContext) return;
+    try {
+      var state = {
+        selected: selected,
+        selectedPriceRanges: selectedPriceRanges,
+        selectedProductTypes: selectedProductTypes,
+        savedAt: Date.now()
+      };
+      sessionStorage.setItem("sager-filter-state-v1:" + listingContext.key, JSON.stringify(state));
+    } catch (error) {}
+  }
+
+  function restoreFilterState() {
+    if (!listingContext) return;
+    try {
+      var raw = sessionStorage.getItem("sager-filter-state-v1:" + listingContext.key);
+      if (!raw) return;
+      var state = JSON.parse(raw);
+      if (!state || Date.now() - Number(state.savedAt || 0) > 2 * 60 * 60 * 1000) {
+        sessionStorage.removeItem("sager-filter-state-v1:" + listingContext.key);
+        return;
+      }
+      selected = typeof state.selected === "string" ? state.selected : "";
+      selectedPriceRanges = Array.isArray(state.selectedPriceRanges)
+        ? state.selectedPriceRanges.filter(function (id) {
+            return PRICE_RANGES.some(function (range) { return range.id === id; });
+          }) : [];
+      selectedProductTypes = Array.isArray(state.selectedProductTypes)
+        ? state.selectedProductTypes.filter(function (id) {
+            return PRODUCT_TYPES.some(function (type) { return type.id === id; });
+          }) : [];
+    } catch (error) {}
+  }
+
+  function updateTypeLocations() {
+    if (!panel) return;
+    var target = panel.querySelector(".sager-product-type-locations");
+    if (!target) return;
+    target.innerHTML = "";
+
+    selectedProductTypes.forEach(function (typeId) {
+      var type = PRODUCT_TYPES.find(function (item) { return item.id === typeId; });
+      var pages = typePages[typeId] || [];
+      if (!type || !pages.length) return;
+
+      var block = document.createElement("div");
+      block.className = "sager-product-type-location";
+      var message = document.createElement("p");
+      message.textContent = "Encontramos " + type.label.toLowerCase() + " en " +
+        (pages.length === 1 ? "la página " : "las páginas ") + pages.join(", ") + ".";
+      block.appendChild(message);
+
+      var links = document.createElement("div");
+      links.className = "sager-product-type-page-links";
+      pages.forEach(function (page) {
+        if (page === listingContext.currentPage) {
+          var current = document.createElement("span");
+          current.className = "sager-product-type-current-page";
+          current.textContent = "Página " + page + " (actual)";
+          links.appendChild(current);
+          return;
+        }
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "sager-filter-page-link";
+        button.setAttribute("data-page", String(page));
+        button.textContent = "Ir a página " + page;
+        links.appendChild(button);
+      });
+      block.appendChild(links);
+      target.appendChild(block);
+    });
+  }
+
   function updateProductTypeOptions(cards) {
     if (!panel) return;
 
-    var available = PRODUCT_TYPES.filter(function (type) {
-      return cards.some(function (card) {
-        return getProductType(card) === type.id;
-      });
-    });
-    var availableIds = available.map(function (type) { return type.id; });
-    selectedProductTypes = selectedProductTypes.filter(function (id) {
-      return availableIds.indexOf(id) !== -1;
-    });
+    var available = typeScanReady
+      ? PRODUCT_TYPES.filter(function (type) {
+          return Array.isArray(typePages[type.id]) && typePages[type.id].length > 0;
+        })
+      : PRODUCT_TYPES.filter(function (type) {
+          return cards.some(function (card) { return getProductType(card) === type.id; });
+        });
 
     var section = panel.querySelector(".sager-product-type-filter");
     var options = panel.querySelector(".sager-product-type-options");
@@ -159,14 +325,19 @@
 
     if (!sameOptions) {
       options.innerHTML = available.map(function (type) {
-        return '<label><input type="checkbox" name="sager-product-type" value="' +
-          type.id + '"> ' + type.label + '</label>';
+        var pages = typePages[type.id] || [];
+        var pageText = typeScanReady && pages.length
+          ? '<small class="sager-product-type-page-summary">Pág. ' + pages.join(", ") + '</small>'
+          : "";
+        return '<label><span><input type="checkbox" name="sager-product-type" value="' +
+          type.id + '> ' + type.label + '</span>' + pageText + '</label>';
       }).join("");
     }
 
     options.querySelectorAll('input[name="sager-product-type"]').forEach(function (input) {
       input.checked = selectedProductTypes.indexOf(input.value) !== -1;
     });
+    updateTypeLocations();
   }
 
   var originalCardOrder = new WeakMap();
@@ -269,6 +440,7 @@
           : "";
       }
     }
+    persistFilterState();
     applyFilter();
   }
 
@@ -310,6 +482,7 @@
           '<section class="sager-product-type-filter" aria-label="Tipo de producto" hidden>' +
             '<h3>Tipo de producto</h3>' +
             '<div class="sager-product-type-options"></div>' +
+            '<div class="sager-product-type-locations" aria-live="polite"></div>' +
           '</section>' +
           '<section class="sager-price-filter" aria-label="Precio">' +
             '<h3>Precio</h3>' +
@@ -334,6 +507,9 @@
         selected = "";
         selectedPriceRanges = [];
         selectedProductTypes = [];
+        if (listingContext) {
+          try { sessionStorage.removeItem("sager-filter-state-v1:" + listingContext.key); } catch (error) {}
+        }
         panel.querySelectorAll('input[name="sager-availability"]').forEach(function (input) {
           input.checked = input.value === "";
         });
@@ -351,6 +527,7 @@
         selectedPriceRanges = Array.prototype.slice.call(
           panel.querySelectorAll('input[name="sager-price-range"]:checked')
         ).map(function (input) { return input.value; });
+        persistFilterState();
         applyFilter();
       }
 
@@ -359,7 +536,17 @@
         selectedProductTypes = Array.prototype.slice.call(
           panel.querySelectorAll('input[name="sager-product-type"]:checked')
         ).map(function (input) { return input.value; });
+        persistFilterState();
         applyFilter();
+      }
+
+      var pageButton = event.target.closest(".sager-filter-page-link");
+      if (pageButton) {
+        var targetPage = Number(pageButton.getAttribute("data-page"));
+        if (Number.isInteger(targetPage) && targetPage > 0) {
+          persistFilterState();
+          window.location.assign(buildListingPageUrl(targetPage));
+        }
       }
 
       var input = event.target.closest('input[name="sager-availability"]');
@@ -438,11 +625,125 @@
       });
   }
 
+
+  function scanListingPages() {
+    if (!listingContext) return Promise.resolve();
+
+    var cacheKey = "sager-filter-types-v1:" + listingContext.key;
+    try {
+      var cached = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+      if (cached && Date.now() - Number(cached.savedAt || 0) < 15 * 60 * 1000 &&
+          cached.typePages && typeof cached.typePages === "object") {
+        typePages = cached.typePages;
+        typeScanReady = true;
+        updateProductTypeOptions(getCards());
+        return Promise.resolve();
+      }
+    } catch (error) {}
+
+    var queue = [new URL(window.location.href)];
+    var visited = Object.create(null);
+    var pageMap = Object.create(null);
+    var requestCount = 0;
+    var maxPages = 40;
+
+    function addCandidate(value) {
+      if (!isListingPageUrl(value)) return;
+      var url = new URL(value, window.location.origin);
+      var page = listingPageNumber(url);
+      if (page < 1 || visited[page] || queue.some(function (item) {
+        return listingPageNumber(item) === page;
+      })) return;
+      queue.push(url);
+    }
+
+    function inspectPage(doc, pageNumber) {
+      var pageTypes = Object.create(null);
+      Array.prototype.forEach.call(doc.querySelectorAll(".js-item-product"), function (card) {
+        var link = card.querySelector('a[href*="/productos/"]');
+        var type = link ? getProductTypeFromUrl(link.href) : null;
+        if (type) pageTypes[type] = true;
+      });
+      Object.keys(pageTypes).forEach(function (type) {
+        if (!Array.isArray(pageMap[type])) pageMap[type] = [];
+        pageMap[type].push(pageNumber);
+      });
+
+      Array.prototype.forEach.call(doc.querySelectorAll("a[href]"), function (link) {
+        if (isListingPageUrl(link.href)) addCandidate(link.href);
+      });
+    }
+
+    function next() {
+      if (!queue.length || requestCount >= maxPages) {
+        Object.keys(pageMap).forEach(function (type) {
+          pageMap[type].sort(function (a, b) { return a - b; });
+        });
+        typePages = pageMap;
+        typeScanReady = true;
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({
+            savedAt: Date.now(),
+            typePages: typePages
+          }));
+        } catch (error) {}
+        updateProductTypeOptions(getCards());
+        applyFilter();
+        var status = panel && panel.querySelector(".sager-filter-status");
+        if (status) {
+          status.textContent = requestCount >= maxPages
+            ? "Se revisaron las primeras " + maxPages + " páginas para localizar productos."
+            : "Revisión de páginas completada.";
+        }
+        return Promise.resolve();
+      }
+
+      var url = queue.shift();
+      var pageNumber = listingPageNumber(url);
+      if (visited[pageNumber]) return next();
+      visited[pageNumber] = true;
+      requestCount += 1;
+
+      if (url.href === window.location.href) {
+        inspectPage(document, pageNumber);
+        return next();
+      }
+
+      return fetch(url.href, { credentials: "same-origin", cache: "force-cache" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          inspectPage(doc, pageNumber);
+        })
+        .catch(function (error) {
+          console.warn("SAGER | No se pudo revisar la página " + pageNumber + ".", error);
+        })
+        .then(next);
+    }
+
+    var status = panel && panel.querySelector(".sager-filter-status");
+    if (status) status.textContent = "Revisando las páginas de esta categoría…";
+    return next();
+  }
+
   function start() {
     if (!document.querySelector(".js-category-controls") ||
         !document.querySelector(".js-item-product")) return;
 
+    listingContext = getListingContext();
+    restoreFilterState();
     installButtons();
+    if (panel) {
+      panel.querySelectorAll('input[name="sager-availability"]').forEach(function (input) {
+        input.checked = input.value === selected;
+      });
+      panel.querySelectorAll('input[name="sager-price-range"]').forEach(function (input) {
+        input.checked = selectedPriceRanges.indexOf(input.value) !== -1;
+      });
+    }
     function nodeHasProductCard(node) {
       if (!node || node.nodeType !== 1) return false;
       return node.matches(".js-item-product") || !!node.querySelector(".js-item-product");
@@ -482,6 +783,7 @@
       if (status && (!catalogReady || !agotadosReady)) {
         status.textContent = "No se pudo verificar toda la disponibilidad. Intenta recargar la página.";
       }
+      scanListingPages();
     });
   }
 
