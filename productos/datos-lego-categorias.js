@@ -334,28 +334,9 @@
     old.setAttribute("aria-label", label);
   }
 
-  function applyStatusLabel(card) {
-    if (!card || !card.matches || !card.matches(".js-item-product")) return;
-    var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
-    if (!link) return;
-    var path = normalizeProductPath(link.href);
-    if (!path) return;
-    var image = link.querySelector("img");
-    var container = image && image.closest(
-      ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
-    );
-    if (!container || !card.contains(container)) return;
-    if (getComputedStyle(container).position === "static") {
-      container.style.position = "relative";
-    }
-    loadAgotados().then(function () {
-      return fetchLaunchMonth(path);
-    }).then(function (launchMonth) {
-      // No tocar el DOM de la ficha individual: este módulo solo se carga en listados.
-      if (!card.isConnected || !container.isConnected) return;
-      renderStatusLabel(container, launchMonth, path);
-    });
-  }
+  // Las etiquetas de estado se gestionan exclusivamente desde productos/etiquetas.js
+  // con el catálogo central del Worker; se desactiva el extractor HTML anterior.
+  function applyStatusLabel() {}
 
   function applyStatusLabelsWithin(root) {
     if (!root || !root.querySelectorAll) return;

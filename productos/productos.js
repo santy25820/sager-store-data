@@ -404,34 +404,9 @@
     return match ? match[1] : null;
   }
 
-  function applyLabel(container, launchMonth, placement, temporarilyOut) {
-    if (!container) return;
-    var label = temporarilyOut ? "AGOTADO TEMPORALMENTE" : labelFor(launchMonth);
-    var statusClass = temporarilyOut
-      ? "sager-product-label--agotado"
-      : (label && label.indexOf("PREVENTA") === 0
-        ? "sager-product-label--preventa"
-        : "sager-product-label--novedad");
-    var old = container.querySelector(":scope > .sager-product-label");
-
-    if (!label) {
-      if (old) old.remove();
-      return;
-    }
-
-    if (!old) {
-      old = document.createElement("span");
-      old.className = "sager-product-label sager-product-label--" + placement + " " + statusClass;
-      container.appendChild(old);
-    }
-
-    if (old.textContent !== label) old.textContent = label;
-    var className = "sager-product-label sager-product-label--" + placement + " " + statusClass;
-    if (old.className !== className) old.className = className;
-    if (old.getAttribute("aria-label") !== label) {
-      old.setAttribute("aria-label", label);
-    }
-  }
+  // Las etiquetas de estado ahora las gestiona exclusivamente productos/etiquetas.js
+  // mediante el catálogo del Worker. Esta función queda inactiva para evitar duplicados.
+  function applyLabel() {}
 
   function applyAvailabilityNotice() {
     var stock = document.querySelector(
