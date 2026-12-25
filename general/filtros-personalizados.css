@@ -172,6 +172,49 @@ html.sager-filter-panel-open body { overflow: hidden; }
   .sager-filter-content { padding: 16px; }
 }
 
+/* Filtro dinámico de tipo de producto */
+.sager-product-type-filter {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(217, 222, 219, .28);
+}
+
+.sager-product-type-filter[hidden] { display: none !important; }
+
+.sager-product-type-filter h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.sager-product-type-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.sager-product-type-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(217, 222, 219, .16);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sager-product-type-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #fff;
+}
+
 /* Filtro de precio por rangos */
 .sager-price-filter {
   margin-top: 26px;
