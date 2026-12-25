@@ -149,13 +149,24 @@
     if (!section || !options) return;
 
     section.hidden = available.length === 0;
-    var html = available.map(function (type) {
-      var checked = selectedProductTypes.indexOf(type.id) !== -1 ? " checked" : "";
-      return '<label><input type="checkbox" name="sager-product-type" value="' +
-        type.id + '"' + checked + '> ' + type.label + '</label>';
-    }).join("");
+    var existingInputs = Array.prototype.slice.call(
+      options.querySelectorAll('input[name="sager-product-type"]')
+    );
+    var sameOptions = existingInputs.length === available.length &&
+      existingInputs.every(function (input, index) {
+        return input.value === available[index].id;
+      });
 
-    if (options.innerHTML !== html) options.innerHTML = html;
+    if (!sameOptions) {
+      options.innerHTML = available.map(function (type) {
+        return '<label><input type="checkbox" name="sager-product-type" value="' +
+          type.id + '"> ' + type.label + '</label>';
+      }).join("");
+    }
+
+    options.querySelectorAll('input[name="sager-product-type"]').forEach(function (input) {
+      input.checked = selectedProductTypes.indexOf(input.value) !== -1;
+    });
   }
 
   var originalCardOrder = new WeakMap();
