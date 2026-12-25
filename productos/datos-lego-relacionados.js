@@ -348,7 +348,7 @@
   function applyCard(card) {
     if (!card || !card.matches || !card.matches(".js-item-product")) return;
     renderConsultPrice(card);
-    applyStatusLabel(card);
+    // Las etiquetas de estado pertenecen a productos/etiquetas.js; este módulo no debe borrarlas ni reemplazarlas.
     var number = productNumber(card);
     if (!number && catalogReady) number = findNumberByUrl(card);
     if (!number || !catalogReady) return;
