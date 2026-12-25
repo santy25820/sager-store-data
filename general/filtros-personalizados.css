@@ -1,0 +1,154 @@
+/* Sager Store | Filtros personalizados. Se integra con los controles nativos. */
+
+.js-category-controls .category-controls-container.sager-filter-actions {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: left !important;
+}
+
+.js-category-controls .sager-custom-filter-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid #d9dedb;
+  border-radius: 4px;
+  background: #292d30;
+  color: #fff;
+  font: 700 12px/1.2 inherit;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.js-category-controls .sager-custom-filter-button:hover,
+.js-category-controls .sager-custom-filter-button:focus-visible {
+  background: #3a4044;
+  border-color: #fff;
+  color: #fff;
+}
+
+.sager-filter-backdrop[hidden] { display: none !important; }
+
+.sager-filter-backdrop {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, .58);
+}
+
+.sager-filter-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  height: 100%;
+  overflow-y: auto;
+  background: #292d30;
+  color: #fff;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, .28);
+}
+
+.sager-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(217, 222, 219, .28);
+}
+
+.sager-filter-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sager-filter-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(217, 222, 219, .45);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.sager-filter-content { padding: 20px; }
+
+.sager-filter-content h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.sager-filter-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.sager-filter-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(217, 222, 219, .16);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sager-filter-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #fff;
+}
+
+.sager-filter-status,
+.sager-filter-count {
+  min-height: 18px;
+  margin: 12px 0 0;
+  color: #d9dedb;
+  font-size: 12px;
+}
+
+.sager-filter-reset {
+  min-height: 38px;
+  margin-top: 18px;
+  padding: 8px 14px;
+  border: 1px solid #d9dedb;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sager-filter-reset:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+html.sager-filter-panel-open,
+html.sager-filter-panel-open body { overflow: hidden; }
+
+.js-item-product.sager-filter-hidden { display: none !important; }
+
+@media (max-width: 480px) {
+  .js-category-controls .category-controls-container.sager-filter-actions { gap: 8px; }
+  .sager-filter-dialog { width: 100%; }
+  .sager-filter-content { padding: 16px; }
+}
