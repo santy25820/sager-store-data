@@ -1,0 +1,36 @@
+name: Validar etiqueta en productos similares
+on:
+  push:
+    branches:
+      - test-etiquetas-similares-playwright-20261224
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar-etiqueta-similares:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obtener código de la rama de prueba
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Playwright
+        run: npm install --no-save playwright
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Ejecutar prueba visual
+        run: |
+          mkdir -p artifacts
+          node tests/etiquetas-similares.playwright.cjs
+      - name: Guardar captura de la prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etiqueta-similares-21605
+          path: artifacts/
+          if-no-files-found: ignore
