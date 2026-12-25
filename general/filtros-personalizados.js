@@ -186,8 +186,9 @@
           '<section class="sager-price-filter" aria-label="Precio">' +
             '<h3>Precio</h3>' +
             '<div class="sager-price-options">' +
-              PRICE_RANGES.map(function (range) {' +
-                return `<label><input type="checkbox" name="sager-price-range" value="${range.id}"> ${range.label}</label>`;
+              PRICE_RANGES.map(function (range) {
+                return '<label><input type="checkbox" name="sager-price-range" value="' +
+                  range.id + '"> ' + range.label + '</label>';
               }).join("") +
             '</div>' +
           '</section>' +
