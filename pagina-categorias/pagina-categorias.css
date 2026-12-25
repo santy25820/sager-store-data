@@ -97,7 +97,7 @@
   aspect-ratio: 1.55 / 1;
   place-items: center;
   overflow: hidden;
-  border-radius: 8px 8px 0 0;
+  border-radius: 8px;
   background: #202020;
 }
 #sager-categories-page .sager-category-card__media img {
@@ -174,7 +174,7 @@
   }
   #sager-categories-page .sager-category-card__media {
     aspect-ratio: 1.25 / 1;
-    border-radius: 6px 6px 0 0;
+    border-radius: 6px;
   }
   #sager-categories-page .sager-category-card__title {
     min-height: 52px;
