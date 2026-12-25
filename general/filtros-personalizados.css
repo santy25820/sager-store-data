@@ -333,3 +333,19 @@ html.sager-filter-panel-open body { overflow: hidden; }
   color: #d9dedb;
   border-style: dashed;
 }
+
+
+/* Barra sticky: reutiliza la textura fija original del body::before.
+   La imagen se obtiene en JS para mantener la misma URL/version del tema. */
+.js-category-controls {
+  background-color: #000 !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+  background-attachment: fixed !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+}
+
+.js-category-controls .category-controls-container {
+  background: transparent !important;
+  background-image: none !important;
+}
