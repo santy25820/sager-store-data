@@ -10,22 +10,26 @@
 }
 
 .js-category-controls .sager-custom-filter-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  margin: 0;
-  padding: 9px 16px;
-  border: 1px solid #d9dedb;
-  border-radius: 4px;
-  background: #292d30;
-  color: #fff;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
+  display: inline-flex !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 16px !important;
+  border: 1px solid #d9dedb !important;
+  border-radius: 4px !important;
+  background: #292d30 !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: none !important;
   transition: background-color .18s ease, border-color .18s ease;
 }
 
