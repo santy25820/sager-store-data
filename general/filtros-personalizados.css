@@ -1,5 +1,11 @@
 /* Sager Store | Filtros personalizados. Se integra con los controles nativos. */
 
+/* Mantiene los controles en su lugar natural y los fija debajo del encabezado. */
+.js-category-controls {
+  top: var(--sager-category-controls-sticky-top, 190px) !important;
+  z-index: 90 !important;
+}
+
 .js-category-controls .category-controls-container.sager-filter-actions {
   display: flex !important;
   align-items: center;
