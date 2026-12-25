@@ -9,6 +9,18 @@
   text-align: left !important;
 }
 
+.js-category-controls a[data-component="filter-button"] {
+  display: inline-flex !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 16px !important;
+  line-height: 1.2 !important;
+}
+
 .js-category-controls .sager-custom-filter-button {
   display: inline-flex !important;
   box-sizing: border-box !important;
