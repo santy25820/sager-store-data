@@ -12,8 +12,14 @@
   var catalogReady = false;
   var agotadosReady = false;
   var selected = "";
-  var priceMin = null;
-  var priceMax = null;
+  var selectedPriceRanges = [];
+  var PRICE_RANGES = [
+    { id: "under-25", label: "Menos de $25", min: 0, max: 25 },
+    { id: "25-50", label: "$25 – $50", min: 25, max: 50 },
+    { id: "50-75", label: "$50 – $75", min: 50, max: 75 },
+    { id: "75-100", label: "$75 – $100", min: 75, max: 100 },
+    { id: "100-plus", label: "$100+", min: 100, max: Infinity }
+  ];
   var panel = null;
   var cardsRoot = null;
   var MONTHS_TZ = "America/Guayaquil";
@@ -105,11 +111,12 @@
       var visible = !selected || !!(data && data[selected]);
       if (selected === "disponible" && data && !data.ready) visible = false;
 
-      if (visible && (priceMin !== null || priceMax !== null)) {
+      if (visible && selectedPriceRanges.length) {
         var price = priceValue(card);
-        visible = price !== null &&
-          (priceMin === null || price >= priceMin) &&
-          (priceMax === null || price <= priceMax);
+        visible = price !== null && selectedPriceRanges.some(function (rangeId) {
+          var range = PRICE_RANGES.find(function (item) { return item.id === rangeId; });
+          return !!range && price >= range.min && price < range.max;
+        });
       }
       card.classList.toggle("sager-filter-hidden", !visible);
     });
@@ -120,7 +127,7 @@
     var count = panel && panel.querySelector(".sager-filter-count");
     if (!count) return;
     var visible = cards.filter(function (card) { return !card.classList.contains("sager-filter-hidden"); }).length;
-    var nextText = selected || priceMin !== null || priceMax !== null
+    var nextText = selected || selectedPriceRanges.length
       ? visible + " productos" : "";
     if (count.textContent !== nextText) count.textContent = nextText;
   }
@@ -178,12 +185,11 @@
           '</div>' +
           '<section class="sager-price-filter" aria-label="Precio">' +
             '<h3>Precio</h3>' +
-            '<div class="sager-price-fields">' +
-              '<label>Desde <span><input type="number" class="sager-price-min" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span></label>' +
-              '<label>Hasta <span><input type="number" class="sager-price-max" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></span></label>' +
+            '<div class="sager-price-options">' +
+              PRICE_RANGES.map(function (range) {' +
+                return `<label><input type="checkbox" name="sager-price-range" value="${range.id}"> ${range.label}</label>`;
+              }).join("") +
             '</div>' +
-            '<button type="button" class="sager-price-apply" disabled>Aplicar</button>' +
-            '<p class="sager-price-status" role="status"></p>' +
           '</section>' +
           '<p class="sager-filter-status" role="status"></p>' +
           '<p class="sager-filter-count" aria-live="polite"></p>' +
@@ -192,52 +198,26 @@
       '</div>';
     document.body.appendChild(panel);
 
-    panel.addEventListener("input", function (event) {
-      if (!event.target.matches(".sager-price-min, .sager-price-max")) return;
-      var minInput = panel.querySelector(".sager-price-min");
-      var maxInput = panel.querySelector(".sager-price-max");
-      var applyButton = panel.querySelector(".sager-price-apply");
-      applyButton.disabled = !minInput.value.trim() && !maxInput.value.trim() &&
-        priceMin === null && priceMax === null;
-    });
-
     panel.addEventListener("click", function (event) {
       if (event.target === panel || event.target.closest(".sager-filter-close")) closePanel();
 
       if (event.target.closest(".sager-filter-reset")) {
         selected = "";
-        priceMin = null;
-        priceMax = null;
+        selectedPriceRanges = [];
         panel.querySelectorAll('input[name="sager-availability"]').forEach(function (input) {
           input.checked = input.value === "";
         });
-        panel.querySelector(".sager-price-min").value = "";
-        panel.querySelector(".sager-price-max").value = "";
-        panel.querySelector(".sager-price-apply").disabled = true;
-        panel.querySelector(".sager-price-status").textContent = "";
+        panel.querySelectorAll('input[name="sager-price-range"]').forEach(function (input) {
+          input.checked = false;
+        });
         applyFilter();
       }
 
-      if (event.target.closest(".sager-price-apply")) {
-        var minRaw = panel.querySelector(".sager-price-min").value.trim();
-        var maxRaw = panel.querySelector(".sager-price-max").value.trim();
-        var min = minRaw === "" ? null : Number(minRaw);
-        var max = maxRaw === "" ? null : Number(maxRaw);
-        var priceStatus = panel.querySelector(".sager-price-status");
-
-        if ((min !== null && (!Number.isFinite(min) || min < 0)) ||
-            (max !== null && (!Number.isFinite(max) || max < 0))) {
-          priceStatus.textContent = "Introduce valores de precio válidos.";
-          return;
-        }
-        if (min !== null && max !== null && min > max) {
-          priceStatus.textContent = "El precio mínimo no puede superar al máximo.";
-          return;
-        }
-
-        priceMin = min;
-        priceMax = max;
-        priceStatus.textContent = "";
+      var priceInput = event.target.closest('input[name="sager-price-range"]');
+      if (priceInput) {
+        selectedPriceRanges = Array.prototype.slice.call(
+          panel.querySelectorAll('input[name="sager-price-range"]:checked')
+        ).map(function (input) { return input.value; });
         applyFilter();
       }
 
