@@ -197,7 +197,8 @@
       var minInput = panel.querySelector(".sager-price-min");
       var maxInput = panel.querySelector(".sager-price-max");
       var applyButton = panel.querySelector(".sager-price-apply");
-      applyButton.disabled = !minInput.value.trim() && !maxInput.value.trim();
+      applyButton.disabled = !minInput.value.trim() && !maxInput.value.trim() &&
+        priceMin === null && priceMax === null;
     });
 
     panel.addEventListener("click", function (event) {
