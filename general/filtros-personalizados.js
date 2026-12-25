@@ -16,6 +16,7 @@
   var selectedProductTypes = [];
   var typePages = Object.create(null);
   var typeScanReady = false;
+  var renderedTypeOptionsSignature = "";
   var listingContext = null;
   var PRODUCT_TYPES = [
     { id: "llaveros", label: "Llaveros" },
@@ -318,20 +319,20 @@
     var existingInputs = Array.prototype.slice.call(
       options.querySelectorAll('input[name="sager-product-type"]')
     );
-    var sameOptions = existingInputs.length === available.length &&
-      existingInputs.every(function (input, index) {
-        return input.value === available[index].id;
-      });
+    var optionsSignature = available.map(function (type) {
+      return type.id + ":" + (typePages[type.id] || []).join(",");
+    }).join("|");
 
-    if (!sameOptions) {
+    if (renderedTypeOptionsSignature !== optionsSignature) {
       options.innerHTML = available.map(function (type) {
         var pages = typePages[type.id] || [];
         var pageText = typeScanReady && pages.length
           ? '<small class="sager-product-type-page-summary">Pág. ' + pages.join(", ") + '</small>'
           : "";
         return '<label><span><input type="checkbox" name="sager-product-type" value="' +
-          type.id + '> ' + type.label + '</span>' + pageText + '</label>';
+          type.id + '"> ' + type.label + '</span>' + pageText + '</label>';
       }).join("");
+      renderedTypeOptionsSignature = optionsSignature;
     }
 
     options.querySelectorAll('input[name="sager-product-type"]').forEach(function (input) {
@@ -645,6 +646,7 @@
     var visited = Object.create(null);
     var pageMap = Object.create(null);
     var requestCount = 0;
+    var scanFailures = 0;
     var maxPages = 40;
 
     function addCandidate(value) {
@@ -691,9 +693,15 @@
         applyFilter();
         var status = panel && panel.querySelector(".sager-filter-status");
         if (status) {
-          status.textContent = requestCount >= maxPages
-            ? "Se revisaron las primeras " + maxPages + " páginas para localizar productos."
-            : "Revisión de páginas completada.";
+          if (!catalogReady || !agotadosReady) {
+            status.textContent = "No se pudo verificar toda la disponibilidad. Intenta recargar la página.";
+          } else if (scanFailures) {
+            status.textContent = "No se pudieron revisar todas las páginas. Se muestran los resultados encontrados.";
+          } else {
+            status.textContent = requestCount >= maxPages
+              ? "Se revisaron las primeras " + maxPages + " páginas para localizar productos."
+              : "Revisión de páginas completada.";
+          }
         }
         return Promise.resolve();
       }
@@ -719,6 +727,7 @@
           inspectPage(doc, pageNumber);
         })
         .catch(function (error) {
+          scanFailures += 1;
           console.warn("SAGER | No se pudo revisar la página " + pageNumber + ".", error);
         })
         .then(next);
