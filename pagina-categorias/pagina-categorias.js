@@ -6,6 +6,18 @@
   if (!root || root.dataset.sagerLoaded === "true") return;
   root.dataset.sagerLoaded = "true";
 
+  // El encabezado nativo «Categorías» no debe duplicar el H1 propio de esta página.
+  // Se elimina únicamente el bloque de título de la página central.
+  const nativePageHeader = document.querySelector('section.page-header[data-store="page-title"]');
+  const nativePageTitle = nativePageHeader?.querySelector("h1");
+  if (nativePageTitle && cleanHeaderText(nativePageTitle.textContent) === "categorías") {
+    nativePageHeader.remove();
+  }
+
+  function cleanHeaderText(value) {
+    return (value || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es");
+  }
+
   const BASE = window.location.origin;
   const CACHE_KEY = "sager-categories-page-v1";
   const CACHE_TTL = 30 * 60 * 1000;
