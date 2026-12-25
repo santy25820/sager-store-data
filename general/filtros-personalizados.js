@@ -13,6 +13,15 @@
   var agotadosReady = false;
   var selected = "";
   var selectedPriceRanges = [];
+  var selectedProductTypes = [];
+  var PRODUCT_TYPES = [
+    { id: "llaveros", label: "Llaveros" },
+    { id: "etiquetas", label: "Etiquetas" },
+    { id: "bolsas", label: "Bolsas" },
+    { id: "mochilas", label: "Mochilas" },
+    { id: "exhibidores", label: "Exhibidores" },
+    { id: "sets", label: "Sets" }
+  ];
   var PRICE_RANGES = [
     { id: "under-25", label: "Menos de $25", min: 0, max: 25 },
     { id: "25-50", label: "$25 – $50", min: 25, max: 50 },
@@ -100,8 +109,53 @@
     };
   }
 
+  function getProductType(card) {
+    var path = productPath(card);
+    if (!path) return null;
+
+    var slug = path.split("/").filter(Boolean).pop() || "";
+    try { slug = decodeURIComponent(slug); } catch (error) {}
+    slug = slug.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+
+    if (/(^|-)llavero(s)?(-|$)/.test(slug)) return "llaveros";
+    if (/(^|-)etiqueta(s)?(-|$)/.test(slug)) return "etiquetas";
+    if (/(^|-)bolsa(s)?(-|$)/.test(slug)) return "bolsas";
+    if (/(^|-)mochila(s)?(-|$)/.test(slug)) return "mochilas";
+    if (/(^|-)expositor(es)?(-|$)/.test(slug)) return "exhibidores";
+    if (/(^|-)\\d{5}(-|$)/.test(slug)) return "sets";
+
+    return null;
+  }
+
   function getCards() {
     return Array.prototype.slice.call(document.querySelectorAll(".js-item-product"));
+  }
+
+  function updateProductTypeOptions(cards) {
+    if (!panel) return;
+
+    var available = PRODUCT_TYPES.filter(function (type) {
+      return cards.some(function (card) {
+        return getProductType(card) === type.id;
+      });
+    });
+    var availableIds = available.map(function (type) { return type.id; });
+    selectedProductTypes = selectedProductTypes.filter(function (id) {
+      return availableIds.indexOf(id) !== -1;
+    });
+
+    var section = panel.querySelector(".sager-product-type-filter");
+    var options = panel.querySelector(".sager-product-type-options");
+    if (!section || !options) return;
+
+    section.hidden = available.length === 0;
+    var html = available.map(function (type) {
+      var checked = selectedProductTypes.indexOf(type.id) !== -1 ? " checked" : "";
+      return '<label><input type="checkbox" name="sager-product-type" value="' +
+        type.id + '"' + checked + '> ' + type.label + '</label>';
+    }).join("");
+
+    if (options.innerHTML !== html) options.innerHTML = html;
   }
 
   var originalCardOrder = new WeakMap();
@@ -160,10 +214,15 @@
   function applyFilter() {
     var cards = getCards();
     reorderCards(cards);
+    updateProductTypeOptions(cards);
     cards.forEach(function (card) {
       var data = classify(card);
       var visible = !selected || !!(data && data[selected]);
       if (selected === "disponible" && data && !data.ready) visible = false;
+
+      if (visible && selectedProductTypes.length) {
+        visible = selectedProductTypes.indexOf(getProductType(card)) !== -1;
+      }
 
       if (visible && selectedPriceRanges.length) {
         var price = priceValue(card);
@@ -181,7 +240,7 @@
     var count = panel && panel.querySelector(".sager-filter-count");
     if (!count) return;
     var visible = cards.filter(function (card) { return !card.classList.contains("sager-filter-hidden"); }).length;
-    var nextText = selected || selectedPriceRanges.length
+    var nextText = selected || selectedPriceRanges.length || selectedProductTypes.length
       ? visible + " productos" : "";
     if (count.textContent !== nextText) count.textContent = nextText;
   }
@@ -237,6 +296,10 @@
             '<label><input type="radio" name="sager-availability" value="agotado"> Agotado</label>' +
             '<label><input type="radio" name="sager-availability" value="retirada"> Próxima retirada</label>' +
           '</div>' +
+          '<section class="sager-product-type-filter" aria-label="Tipo de producto" hidden>' +
+            '<h3>Tipo de producto</h3>' +
+            '<div class="sager-product-type-options"></div>' +
+          '</section>' +
           '<section class="sager-price-filter" aria-label="Precio">' +
             '<h3>Precio</h3>' +
             '<div class="sager-price-options">' +
@@ -259,10 +322,14 @@
       if (event.target.closest(".sager-filter-reset")) {
         selected = "";
         selectedPriceRanges = [];
+        selectedProductTypes = [];
         panel.querySelectorAll('input[name="sager-availability"]').forEach(function (input) {
           input.checked = input.value === "";
         });
         panel.querySelectorAll('input[name="sager-price-range"]').forEach(function (input) {
+          input.checked = false;
+        });
+        panel.querySelectorAll('input[name="sager-product-type"]').forEach(function (input) {
           input.checked = false;
         });
         applyFilter();
@@ -272,6 +339,14 @@
       if (priceInput) {
         selectedPriceRanges = Array.prototype.slice.call(
           panel.querySelectorAll('input[name="sager-price-range"]:checked')
+        ).map(function (input) { return input.value; });
+        applyFilter();
+      }
+
+      var typeInput = event.target.closest('input[name="sager-product-type"]');
+      if (typeInput) {
+        selectedProductTypes = Array.prototype.slice.call(
+          panel.querySelectorAll('input[name="sager-product-type"]:checked')
         ).map(function (input) { return input.value; });
         applyFilter();
       }
