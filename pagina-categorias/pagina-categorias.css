@@ -94,7 +94,7 @@
 #sager-categories-page .sager-category-card__media {
   display: grid;
   width: 100%;
-  aspect-ratio: 1580 / 220;
+  aspect-ratio: 688 / 322;
   place-items: center;
   overflow: hidden;
   border-radius: 8px;
@@ -173,7 +173,7 @@
     border-radius: 7px;
   }
   #sager-categories-page .sager-category-card__media {
-    aspect-ratio: 1580 / 220;
+    aspect-ratio: 688 / 322;
     border-radius: 6px;
   }
   #sager-categories-page .sager-category-card__title {
