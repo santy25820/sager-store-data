@@ -153,9 +153,11 @@
       (pageParam ? Math.max(1, Number(current.searchParams.get(pageParam)) || 1) : 1);
 
     function stableParams(url) {
+      // La identidad del listado conserva la búsqueda, pero ignora parámetros
+      // de filtros/facetas nativos que Tienda Nube puede añadir al cambiar filtros.
       return Array.from(url.searchParams.entries())
         .filter(function (entry) {
-          return !["page", "p", "sort", "sort_by", "order", "order_by"].includes(entry[0]);
+          return ["q", "query", "s", "term", "buscar"].includes(entry[0].toLowerCase());
         })
         .sort(function (a, b) {
           return a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]);
@@ -195,7 +197,7 @@
 
       var params = Array.from(url.searchParams.entries())
         .filter(function (entry) {
-          return !["page", "p", "sort", "sort_by", "order", "order_by"].includes(entry[0]);
+          return ["q", "query", "s", "term", "buscar"].includes(entry[0].toLowerCase());
         })
         .sort(function (a, b) {
           return a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]);
@@ -772,6 +774,23 @@
         );
       });
     }
+
+    // Guardar antes de cualquier navegación: paginación y filtros nativos incluidos.
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link) return;
+      if (isListingPageUrl(link.href)) persistFilterState();
+    }, true);
+
+    document.addEventListener("change", function (event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      if (target.closest("#nav-filters, .js-filters, [data-component*='filter']")) {
+        persistFilterState();
+      }
+    }, true);
+
+    window.addEventListener("pagehide", persistFilterState);
 
     var observer = new MutationObserver(function (mutations) {
       var productsChanged = mutations.some(function (mutation) {
