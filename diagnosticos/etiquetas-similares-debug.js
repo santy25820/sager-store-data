@@ -113,7 +113,7 @@
     var link = card.querySelector('a.js-product-item-image-link-private[href*="/productos/"], a[href*="/productos/"]');
     if (!link) return;
     var path = normalizePath(link.href);
-    if (!path) return;
+    if (!path || path.indexOf("21605") === -1) return;
     var image = link.querySelector("img");
     var container = image && image.closest(
       ".js-product-item-image-container-private, .product-item-image-container, .item-image, .item-image-slider"
