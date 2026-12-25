@@ -95,7 +95,6 @@
       var data = classify(card);
       var visible = !selected || !!(data && data[selected]);
       if (selected === "disponible" && data && !data.ready) visible = false;
-      card.hidden = !visible;
       card.classList.toggle("sager-filter-hidden", !visible);
     });
     updateCount(cards);
@@ -104,7 +103,7 @@
   function updateCount(cards) {
     var count = panel && panel.querySelector(".sager-filter-count");
     if (!count) return;
-    var visible = cards.filter(function (card) { return !card.hidden; }).length;
+    var visible = cards.filter(function (card) { return !card.classList.contains("sager-filter-hidden"); }).length;
     count.textContent = selected ? visible + " productos" : "";
   }
 
