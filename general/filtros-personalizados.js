@@ -115,14 +115,14 @@
 
     var slug = path.split("/").filter(Boolean).pop() || "";
     try { slug = decodeURIComponent(slug); } catch (error) {}
-    slug = slug.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    slug = slug.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
     if (/(^|-)llavero(s)?(-|$)/.test(slug)) return "llaveros";
     if (/(^|-)etiqueta(s)?(-|$)/.test(slug)) return "etiquetas";
     if (/(^|-)bolsa(s)?(-|$)/.test(slug)) return "bolsas";
     if (/(^|-)mochila(s)?(-|$)/.test(slug)) return "mochilas";
     if (/(^|-)expositor(es)?(-|$)/.test(slug)) return "exhibidores";
-    if (/(^|-)\\d{5}(-|$)/.test(slug)) return "sets";
+    if (/(^|-)\d{5}(-|$)/.test(slug)) return "sets";
 
     return null;
   }
