@@ -15,7 +15,7 @@
   }
 
   function cleanHeaderText(value) {
-    return (value || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es");
+    return (value || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("es");
   }
 
   const BASE = window.location.origin;
