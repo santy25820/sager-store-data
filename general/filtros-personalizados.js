@@ -68,7 +68,7 @@
     var domRetirada = !!(domLabel && domLabel.classList.contains("sager-product-label--retirada"));
     var agotado = !!agotados[path] || domAgotado;
     var needsReview = !!(product && product.needsReview);
-    var retirada = !agotado && !!(product && product.retirement && product.retirement.detected);
+    var retirada = !agotado && (!!(product && product.retirement && product.retirement.detected) || domRetirada);
     var preventa = !agotado && !needsReview && !retirada &&
       (launchLabel(product && product.launchMonth) === "preventa" || domPreventa);
     var novedad = !agotado && !needsReview && !retirada &&
