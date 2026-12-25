@@ -104,8 +104,62 @@
     return Array.prototype.slice.call(document.querySelectorAll(".js-item-product"));
   }
 
+  var originalCardOrder = new WeakMap();
+  var nextCardOrder = 0;
+
+  function rememberCardOrder(cards) {
+    cards.forEach(function (card) {
+      if (!originalCardOrder.has(card)) {
+        originalCardOrder.set(card, nextCardOrder++);
+      }
+    });
+  }
+
+  function reorderCards(cards) {
+    rememberCardOrder(cards);
+    var groups = new Map();
+    cards.forEach(function (card) {
+      var parent = card.parentElement;
+      if (!parent) return;
+      if (!groups.has(parent)) groups.set(parent, []);
+      groups.get(parent).push(card);
+    });
+
+    groups.forEach(function (group) {
+      var ordered = group.slice();
+      if (selectedPriceRanges.length) {
+        ordered.sort(function (a, b) {
+          var priceA = priceValue(a);
+          var priceB = priceValue(b);
+          if (priceA === null && priceB === null) {
+            return originalCardOrder.get(a) - originalCardOrder.get(b);
+          }
+          if (priceA === null) return 1;
+          if (priceB === null) return -1;
+          return priceA - priceB || originalCardOrder.get(a) - originalCardOrder.get(b);
+        });
+      } else {
+        ordered.sort(function (a, b) {
+          return originalCardOrder.get(a) - originalCardOrder.get(b);
+        });
+      }
+
+      // Evita mutaciones innecesarias y ciclos del MutationObserver.
+      var current = group;
+      var changed = ordered.some(function (card, index) {
+        return current[index] !== card;
+      });
+      if (changed) {
+        ordered.forEach(function (card) {
+          group[0].parentElement.appendChild(card);
+        });
+      }
+    });
+  }
+
   function applyFilter() {
     var cards = getCards();
+    reorderCards(cards);
     cards.forEach(function (card) {
       var data = classify(card);
       var visible = !selected || !!(data && data[selected]);
