@@ -62,11 +62,21 @@
   padding: 20px !important;
 }
 
-/* Retirar solo los criterios que no tienen datos fiables en la tienda.
-   Las seis opciones restantes conservan sus enlaces y data-sort-value nativos. */
-#nav-filters .radio-button-container > li:has(> a[data-sort-value="best-selling"]),
-#nav-filters .radio-button-container > li:has(> a[data-sort-value="user"]) {
+/* Retirar solo «Más vendidos», que no dispone de datos fiables.
+   «Destacado» se conserva como acción nativa para volver al orden predeterminado. */
+#nav-filters .radio-button-container > li:has(> a[data-sort-value="best-selling"]) {
   display: none !important;
+}
+
+/* Cambiar únicamente el rótulo visible de la acción nativa de restablecimiento. */
+#nav-filters a[data-sort-value="user"] .radio-button-label {
+  font-size: 0 !important;
+}
+
+#nav-filters a[data-sort-value="user"] .radio-button-label::after {
+  content: "Restablecer";
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 /* Ordenamiento: filas completas, separadores discretos y selección clara. */
@@ -120,15 +130,22 @@
 }
 
 #nav-filters .radio-button-icons-container {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
+  position: relative !important;
+  display: inline-block !important;
   flex: 0 0 18px;
   width: 18px;
   height: 18px;
+  margin: 0 !important;
+  padding: 0 !important;
+  vertical-align: middle;
 }
 
 #nav-filters .radio-button-icon {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
   border-color: #d9dedb !important;
 }
 
