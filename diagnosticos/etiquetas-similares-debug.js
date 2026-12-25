@@ -6,7 +6,7 @@
 
   var API = "https://sager-etiquetas.santy25820.workers.dev";
   var scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : "";
-  var BASE = scriptUrl.slice(0, scriptUrl.lastIndexOf("productos/"));
+  var BASE = scriptUrl.indexOf("/diagnosticos/") !== -1 ? scriptUrl.slice(0, scriptUrl.indexOf("/diagnosticos/") + 1) : "";
   var products = Object.create(null);
   var agotados = Object.create(null);
   var catalogReady = false;
