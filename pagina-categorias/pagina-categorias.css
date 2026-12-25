@@ -100,12 +100,17 @@
   border-radius: 8px;
   background: #202020;
 }
+/* Cuando existe imagen, el contenedor adopta su proporción natural.
+   El área fija se conserva únicamente para tarjetas sin imagen. */
+#sager-categories-page .sager-category-card__media:has(> img) {
+  aspect-ratio: auto;
+}
 #sager-categories-page .sager-category-card__media img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   border-radius: inherit;
-  object-fit: cover;
+  object-fit: contain;
 }
 #sager-categories-page .sager-category-card__placeholder {
   color: #666;
