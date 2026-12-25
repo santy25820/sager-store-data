@@ -740,10 +740,33 @@
     return next();
   }
 
+  function installStickyControlsOffset() {
+    var controls = document.querySelector(".js-category-controls");
+    var header = document.querySelector("header.js-head-main");
+    if (!controls || !header) return;
+
+    var lastHeight = 0;
+    function updateOffset() {
+      var height = Math.ceil(header.getBoundingClientRect().height);
+      if (!height || height === lastHeight) return;
+      lastHeight = height;
+      controls.style.setProperty("--sager-category-controls-sticky-top", height + "px");
+    }
+
+    updateOffset();
+    if (typeof ResizeObserver === "function") {
+      var headerObserver = new ResizeObserver(updateOffset);
+      headerObserver.observe(header);
+    } else {
+      window.addEventListener("resize", updateOffset, { passive: true });
+    }
+  }
+
   function start() {
     if (!document.querySelector(".js-category-controls") ||
         !document.querySelector(".js-item-product")) return;
 
+    installStickyControlsOffset();
     listingContext = getListingContext();
     restoreFilterState();
     installButtons();
