@@ -255,3 +255,75 @@ html.sager-filter-panel-open body { overflow: hidden; }
   margin: 0;
   accent-color: #fff;
 }
+
+
+/* Localizador global de tipos entre páginas */
+.sager-product-type-options label {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sager-product-type-options label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sager-product-type-page-summary {
+  color: #d9dedb;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sager-product-type-locations {
+  margin-top: 12px;
+}
+
+.sager-product-type-location {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(217, 222, 219, .22);
+  border-radius: 4px;
+}
+
+.sager-product-type-location p {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sager-product-type-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sager-filter-page-link,
+.sager-product-type-current-page {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 1px solid rgba(217, 222, 219, .55);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.sager-filter-page-link {
+  cursor: pointer;
+}
+
+.sager-filter-page-link:hover,
+.sager-filter-page-link:focus-visible {
+  background: rgba(255, 255, 255, .1);
+  border-color: #fff;
+}
+
+.sager-product-type-current-page {
+  color: #d9dedb;
+  border-style: dashed;
+}
