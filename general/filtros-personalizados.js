@@ -762,11 +762,40 @@
     }
   }
 
+  function installStickyTexture() {
+    var controls = document.querySelector(".js-category-controls");
+    var container = controls && controls.querySelector(".category-controls-container");
+    if (!controls || !container) return;
+
+    // La textura real de la tienda vive en body::before, que está fixed
+    // respecto a la ventana. Replicamos ese mismo sistema de coordenadas.
+    var texture = getComputedStyle(document.body, "::before");
+    var bodyStyle = getComputedStyle(document.body);
+    var image = texture.backgroundImage;
+
+    if (!image || image === "none") {
+      console.warn("SAGER | No se encontró la textura original en body::before.");
+      return;
+    }
+
+    controls.style.setProperty("background-color", bodyStyle.backgroundColor || "#000", "important");
+    controls.style.setProperty("background-image", image, "important");
+    controls.style.setProperty("background-size", texture.backgroundSize, "important");
+    controls.style.setProperty("background-repeat", texture.backgroundRepeat, "important");
+    controls.style.setProperty("background-position", "0px 0px", "important");
+    controls.style.setProperty("background-attachment", "fixed", "important");
+    controls.style.setProperty("border-bottom", "1px solid #e5e5e5", "important");
+
+    container.style.setProperty("background", "transparent", "important");
+    container.style.setProperty("background-image", "none", "important");
+  }
+
   function start() {
     if (!document.querySelector(".js-category-controls") ||
         !document.querySelector(".js-item-product")) return;
 
     installStickyControlsOffset();
+    installStickyTexture();
     listingContext = getListingContext();
     restoreFilterState();
     installButtons();
