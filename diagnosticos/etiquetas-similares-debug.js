@@ -70,7 +70,7 @@
   }
 
   function paint(container, label, placement) {
-    if (placement === "card") { console.log("[SAGER SIMILARES DIAG]", { etapa: "paint", label: label, containerEncontrado: !!container }); return; }
+    if (placement === "card") { var debugCard = container && container.closest(".js-item-product"); var debugLink = debugCard && debugCard.querySelector('a[href*="/productos/"]'); if (debugLink && debugLink.href.indexOf("21605") !== -1) console.log("[SAGER SIMILARES DIAG]", { etapa: "paint", label: label, containerEncontrado: !!container }); return; }
     if (!container) return;
     var old = container.querySelector(":scope > .sager-product-label");
     if (!label) {
