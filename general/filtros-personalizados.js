@@ -183,10 +183,19 @@
     if (nativeButton && nativeButton.textContent.trim() !== "Ordenar") {
       nativeButton.textContent = "Ordenar";
     }
-    var nativeTitle = document.querySelector("#nav-filters .modal-header .modal-title, #nav-filters .modal-header h1, #nav-filters .modal-header h2");
-    if (nativeTitle && nativeTitle.textContent.trim() !== "Ordenar") {
-      nativeTitle.textContent = "Ordenar";
+
+    var nativeHeader = document.querySelector(
+      '#nav-filters .modal-header .row > .col:not(.col-auto)'
+    );
+    if (nativeHeader && nativeHeader.textContent.trim() !== "Ordenar") {
+      nativeHeader.textContent = "Ordenar";
     }
+
+    var lowerSortTitle = Array.prototype.find.call(
+      document.querySelectorAll('#nav-filters .font-small.font-weight-bold.mb-4'),
+      function (node) { return node.textContent.trim() === "Ordenar"; }
+    );
+    if (lowerSortTitle) lowerSortTitle.remove();
   }
 
   function installButtons() {
