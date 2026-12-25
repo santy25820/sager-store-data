@@ -145,9 +145,8 @@
     panel.id = "sager-custom-filter-panel";
     panel.hidden = true;
     panel.innerHTML =
-      '<div class="sager-filter-dialog" role="dialog" aria-modal="true" aria-labelledby="sager-filter-title">' +
+      '<div class="sager-filter-dialog" role="dialog" aria-modal="true" aria-label="Filtros">' +
         '<header class="sager-filter-header">' +
-          '<h2 id="sager-filter-title">Filtrar</h2>' +
           '<button type="button" class="sager-filter-close" aria-label="Cerrar filtros">×</button>' +
         '</header>' +
         '<div class="sager-filter-content">' +
