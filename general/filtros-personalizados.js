@@ -104,7 +104,8 @@
     var count = panel && panel.querySelector(".sager-filter-count");
     if (!count) return;
     var visible = cards.filter(function (card) { return !card.classList.contains("sager-filter-hidden"); }).length;
-    count.textContent = selected ? visible + " productos" : "";
+    var nextText = selected ? visible + " productos" : "";
+    if (count.textContent !== nextText) count.textContent = nextText;
   }
 
   function setSelected(value) {
@@ -241,15 +242,34 @@
         !document.querySelector(".js-item-product")) return;
 
     installButtons();
-    var observer = new MutationObserver(function (mutations) {
-      var shouldApply = false;
-      mutations.forEach(function (mutation) {
-        if (mutation.type === "childList" && mutation.addedNodes.length) shouldApply = true;
+    function nodeHasProductCard(node) {
+      if (!node || node.nodeType !== 1) return false;
+      return node.matches(".js-item-product") || !!node.querySelector(".js-item-product");
+    }
+
+    function isRelevantCardUpdate(mutation) {
+      var target = mutation.target && mutation.target.nodeType === 1
+        ? mutation.target
+        : mutation.target && mutation.target.parentElement;
+      var card = target && target.closest ? target.closest(".js-item-product") : null;
+      if (!card) return false;
+
+      return Array.prototype.some.call(mutation.addedNodes, function (node) {
+        return node.nodeType === 1 && (
+          (node.matches && node.matches(".sager-product-label, .item-price-container")) ||
+          (node.querySelector && node.querySelector(".sager-product-label, .item-price-container"))
+        );
       });
-      if (shouldApply) {
-        installButtons();
-        applyFilter();
-      }
+    }
+
+    var observer = new MutationObserver(function (mutations) {
+      var productsChanged = mutations.some(function (mutation) {
+        if (mutation.type !== "childList") return false;
+        if (Array.prototype.some.call(mutation.addedNodes, nodeHasProductCard) ||
+            Array.prototype.some.call(mutation.removedNodes, nodeHasProductCard)) return true;
+        return isRelevantCardUpdate(mutation);
+      });
+      if (productsChanged) applyFilter();
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
