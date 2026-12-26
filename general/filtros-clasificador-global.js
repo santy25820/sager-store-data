@@ -42,7 +42,7 @@
     if (/(^|-)bolsa(s)?(-|$)/.test(slug)) return "bolsas";
     if (/(^|-)mochila(s)?(-|$)/.test(slug)) return "mochilas";
     if (/(^|-)expositor(es)?(-|$)/.test(slug)) return "exhibidores";
-    if (/(^|-)\\d{5}(-|$)/.test(slug)) return "sets";
+    if (/(^|-)\d{5}(-|$)/.test(slug)) return "sets";
     return null;
   }
 
