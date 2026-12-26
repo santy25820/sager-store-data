@@ -20,7 +20,10 @@
   border-radius: 4px;
   background: #292d30;
   color: #fff;
-  font: 700 12px/1.2 inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
   transition: background-color .18s ease, border-color .18s ease;
 }
