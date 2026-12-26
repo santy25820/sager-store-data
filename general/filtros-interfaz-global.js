@@ -48,18 +48,30 @@
 
   function installStickyControlsOffset(controls) {
     var header = document.querySelector("header.js-head-main");
-    if (!header) return;
+    if (!header) return function () {};
+
+    var observer = null;
     function updateOffset() {
-      var height = Math.ceil(header.getBoundingClientRect().height);
-      if (height > 0) controls.style.setProperty("--sager-category-controls-sticky-top", height + "px");
+      // Usar el borde inferior visible del encabezado, no su altura total:
+      // Morelia puede mantener parte del header fuera del viewport.
+      var bottom = Math.max(0, Math.ceil(header.getBoundingClientRect().bottom));
+      controls.style.setProperty("--sager-category-controls-sticky-top", bottom + "px");
     }
+
     updateOffset();
+    window.addEventListener("scroll", updateOffset, { passive: true });
+    window.addEventListener("resize", updateOffset, { passive: true });
+
     if (typeof ResizeObserver === "function") {
-      var observer = new ResizeObserver(updateOffset);
+      observer = new ResizeObserver(updateOffset);
       observer.observe(header);
-    } else {
-      window.addEventListener("resize", updateOffset, { passive: true });
     }
+
+    return function () {
+      window.removeEventListener("scroll", updateOffset);
+      window.removeEventListener("resize", updateOffset);
+      if (observer) observer.disconnect();
+    };
   }
 
   function installStickyTexture(controls, container) {
