@@ -241,6 +241,62 @@
     console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
   });
 
+  // Filtros personalizados Sager: solo en listados de categorías y resultados de búsqueda.
+  function hasSagerFilterListing() {
+    return !isCheckoutPage() &&
+      !/^\/productos\/[^/]+\/?$/.test(window.location.pathname) &&
+      !!document.querySelector(".js-category-controls") &&
+      !!document.querySelector(".js-item-product");
+  }
+
+  function waitForSagerFilterListing(timeoutMs) {
+    if (hasSagerFilterListing()) return Promise.resolve(true);
+
+    return new Promise(function (resolve) {
+      var finished = false;
+      var observer = null;
+      var timeout = window.setTimeout(function () {
+        finish(false);
+      }, timeoutMs);
+
+      function finish(found) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
+        if (observer) observer.disconnect();
+        resolve(found);
+      }
+
+      if (typeof MutationObserver === "undefined" || !document.documentElement) {
+        finish(false);
+        return;
+      }
+
+      observer = new MutationObserver(function () {
+        if (hasSagerFilterListing()) finish(true);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+
+      if (hasSagerFilterListing()) finish(true);
+    });
+  }
+
+  ready().then(function () {
+    return waitForSagerFilterListing(8000);
+  }).then(function (found) {
+    if (!found) return;
+
+    return loadCSS("sager-custom-filters-css-v1", "general/filtros-personalizados.css")
+      .catch(function (error) {
+        console.warn("SAGER | No se pudo cargar el estilo de filtros personalizados.", error);
+      })
+      .then(function () {
+        return loadJS("sager-custom-filters-js-v1", "general/filtros-personalizados.js");
+      });
+  }).catch(function (error) {
+    console.warn("SAGER | No se pudo cargar el módulo de filtros personalizados.", error);
+  });
+
   // Encabezado y banner de páginas de categoría: tarjeta visual independiente.
   ready().then(function () {
     return loadCSS("sager-category-detail-css-v6", "general/detalle-categoria.css");
