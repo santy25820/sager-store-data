@@ -6,13 +6,12 @@
   var API = "https://sager-etiquetas.santy25820.workers.dev";
   var AGOTADOS_URL = "https://cdn.jsdelivr.net/gh/santy25820/sager-store-data@0c8e89d17cd8f67bdf34b97b97caa28f02c2d207/productos/agotados.json";
   var MONTHS_TZ = "America/Guayaquil";
-  var MONTHS = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
 
   function normalizePath(value) {
     try {
       var url = new URL(value, window.location.origin);
       if (url.origin !== window.location.origin) return null;
-      return url.pathname.replace(/\\/+$/, "") + "/";
+      return url.pathname.replace(/\/+$/, "") + "/";
     } catch (error) { return null; }
   }
 
@@ -26,7 +25,7 @@
   }
 
   function launchType(month) {
-    var match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(month || "");
+    var match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month || "");
     if (!match) return null;
     var target = Number(match[1]) * 12 + Number(match[2]) - 1;
     var difference = monthIndexNow() - target;
@@ -37,7 +36,7 @@
   function typeFromPath(path) {
     var slug = (path || "").split("/").filter(Boolean).pop() || "";
     try { slug = decodeURIComponent(slug); } catch (error) {}
-    slug = slug.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    slug = slug.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (/(^|-)llavero(s)?(-|$)/.test(slug)) return "llaveros";
     if (/(^|-)etiqueta(s)?(-|$)/.test(slug)) return "etiquetas";
     if (/(^|-)bolsa(s)?(-|$)/.test(slug)) return "bolsas";
@@ -107,7 +106,7 @@
   }
 
   var api = {
-    version: "1.0.0",
+    version: "1.0.1",
     load: function (records) {
       if (!Array.isArray(records)) return Promise.reject(new Error("Se requiere una lista de productos."));
       return Promise.all([
