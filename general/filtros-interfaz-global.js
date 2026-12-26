@@ -46,6 +46,41 @@
     return Array.isArray(value) ? value.slice() : (value ? [value] : []);
   }
 
+  function installStickyControlsOffset(controls) {
+    var header = document.querySelector("header.js-head-main");
+    if (!header) return;
+    function updateOffset() {
+      var height = Math.ceil(header.getBoundingClientRect().height);
+      if (height > 0) controls.style.setProperty("--sager-category-controls-sticky-top", height + "px");
+    }
+    updateOffset();
+    if (typeof ResizeObserver === "function") {
+      var observer = new ResizeObserver(updateOffset);
+      observer.observe(header);
+    } else {
+      window.addEventListener("resize", updateOffset, { passive: true });
+    }
+  }
+
+  function installStickyTexture(controls, container) {
+    var texture = getComputedStyle(document.body, "::before");
+    var bodyStyle = getComputedStyle(document.body);
+    var image = texture.backgroundImage;
+    if (!image || image === "none") {
+      console.warn("SAGER | No se encontró la textura original en body::before.");
+      return;
+    }
+    controls.style.setProperty("background-color", bodyStyle.backgroundColor || "#000", "important");
+    controls.style.setProperty("background-image", image, "important");
+    controls.style.setProperty("background-size", texture.backgroundSize, "important");
+    controls.style.setProperty("background-repeat", texture.backgroundRepeat, "important");
+    controls.style.setProperty("background-position", "0px 0px", "important");
+    controls.style.setProperty("background-attachment", "fixed", "important");
+    controls.style.setProperty("border-bottom", "1px solid #e5e5e5", "important");
+    container.style.setProperty("background", "transparent", "important");
+    container.style.setProperty("background-image", "none", "important");
+  }
+
   function mount() {
     if (window.__SAGER_CUSTOM_FILTERS_V1__) {
       throw new Error("El filtro anterior está activo. No se permite ejecutar ambas interfaces a la vez.");
@@ -69,21 +104,18 @@
     var sortButton = node("button", "sager-global-ui-button", "Ordenar");
     var filterButton = node("button", "sager-global-ui-button", "Filtrar");
     sortButton.type = filterButton.type = "button";
-    var sortCount = node("span", "sager-global-ui-count", "90");
-    var filterCount = node("span", "sager-global-ui-count", "90");
-    sortCount.setAttribute("aria-live", "polite");
-    filterCount.setAttribute("aria-live", "polite");
-    sortCount.setAttribute("aria-label", "Productos encontrados");
-    filterCount.setAttribute("aria-label", "Productos encontrados");
-    sortButton.appendChild(sortCount);
-    filterButton.appendChild(filterCount);
-    buttons.append(sortButton, filterButton);
+    var resultCount = node("span", "sager-global-ui-total", "90 productos");
+    resultCount.setAttribute("aria-live", "polite");
+    resultCount.setAttribute("aria-label", "Total de productos encontrados");
+    buttons.append(sortButton, filterButton, resultCount);
 
     var sortLayer = buildLayer("sort", "Ordenar");
     var filterLayer = buildLayer("filter", "Filtrar");
     container.appendChild(buttons);
     document.body.append(sortLayer.backdrop, filterLayer.backdrop);
     controls.classList.add(ROOT_CLASS);
+    installStickyControlsOffset(controls);
+    installStickyTexture(controls, container);
 
     function buildLayer(kind, heading) {
       var backdrop = node("div", "sager-global-ui-backdrop");
@@ -179,8 +211,7 @@
 
     function refresh() {
       var matchCount = String(preview.getResults().length);
-      sortCount.textContent = matchCount;
-      filterCount.textContent = matchCount;
+      resultCount.textContent = matchCount + (matchCount === "1" ? " producto" : " productos");
       sortLayer.content.querySelectorAll("input[type=radio]").forEach(function (input) {
         input.checked = input.value === state.sort;
       });
@@ -222,6 +253,16 @@
       destroy: function () {
         document.removeEventListener("keydown", onKeydown);
         buttons.remove();
+        controls.style.removeProperty("--sager-category-controls-sticky-top");
+        controls.style.removeProperty("background-color");
+        controls.style.removeProperty("background-image");
+        controls.style.removeProperty("background-size");
+        controls.style.removeProperty("background-repeat");
+        controls.style.removeProperty("background-position");
+        controls.style.removeProperty("background-attachment");
+        controls.style.removeProperty("border-bottom");
+        container.style.removeProperty("background");
+        container.style.removeProperty("background-image");
         sortLayer.backdrop.remove();
         filterLayer.backdrop.remove();
         controls.classList.remove(ROOT_CLASS);
