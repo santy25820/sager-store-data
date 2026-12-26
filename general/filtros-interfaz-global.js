@@ -193,7 +193,7 @@
           return span.textContent.trim();
         }).filter(function (value) { return /^\d+$/.test(value); });
         if (values.length >= 2 && counter.getAttribute("data-sager-counter-styled") !== "true") {
-          counter.textContent = values[0] + " / " + values[values.length - 1];
+          counter.textContent = values[0] + "/" + values[values.length - 1];
           counter.setAttribute("data-sager-counter-styled", "true");
         }
       }
@@ -227,7 +227,7 @@
         label.classList.add("sager-category-pagination-counter");
         var match = label.textContent.match(/Página\s+(\d+)\s+de\s+(\d+)/i);
         if (match && label.getAttribute("data-sager-counter-styled") !== "true") {
-          label.textContent = match[1] + " / " + match[2];
+          label.textContent = match[1] + "/" + match[2];
           label.setAttribute("data-sager-counter-styled", "true");
         }
       }
