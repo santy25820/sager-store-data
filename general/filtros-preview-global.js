@@ -120,29 +120,29 @@
 
       if (filters.sort === "name-asc") {
         result.sort(function (a, b) {
-          return nameKey(a.title).localeCompare(nameKey(b.title), "es") || a.index - b.index;
+          return nameKey(a.title).localeCompare(nameKey(b.title), "es") || a.page - b.page || a.index - b.index;
         });
       } else if (filters.sort === "name-desc") {
         result.sort(function (a, b) {
-          return nameKey(b.title).localeCompare(nameKey(a.title), "es") || a.index - b.index;
+          return nameKey(b.title).localeCompare(nameKey(a.title), "es") || a.page - b.page || a.index - b.index;
         });
       } else if (filters.sort === "price-asc" || filters.sort === "price-desc") {
         var direction = filters.sort === "price-asc" ? 1 : -1;
         result.sort(function (a, b) {
-          if (a.price === null) return b.price === null ? a.index - b.index : 1;
+          if (a.price === null) return b.price === null ? (a.page - b.page || a.index - b.index) : 1;
           if (b.price === null) return -1;
-          return (a.price - b.price) * direction || a.index - b.index;
+          return (a.price - b.price) * direction || a.page - b.page || a.index - b.index;
         });
       } else {
-        result.sort(function (a, b) { return a.index - b.index; });
+        result.sort(function (a, b) { return a.page - b.page || a.index - b.index; });
       }
 
       // Si solo hay precio y el orden es Destacados, aplicar menor a mayor.
       if (filters.sort === "featured" && filters.prices.length) {
         result.sort(function (a, b) {
-          if (a.price == null) return b.price == null ? a.index - b.index : 1;
+          if (a.price == null) return b.price == null ? (a.page - b.page || a.index - b.index) : 1;
           if (b.price == null) return -1;
-          return (a.price - b.price) || a.index - b.index;
+          return (a.price - b.price) || a.page - b.page || a.index - b.index;
         });
       }
       return result;
