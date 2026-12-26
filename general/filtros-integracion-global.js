@@ -27,9 +27,9 @@
         preview.filters.prices.length > 0
       ) {
         results.sort(function (a, b) {
-          if (a.price == null) return b.price == null ? a.index - b.index : 1;
+          if (a.price == null) return b.price == null ? (a.page - b.page || a.index - b.index) : 1;
           if (b.price == null) return -1;
-          return (a.price - b.price) || (a.index - b.index);
+          return (a.price - b.price) || a.page - b.page || a.index - b.index;
         });
       }
 
