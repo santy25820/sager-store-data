@@ -181,7 +181,10 @@
         link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
         link.setAttribute("aria-label", direction === "previous" ? "Página anterior" : "Página siguiente");
         link.setAttribute("title", direction === "previous" ? "Página anterior" : "Página siguiente");
-        link.innerHTML = galleryArrow(direction);
+        if (link.getAttribute("data-sager-arrow-styled") !== direction) {
+          link.innerHTML = galleryArrow(direction);
+          link.setAttribute("data-sager-arrow-styled", direction);
+        }
       });
       var counter = nativePager.querySelector(".text-center");
       if (counter) {
@@ -189,7 +192,10 @@
         var values = Array.prototype.map.call(counter.querySelectorAll("span"), function (span) {
           return span.textContent.trim();
         }).filter(function (value) { return /^\\d+$/.test(value); });
-        if (values.length >= 2) counter.textContent = values[0] + " / " + values[values.length - 1];
+        if (values.length >= 2 && counter.getAttribute("data-sager-counter-styled") !== "true") {
+          counter.textContent = values[0] + " / " + values[values.length - 1];
+          counter.setAttribute("data-sager-counter-styled", "true");
+        }
       }
     }
 
@@ -202,19 +208,28 @@
         buttons[0].classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--previous");
         buttons[0].setAttribute("aria-label", "Página anterior");
         buttons[0].setAttribute("title", "Página anterior");
-        buttons[0].innerHTML = galleryArrow("previous");
+        if (buttons[0].getAttribute("data-sager-arrow-styled") !== "previous") {
+          buttons[0].innerHTML = galleryArrow("previous");
+          buttons[0].setAttribute("data-sager-arrow-styled", "previous");
+        }
       }
       if (buttons[1]) {
         buttons[1].classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--next");
         buttons[1].setAttribute("aria-label", "Página siguiente");
         buttons[1].setAttribute("title", "Página siguiente");
-        buttons[1].innerHTML = galleryArrow("next");
+        if (buttons[1].getAttribute("data-sager-arrow-styled") !== "next") {
+          buttons[1].innerHTML = galleryArrow("next");
+          buttons[1].setAttribute("data-sager-arrow-styled", "next");
+        }
       }
       var label = customPager.querySelector("span");
       if (label) {
         label.classList.add("sager-category-pagination-counter");
         var match = label.textContent.match(/Página\\s+(\\d+)\\s+de\\s+(\\d+)/i);
-        if (match) label.textContent = match[1] + " / " + match[2];
+        if (match && label.getAttribute("data-sager-counter-styled") !== "true") {
+          label.textContent = match[1] + " / " + match[2];
+          label.setAttribute("data-sager-counter-styled", "true");
+        }
       }
     }
 
