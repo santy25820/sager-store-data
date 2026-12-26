@@ -112,6 +112,39 @@
     var originalTypes = selectedArray(state.types);
     var originalPrices = selectedArray(state.prices);
     var originalSort = state.sort;
+
+    // La paginación nativa se conserva intacta cuando no hay filtros activos.
+    // Al filtrar el catálogo global, se oculta para evitar dos paginadores.
+    var nativePager = (function findNativePager() {
+      var category = document.querySelector(".category-body");
+      if (!category) return null;
+      var links = category.querySelectorAll('a[href*="/page/"]');
+      for (var i = 0; i < links.length; i++) {
+        var row = links[i].closest(".row.justify-content-center.align-items-center.mt-4");
+        if (row && !row.closest("#" + "sager-global-preview-pagination")) return row;
+      }
+      return null;
+    })();
+    var nativePagerDisplay = nativePager
+      ? { value: nativePager.style.getPropertyValue("display"), priority: nativePager.style.getPropertyPriority("display") }
+      : null;
+
+    function hasActiveFilters() {
+      return selectedArray(state.availability).length > 0 ||
+        selectedArray(state.types).length > 0 ||
+        selectedArray(state.prices).length > 0;
+    }
+
+    function syncNativePager() {
+      if (!nativePager) return;
+      if (hasActiveFilters()) {
+        nativePager.style.setProperty("display", "none", "important");
+      } else if (nativePagerDisplay.value) {
+        nativePager.style.setProperty("display", nativePagerDisplay.value, nativePagerDisplay.priority);
+      } else {
+        nativePager.style.removeProperty("display");
+      }
+    }
     var buttons = node("div", "sager-global-ui-actions");
     var sortButton = node("button", "sager-global-ui-button", "Ordenar");
     var filterButton = node("button", "sager-global-ui-button", "Filtrar");
@@ -222,6 +255,7 @@
     });
 
     function refresh() {
+      syncNativePager();
       var matchCount = String(preview.getResults().length);
       resultCount.textContent = matchCount + (matchCount === "1" ? " producto" : " productos");
       sortLayer.content.querySelectorAll("input[type=radio]").forEach(function (input) {
@@ -264,6 +298,13 @@
       refresh: refresh,
       destroy: function () {
         document.removeEventListener("keydown", onKeydown);
+        if (nativePager && nativePagerDisplay) {
+          if (nativePagerDisplay.value) {
+            nativePager.style.setProperty("display", nativePagerDisplay.value, nativePagerDisplay.priority);
+          } else {
+            nativePager.style.removeProperty("display");
+          }
+        }
         removeStickyOffsetListeners();
         buttons.remove();
         controls.style.removeProperty("--sager-category-controls-sticky-top");
