@@ -143,11 +143,11 @@
       nativePager.classList.add("sager-category-pager");
       var links = nativePager.querySelectorAll("a");
       var currentPath = window.location.pathname;
-      var currentMatch = currentPath.match(/\\/page\\/(\\d+)/);
+      var currentMatch = currentPath.match(/\/page\/(\d+)/);
       var currentPage = currentMatch ? parseInt(currentMatch[1], 10) : 1;
       links.forEach(function (link) {
         var targetPath = new URL(link.href, window.location.href).pathname;
-        var targetMatch = targetPath.match(/\\/page\\/(\\d+)/);
+        var targetMatch = targetPath.match(/\/page\/(\d+)/);
         var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
         var direction = targetPage < currentPage ? "previous" : "next";
         link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
