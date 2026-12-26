@@ -173,6 +173,9 @@
   }
 
   function start() {
+    if (window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_V1__) {
+      return Promise.resolve(window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_V1__);
+    }
     if (window.__SAGER_CUSTOM_FILTERS_V1__) {
       throw new Error("El filtro anterior está activo; se evita ejecutar dos interfaces.");
     }
