@@ -126,7 +126,7 @@
     container.appendChild(buttons);
     document.body.append(sortLayer.backdrop, filterLayer.backdrop);
     controls.classList.add(ROOT_CLASS);
-    installStickyControlsOffset(controls);
+    var removeStickyOffsetListeners = installStickyControlsOffset(controls);
     installStickyTexture(controls, container);
 
     function buildLayer(kind, heading) {
@@ -264,6 +264,7 @@
       refresh: refresh,
       destroy: function () {
         document.removeEventListener("keydown", onKeydown);
+        removeStickyOffsetListeners();
         buttons.remove();
         controls.style.removeProperty("--sager-category-controls-sticky-top");
         controls.style.removeProperty("background-color");
