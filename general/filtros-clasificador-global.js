@@ -1,0 +1,153 @@
+(function () {
+  "use strict";
+
+  if (window.__SAGER_GLOBAL_CLASSIFIER_V1__) return;
+
+  var API = "https://sager-etiquetas.santy25820.workers.dev";
+  var AGOTADOS_URL = "https://cdn.jsdelivr.net/gh/santy25820/sager-store-data@0c8e89d17cd8f67bdf34b97b97caa28f02c2d207/productos/agotados.json";
+  var MONTHS_TZ = "America/Guayaquil";
+  var MONTHS = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+
+  function normalizePath(value) {
+    try {
+      var url = new URL(value, window.location.origin);
+      if (url.origin !== window.location.origin) return null;
+      return url.pathname.replace(/\\/+$/, "") + "/";
+    } catch (error) { return null; }
+  }
+
+  function monthIndexNow() {
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: MONTHS_TZ, year: "numeric", month: "2-digit"
+    }).formatToParts(new Date());
+    var year = Number(parts.find(function (p) { return p.type === "year"; }).value);
+    var month = Number(parts.find(function (p) { return p.type === "month"; }).value);
+    return year * 12 + month - 1;
+  }
+
+  function launchType(month) {
+    var match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(month || "");
+    if (!match) return null;
+    var target = Number(match[1]) * 12 + Number(match[2]) - 1;
+    var difference = monthIndexNow() - target;
+    if (difference < 0) return "preventa";
+    return difference <= 1 ? "novedad" : null;
+  }
+
+  function typeFromPath(path) {
+    var slug = (path || "").split("/").filter(Boolean).pop() || "";
+    try { slug = decodeURIComponent(slug); } catch (error) {}
+    slug = slug.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    if (/(^|-)llavero(s)?(-|$)/.test(slug)) return "llaveros";
+    if (/(^|-)etiqueta(s)?(-|$)/.test(slug)) return "etiquetas";
+    if (/(^|-)bolsa(s)?(-|$)/.test(slug)) return "bolsas";
+    if (/(^|-)mochila(s)?(-|$)/.test(slug)) return "mochilas";
+    if (/(^|-)expositor(es)?(-|$)/.test(slug)) return "exhibidores";
+    if (/(^|-)\\d{5}(-|$)/.test(slug)) return "sets";
+    return null;
+  }
+
+  function readPrice(record) {
+    if (Number.isFinite(record.price) && record.price > 0) return record.price;
+    var doc = new DOMParser().parseFromString(record.html || "", "text/html");
+    var node = doc.querySelector(".item-price-container .js-price-display[data-product-price]");
+    if (!node) return null;
+    var raw = Number(node.getAttribute("data-product-price"));
+    return Number.isFinite(raw) && raw > 0 ? raw / 100 : null;
+  }
+
+  function readDomLabel(record) {
+    var doc = new DOMParser().parseFromString(record.html || "", "text/html");
+    var label = doc.querySelector(".sager-product-label");
+    if (!label) return null;
+    var classes = label.classList;
+    if (classes.contains("sager-product-label--agotado")) return "agotado";
+    if (classes.contains("sager-product-label--retirada")) return "retirada";
+    if (classes.contains("sager-product-label--preventa")) return "preventa";
+    if (classes.contains("sager-product-label--novedad")) return "novedad";
+    return null;
+  }
+
+  function classify(record, catalogProducts, soldOutPaths) {
+    var path = normalizePath(record.path || record.key);
+    var data = path ? catalogProducts[path] || null : null;
+    var price = readPrice(record);
+    var domLabel = readDomLabel(record);
+    var agotado = !!(path && soldOutPaths[path]) || domLabel === "agotado";
+    var needsReview = !!(data && data.needsReview);
+    var retirada = !agotado && (
+      !!(data && data.retirement && data.retirement.detected) ||
+      domLabel === "retirada"
+    );
+    var launch = !agotado && !needsReview && !retirada
+      ? launchType(data && data.launchMonth) : null;
+    var preventa = !agotado && !needsReview && !retirada &&
+      (launch === "preventa" || domLabel === "preventa");
+    var novedad = !agotado && !needsReview && !retirada &&
+      (launch === "novedad" || domLabel === "novedad");
+    var disponible = price !== null && !preventa && !agotado;
+
+    return Object.assign({}, record, {
+      path: path,
+      price: price,
+      type: typeFromPath(path),
+      preventa: preventa,
+      novedad: novedad,
+      disponible: disponible,
+      agotado: agotado,
+      retirada: retirada,
+      classificationReady: true,
+      classificationSource: {
+        worker: !!data,
+        domLabel: domLabel,
+        soldOutFile: !!(path && soldOutPaths[path]),
+        needsReview: needsReview
+      }
+    });
+  }
+
+  var api = {
+    version: "1.0.0",
+    load: function (records) {
+      if (!Array.isArray(records)) return Promise.reject(new Error("Se requiere una lista de productos."));
+      return Promise.all([
+        fetch(API + "/catalog.json", { credentials: "omit", cache: "no-cache" }).then(function (r) {
+          if (!r.ok) throw new Error("No se pudo cargar catalog.json: HTTP " + r.status);
+          return r.json();
+        }),
+        fetch(AGOTADOS_URL, { credentials: "omit", cache: "no-cache" }).then(function (r) {
+          if (!r.ok) throw new Error("No se pudo cargar agotados.json: HTTP " + r.status);
+          return r.json();
+        })
+      ]).then(function (loaded) {
+        var products = loaded[0] && loaded[0].products || {};
+        var soldOutPaths = Object.create(null);
+        (loaded[1] && Array.isArray(loaded[1].urls) ? loaded[1].urls : []).forEach(function (url) {
+          var path = normalizePath(url);
+          if (path) soldOutPaths[path] = true;
+        });
+        var classified = records.map(function (record) {
+          return classify(record, products, soldOutPaths);
+        });
+        return {
+          records: classified,
+          stats: {
+            total: classified.length,
+            workerMatches: classified.filter(function (p) { return p.classificationSource.worker; }).length,
+            preventa: classified.filter(function (p) { return p.preventa; }).length,
+            novedad: classified.filter(function (p) { return p.novedad; }).length,
+            disponible: classified.filter(function (p) { return p.disponible; }).length,
+            agotado: classified.filter(function (p) { return p.agotado; }).length,
+            retirada: classified.filter(function (p) { return p.retirada; }).length,
+            withoutPrice: classified.filter(function (p) { return p.price === null; }).length,
+            unclassifiedType: classified.filter(function (p) { return !p.type; }).length
+          }
+        };
+      });
+    },
+    classify: classify
+  };
+
+  window.__SAGER_GLOBAL_CLASSIFIER_V1__ = api;
+  console.info("SAGER | Clasificador global aislado preparado.");
+})();
