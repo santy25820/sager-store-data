@@ -1,4 +1,10 @@
 /* Sager Store | Interfaz global de filtros. Aislada: no activa módulos ni toca controles nativos. */
+.js-category-controls.sager-global-filter-ui-active {
+  position: sticky !important;
+  top: var(--sager-category-controls-sticky-top, 190px) !important;
+  z-index: 90 !important;
+  background-attachment: fixed !important;
+}
 .js-category-controls.sager-global-filter-ui-active .sager-global-ui-actions {
   display: flex;
   align-items: center;
@@ -33,18 +39,17 @@
   border-color: #fff;
   color: #fff;
 }
-.sager-global-ui-count {
+.sager-global-ui-total {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 21px;
-  height: 21px;
-  padding: 0 5px;
-  border-radius: 11px;
-  background: #fff;
-  color: #292d30;
-  font-size: 11px;
+  min-height: 38px;
+  margin-left: 4px;
+  padding: 0 4px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .sager-global-ui-backdrop[hidden] { display: none !important; }
 .sager-global-ui-backdrop {
