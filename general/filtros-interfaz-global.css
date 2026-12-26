@@ -1,4 +1,15 @@
 /* Sager Store | Interfaz global de filtros. Aislada: no activa módulos ni toca controles nativos. */
+/* Espaciado y textura sincronizados con el fondo de la tienda. */
+.js-category-controls.sager-global-filter-ui-active {
+  margin-top: -12px !important;
+  background-size: 300px 453px !important;
+  background-position: 0 0 !important;
+  background-attachment: fixed !important;
+}
+.category-body {
+  margin-top: -6px !important;
+}
+
 .js-category-controls.sager-global-filter-ui-active {
   position: sticky !important;
   top: var(--sager-category-controls-sticky-top, 190px) !important;
