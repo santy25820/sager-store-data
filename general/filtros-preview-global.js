@@ -75,6 +75,13 @@
     filters.prices = Array.isArray(filters.prices) ? filters.prices.slice() : [];
     filters.types = Array.isArray(filters.types) ? filters.types.slice() : [];
 
+    // Respetar la página solicitada por Tienda Nube al reconstruir la vista previa.
+    // Un page explícito en options.filters tiene prioridad sobre la URL.
+    if (!options.filters || !Object.prototype.hasOwnProperty.call(options.filters, "page")) {
+      var pageMatch = window.location.pathname.match(/(?:^|\\/)page\\/(\\d+)(?:\\/|$)/);
+      filters.page = pageMatch ? Math.max(1, parseInt(pageMatch[1], 10) || 1) : 1;
+    }
+
     var originalGridClass = grid.className;
     var originalGridHTML = grid.innerHTML;
     var pager = makePager(grid);
