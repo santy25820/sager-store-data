@@ -9,6 +9,37 @@
     "classificationReady", "classificationSource"
   ];
 
+  function installAutomaticPriceSort(preview) {
+    if (preview.__sagerAutomaticPriceSortInstalled) return false;
+
+    var originalGetResults = preview.getResults;
+    if (typeof originalGetResults !== "function") {
+      throw new Error("El motor preview no expone getResults().");
+    }
+
+    preview.getResults = function () {
+      var results = originalGetResults();
+
+      if (
+        preview.filters &&
+        preview.filters.sort === "featured" &&
+        Array.isArray(preview.filters.prices) &&
+        preview.filters.prices.length > 0
+      ) {
+        results.sort(function (a, b) {
+          if (a.price == null) return b.price == null ? a.index - b.index : 1;
+          if (b.price == null) return -1;
+          return (a.price - b.price) || (a.index - b.index);
+        });
+      }
+
+      return results;
+    };
+
+    preview.__sagerAutomaticPriceSortInstalled = true;
+    return true;
+  }
+
   function connect() {
     var preview = window.__SAGER_GLOBAL_FILTER_PREVIEW__;
     var classified = window.__SAGER_CLASSIFIED_PRODUCTS__;
@@ -70,12 +101,13 @@
       throw new Error("La integración no superó la validación: " + JSON.stringify(report));
     }
 
+    report.automaticPriceSortInstalled = installAutomaticPriceSort(preview);
     return report;
   }
 
   window.__SAGER_GLOBAL_FILTER_INTEGRATION_V1__ = {
     connect: connect,
-    version: "1.0.0"
+    version: "1.1.0"
   };
 
   console.info("SAGER | Adaptador de integración preparado. Ejecuta __SAGER_GLOBAL_FILTER_INTEGRATION_V1__.connect() para validar y conectar.");
