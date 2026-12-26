@@ -99,6 +99,22 @@
     };
 
     function getResults() {
+      // Extraer el nombre desde la tarjeta original; los registros clasificados
+      // conservan el HTML y no necesariamente tienen product.title.
+      var titleKeys = new Map();
+      function getProductNameKey(product) {
+        if (titleKeys.has(product)) return titleKeys.get(product);
+        var title = product.title || "";
+        if (!title && product.html) {
+          var doc = new DOMParser().parseFromString(product.html, "text/html");
+          var titleNode = doc.querySelector(".js-item-name, .js-product-name, .item-name, h3, h2");
+          title = titleNode ? titleNode.textContent.trim() : "";
+        }
+        var key = nameKey(title);
+        titleKeys.set(product, key);
+        return key;
+      }
+
       var result = records.filter(function (product) {
         var availability = Array.isArray(filters.availability)
           ? filters.availability
@@ -120,11 +136,11 @@
 
       if (filters.sort === "name-asc") {
         result.sort(function (a, b) {
-          return nameKey(a.title).localeCompare(nameKey(b.title), "es") || a.page - b.page || a.index - b.index;
+          return getProductNameKey(a).localeCompare(getProductNameKey(b), "es") || a.page - b.page || a.index - b.index;
         });
       } else if (filters.sort === "name-desc") {
         result.sort(function (a, b) {
-          return nameKey(b.title).localeCompare(nameKey(a.title), "es") || a.page - b.page || a.index - b.index;
+          return getProductNameKey(b).localeCompare(getProductNameKey(a), "es") || a.page - b.page || a.index - b.index;
         });
       } else if (filters.sort === "price-asc" || filters.sort === "price-desc") {
         var direction = filters.sort === "price-asc" ? 1 : -1;
