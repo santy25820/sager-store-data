@@ -54,7 +54,7 @@
     function updateOffset() {
       // Usar el borde inferior visible del encabezado, no su altura total:
       // Morelia puede mantener parte del header fuera del viewport.
-      var bottom = Math.max(0, Math.ceil(header.getBoundingClientRect().bottom));
+      var bottom = Math.max(0, header.getBoundingClientRect().bottom);
       controls.style.setProperty("--sager-category-controls-sticky-top", bottom + "px");
     }
 
