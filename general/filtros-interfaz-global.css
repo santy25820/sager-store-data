@@ -185,3 +185,56 @@ html.sager-global-ui-open body { overflow: hidden; }
   .sager-global-ui-content { padding: 16px; }
   .js-category-controls.sager-global-filter-ui-active .sager-global-ui-actions { gap: 8px; }
 }
+
+/* Paginación unificada: flechas de galería y contador compacto. */
+.sager-category-pager {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+  margin-bottom: 12px !important;
+}
+.sager-category-pager .sager-product-gallery-arrow {
+  position: static !important;
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+}
+.sager-category-pager .sager-category-pagination-counter {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 54px !important;
+  min-height: 36px !important;
+  padding: 5px 10px !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  border-radius: 5px !important;
+  background: rgba(20,20,20,.62) !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.sager-category-pager .sager-product-gallery-arrow svg {
+  display: block !important;
+  width: 21px !important;
+  height: 21px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+#sager-global-preview-pagination {
+  flex-wrap: nowrap !important;
+}
+#sager-global-preview-pagination button:disabled {
+  opacity: .32 !important;
+  cursor: default !important;
+}
