@@ -240,17 +240,18 @@
       }
     }
 
-    function hasActiveFilters() {
+    function hasCustomPaginationMode() {
       return selectedArray(state.availability).length > 0 ||
         selectedArray(state.types).length > 0 ||
-        selectedArray(state.prices).length > 0;
+        selectedArray(state.prices).length > 0 ||
+        (state.sort && state.sort !== "featured");
     }
 
     function syncNativePager() {
       refreshPagerReferences();
       styleNativePager();
       styleCustomPager();
-      var filtered = hasActiveFilters();
+      var filtered = hasCustomPaginationMode();
       if (nativePager) {
         if (filtered) nativePager.style.setProperty("display", "none", "important");
         else {
