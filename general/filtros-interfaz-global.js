@@ -171,11 +171,11 @@
       nativePager.setAttribute("data-sager-pager-styled", "true");
       var links = nativePager.querySelectorAll("a");
       var currentPath = window.location.pathname;
-      var currentMatch = currentPath.match(/\\/page\\/(\\d+)/);
+      var currentMatch = currentPath.match(/\/page\/(\d+)/);
       var currentPage = currentMatch ? parseInt(currentMatch[1], 10) : 1;
       links.forEach(function (link) {
         var targetPath = new URL(link.href, window.location.href).pathname;
-        var targetMatch = targetPath.match(/\\/page\\/(\\d+)/);
+        var targetMatch = targetPath.match(/\/page\/(\d+)/);
         var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
         var direction = targetPage < currentPage ? "previous" : "next";
         link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
@@ -191,7 +191,7 @@
         counter.classList.add("sager-category-pagination-counter");
         var values = Array.prototype.map.call(counter.querySelectorAll("span"), function (span) {
           return span.textContent.trim();
-        }).filter(function (value) { return /^\\d+$/.test(value); });
+        }).filter(function (value) { return /^\d+$/.test(value); });
         if (values.length >= 2 && counter.getAttribute("data-sager-counter-styled") !== "true") {
           counter.textContent = values[0] + " / " + values[values.length - 1];
           counter.setAttribute("data-sager-counter-styled", "true");
@@ -225,7 +225,7 @@
       var label = customPager.querySelector("span");
       if (label) {
         label.classList.add("sager-category-pagination-counter");
-        var match = label.textContent.match(/Página\\s+(\\d+)\\s+de\\s+(\\d+)/i);
+        var match = label.textContent.match(/Página\s+(\d+)\s+de\s+(\d+)/i);
         if (match && label.getAttribute("data-sager-counter-styled") !== "true") {
           label.textContent = match[1] + " / " + match[2];
           label.setAttribute("data-sager-counter-styled", "true");
