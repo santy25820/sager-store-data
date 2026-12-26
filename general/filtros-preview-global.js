@@ -76,6 +76,7 @@
     filters.types = Array.isArray(filters.types) ? filters.types.slice() : [];
 
     var originalGridClass = grid.className;
+    var originalGridHTML = grid.innerHTML;
     var pager = makePager(grid);
     var preview = {
       records: records,
@@ -90,7 +91,10 @@
 
     function getResults() {
       var result = records.filter(function (product) {
-        if (filters.availability && !product[filters.availability]) return false;
+        var availability = Array.isArray(filters.availability)
+          ? filters.availability
+          : (filters.availability ? [filters.availability] : []);
+        if (availability.length && !availability.some(function (key) { return !!product[key]; })) return false;
 
         if (filters.types.length && !filters.types.includes(product.type)) return false;
 
@@ -210,6 +214,7 @@
       var pagerNode = document.getElementById(PAGER_ID);
       if (pagerNode) pagerNode.remove();
       grid.className = originalGridClass;
+      grid.innerHTML = originalGridHTML;
       delete window.__SAGER_GLOBAL_FILTER_PREVIEW__;
       return true;
     }
