@@ -189,11 +189,17 @@
       var counter = nativePager.querySelector(".text-center");
       if (counter) {
         counter.classList.add("sager-category-pagination-counter");
-        var values = Array.prototype.map.call(counter.querySelectorAll("span"), function (span) {
-          return span.textContent.trim();
-        }).filter(function (value) { return /^\d+$/.test(value); });
-        if (values.length >= 2 && counter.getAttribute("data-sager-counter-styled") !== "true") {
-          counter.textContent = values[0] + "/" + values[values.length - 1];
+        var counterText = counter.textContent.replace(/\s+/g, " ").trim();
+        var counterMatch = counterText.match(/(?:Página\s*)?(\d+)\s*(?:\/|de)\s*(\d+)/i);
+        if (!counterMatch) {
+          var values = Array.prototype.map.call(counter.querySelectorAll("span"), function (span) {
+            return span.textContent.trim();
+          }).filter(function (value) { return /^\d+$/.test(value); });
+          if (values.length >= 2) counterMatch = [counterText, values[0], values[values.length - 1]];
+        }
+        if (counterMatch) {
+          var compactCounter = counterMatch[1] + "/" + counterMatch[2];
+          if (counter.textContent.trim() !== compactCounter) counter.textContent = compactCounter;
           counter.setAttribute("data-sager-counter-styled", "true");
         }
       }
@@ -225,9 +231,10 @@
       var label = customPager.querySelector("span");
       if (label) {
         label.classList.add("sager-category-pagination-counter");
-        var match = label.textContent.match(/Página\s+(\d+)\s+de\s+(\d+)/i);
-        if (match && label.getAttribute("data-sager-counter-styled") !== "true") {
-          label.textContent = match[1] + "/" + match[2];
+        var match = label.textContent.match(/(?:Página\s*)?(\d+)\s*(?:\/|de)\s*(\d+)/i);
+        if (match) {
+          var compactLabel = match[1] + "/" + match[2];
+          if (label.textContent.trim() !== compactLabel) label.textContent = compactLabel;
           label.setAttribute("data-sager-counter-styled", "true");
         }
       }
