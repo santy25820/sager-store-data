@@ -1,0 +1,254 @@
+(function () {
+  "use strict";
+
+  // Arranque experimental: solo se ejecuta en listados de categorías/búsqueda.
+  // No modifica loader.js ni sustituye los módulos funcionales existentes.
+  if (window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_V1__) return;
+
+  var scriptUrl = document.currentScript && document.currentScript.src
+    ? document.currentScript.src
+    : "";
+  var generalIndex = scriptUrl.lastIndexOf("general/");
+  if (generalIndex < 0) {
+    console.error("SAGER | No se pudo determinar la ruta base del arranque global.");
+    return;
+  }
+  var BASE = scriptUrl.slice(0, generalIndex);
+  var STORAGE_PREFIX = "sager-global-filters-v1:";
+
+  function isProductPage() {
+    return /^\/productos\/[^/]+\/?$/.test(window.location.pathname);
+  }
+
+  function listingReady() {
+    return !isProductPage() &&
+      !!document.querySelector(".js-category-controls") &&
+      !!document.querySelector(".js-product-table") &&
+      !!document.querySelector(".js-item-product");
+  }
+
+  function waitForListing(timeoutMs) {
+    if (listingReady()) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var observer = null;
+      var done = false;
+      var timeout = window.setTimeout(function () { finish(false); }, timeoutMs);
+      function finish(found) {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timeout);
+        if (observer) observer.disconnect();
+        resolve(found);
+      }
+      observer = new MutationObserver(function () {
+        if (listingReady()) finish(true);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+      if (listingReady()) finish(true);
+    });
+  }
+
+  function listingStorageKey() {
+    var url = new URL(window.location.href);
+    var path = url.pathname.replace(/\/page\/\d+\/?$/i, "");
+    if (!path.endsWith("/")) path += "/";
+    var entries = Array.from(url.searchParams.entries()).filter(function (entry) {
+      return !["page", "p", "sort_by"].includes(entry[0].toLowerCase());
+    }).sort(function (a, b) {
+      return a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]);
+    });
+    return STORAGE_PREFIX + url.origin + path + JSON.stringify(entries);
+  }
+
+  function readSavedState(key) {
+    try {
+      var raw = window.sessionStorage.getItem(key);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      if (!saved || saved.version !== 1 || !saved.state) return null;
+      if (Date.now() - Number(saved.savedAt || 0) > 12 * 60 * 60 * 1000) {
+        window.sessionStorage.removeItem(key);
+        return null;
+      }
+      return saved.state;
+    } catch (error) {
+      console.warn("SAGER | No se pudo leer el estado guardado de filtros.", error);
+      return null;
+    }
+  }
+
+  function writeState(key, preview) {
+    if (!preview || !preview.filters) return;
+    var state = preview.filters;
+    var payload = {
+      version: 1,
+      savedAt: Date.now(),
+      state: {
+        availability: Array.isArray(state.availability)
+          ? state.availability.slice()
+          : (state.availability ? [state.availability] : []),
+        types: Array.isArray(state.types) ? state.types.slice() : [],
+        prices: Array.isArray(state.prices) ? state.prices.slice() : [],
+        sort: state.sort || "featured",
+        page: Math.max(1, Number(state.page) || 1)
+      }
+    };
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify(payload));
+    } catch (error) {
+      console.warn("SAGER | No se pudo guardar el estado de filtros.", error);
+    }
+  }
+
+  function loadScript(id, path, globalName) {
+    if (globalName && window[globalName]) return Promise.resolve();
+    var existing = document.getElementById(id);
+    if (existing && existing.dataset.sagerState === "loaded") return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var script = existing || document.createElement("script");
+      script.id = id;
+      script.src = BASE + path;
+      script.async = false;
+      script.dataset.sagerState = "loading";
+      script.onload = function () {
+        script.dataset.sagerState = "loaded";
+        resolve();
+      };
+      script.onerror = function () {
+        script.remove();
+        reject(new Error("No se pudo cargar " + path));
+      };
+      if (!existing) document.head.appendChild(script);
+    });
+  }
+
+  function loadStyles() {
+    var id = "sager-global-filter-ui-css-v1";
+    var existing = document.getElementById(id);
+    if (existing && existing.dataset.sagerState === "loaded") return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var link = existing || document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      link.href = BASE + "general/filtros-interfaz-global.css";
+      link.dataset.sagerState = "loading";
+      link.onload = function () {
+        link.dataset.sagerState = "loaded";
+        resolve();
+      };
+      link.onerror = function () {
+        link.remove();
+        reject(new Error("No se pudo cargar el CSS de la interfaz global."));
+      };
+      if (!existing) document.head.appendChild(link);
+    });
+  }
+
+  function persistOnPreviewChanges(preview, key) {
+    var grid = preview.grid;
+    var pager = preview.pagination && preview.pagination.pager;
+    var scheduled = false;
+    function scheduleSave() {
+      if (scheduled) return;
+      scheduled = true;
+      window.setTimeout(function () {
+        scheduled = false;
+        writeState(key, preview);
+      }, 0);
+    }
+    var observer = new MutationObserver(scheduleSave);
+    if (grid) observer.observe(grid, { childList: true, subtree: true });
+    if (pager) observer.observe(pager, { childList: true, subtree: true, characterData: true });
+    document.addEventListener("change", onChange, true);
+    function onChange(event) {
+      if (event.target && event.target.closest &&
+          event.target.closest(".sager-global-ui-actions, .sager-global-ui-backdrop")) {
+        scheduleSave();
+      }
+    }
+    return function () {
+      observer.disconnect();
+      document.removeEventListener("change", onChange, true);
+    };
+  }
+
+  function start() {
+    if (window.__SAGER_CUSTOM_FILTERS_V1__) {
+      throw new Error("El filtro anterior está activo; se evita ejecutar dos interfaces.");
+    }
+    var engine = window.__SAGER_GLOBAL_FILTER_ENGINE_V1__;
+    var classifier = window.__SAGER_GLOBAL_CLASSIFIER_V1__;
+    var integration = window.__SAGER_GLOBAL_FILTER_INTEGRATION_V1__;
+    var previewModule = window.__SAGER_GLOBAL_FILTER_PREVIEW_MODULE__;
+    var uiModule = window.__SAGER_GLOBAL_FILTER_UI_MODULE_V1__;
+    if (!engine || !classifier || !integration || !previewModule || !uiModule) {
+      throw new Error("No están disponibles todos los módulos globales.");
+    }
+
+    var key = listingStorageKey();
+    var saved = readSavedState(key);
+    return previewModule.prepare().then(function (result) {
+      var preview = result.preview;
+      if (saved) {
+        preview.filters.availability = saved.availability || [];
+        preview.filters.types = saved.types || [];
+        preview.filters.prices = saved.prices || [];
+        preview.filters.sort = saved.sort || "featured";
+        preview.filters.page = Math.max(1, Number(saved.page) || 1);
+        preview.render();
+      }
+      var ui = uiModule.mount();
+      var stopPersistence = persistOnPreviewChanges(preview, key);
+      writeState(key, preview);
+      window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_V1__ = {
+        version: "1.0.0",
+        preview: preview,
+        ui: ui,
+        destroy: function () {
+          stopPersistence();
+          if (window.__SAGER_GLOBAL_FILTER_UI_V1__) window.__SAGER_GLOBAL_FILTER_UI_V1__.destroy();
+          if (window.__SAGER_GLOBAL_FILTER_PREVIEW__) window.__SAGER_GLOBAL_FILTER_PREVIEW__.destroy();
+          delete window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_V1__;
+          return true;
+        }
+      };
+      console.info("SAGER | Arranque global completado.", {
+        productos: preview.records.length,
+        resultados: preview.getResults().length,
+        pagina: preview.filters.page,
+        orden: preview.filters.sort,
+        estadoRestaurado: !!saved,
+        version: "1.0.0"
+      });
+      return window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_V1__;
+    });
+  }
+
+  window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_MODULE_V1__ = {
+    version: "1.0.0",
+    start: function () {
+      return waitForListing(10000).then(function (found) {
+        if (!found) throw new Error("No se detectó un listado de productos de Sager.");
+        return loadStyles()
+          .then(function () {
+            return loadScript("sager-global-filter-engine-js-v1", "general/filtros-motor-global.js", "__SAGER_GLOBAL_FILTER_ENGINE_V1__");
+          })
+          .then(function () {
+            return loadScript("sager-global-filter-classifier-js-v1", "general/filtros-clasificador-global.js", "__SAGER_GLOBAL_CLASSIFIER_V1__");
+          })
+          .then(function () {
+            return loadScript("sager-global-filter-integration-js-v1", "general/filtros-integracion-global.js", "__SAGER_GLOBAL_FILTER_INTEGRATION_V1__");
+          })
+          .then(function () {
+            return loadScript("sager-global-filter-preview-js-v1", "general/filtros-preview-global.js", "__SAGER_GLOBAL_FILTER_PREVIEW_MODULE__");
+          })
+          .then(function () {
+            return loadScript("sager-global-filter-ui-js-v1", "general/filtros-interfaz-global.js", "__SAGER_GLOBAL_FILTER_UI_MODULE_V1__");
+          })
+          .then(start);
+      });
+    }
+  };
+
+  console.info("SAGER | Módulo de arranque y persistencia preparado. Ejecuta __SAGER_GLOBAL_FILTER_BOOTSTRAP_MODULE_V1__.start() para probarlo.");
+})();
