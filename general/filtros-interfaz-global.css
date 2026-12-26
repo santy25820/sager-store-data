@@ -1,0 +1,159 @@
+/* Sager Store | Interfaz global de filtros. Aislada: no activa módulos ni toca controles nativos. */
+.js-category-controls.sager-global-filter-ui-active .sager-global-ui-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.js-category-controls.sager-global-filter-ui-active a[data-component="filter-button"] {
+  display: none !important;
+}
+.sager-global-ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 9px 16px;
+  border: 1px solid #d9dedb;
+  border-radius: 4px;
+  background: #292d30;
+  color: #fff;
+  font: 700 12px/1.2 inherit;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.sager-global-ui-button:hover,
+.sager-global-ui-button:focus-visible {
+  background: #3a4044;
+  border-color: #fff;
+  color: #fff;
+}
+.sager-global-ui-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #fff;
+  color: #292d30;
+  font-size: 11px;
+  font-weight: 700;
+}
+.sager-global-ui-backdrop[hidden] { display: none !important; }
+.sager-global-ui-backdrop {
+  position: fixed;
+  z-index: 100100;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0,0,0,.62);
+}
+.sager-global-ui-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  height: 100%;
+  overflow: hidden;
+  background: #292d30;
+  color: #fff;
+  box-shadow: -8px 0 28px rgba(0,0,0,.32);
+}
+.sager-global-ui-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(217,222,219,.28);
+}
+.sager-global-ui-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.sager-global-ui-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(217,222,219,.45);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sager-global-ui-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 20px;
+}
+.sager-global-ui-section {
+  margin: 0 0 22px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid rgba(217,222,219,.28);
+}
+.sager-global-ui-section h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.sager-global-ui-options {
+  display: flex;
+  flex-direction: column;
+}
+.sager-global-ui-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(217,222,219,.16);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sager-global-ui-option:last-child { border-bottom: 0; }
+.sager-global-ui-option input {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #fff;
+}
+.sager-global-ui-footer {
+  padding-top: 6px;
+}
+.sager-global-ui-reset {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid #d9dedb;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sager-global-ui-reset:hover { background: rgba(255,255,255,.08); }
+.sager-global-ui-status {
+  margin: 12px 0 0;
+  color: #d9dedb;
+  font-size: 12px;
+}
+html.sager-global-ui-open,
+html.sager-global-ui-open body { overflow: hidden; }
+@media (max-width: 480px) {
+  .sager-global-ui-dialog { width: 100%; }
+  .sager-global-ui-content { padding: 16px; }
+  .js-category-controls.sager-global-filter-ui-active .sager-global-ui-actions { gap: 8px; }
+}
