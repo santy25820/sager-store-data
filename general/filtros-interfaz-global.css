@@ -5,6 +5,14 @@
   z-index: 90 !important;
   background-attachment: fixed !important;
 }
+.js-category-controls.sager-global-filter-ui-active .category-controls-container {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: left !important;
+}
 .js-category-controls.sager-global-filter-ui-active .sager-global-ui-actions {
   display: flex;
   align-items: center;
