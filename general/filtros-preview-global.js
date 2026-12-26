@@ -78,8 +78,10 @@
     // Respetar la página solicitada por Tienda Nube al reconstruir la vista previa.
     // Un page explícito en options.filters tiene prioridad sobre la URL.
     if (!options.filters || !Object.prototype.hasOwnProperty.call(options.filters, "page")) {
-      var pageMatch = window.location.pathname.match(/(?:^|\\/)page\\/(\\d+)(?:\\/|$)/);
-      filters.page = pageMatch ? Math.max(1, parseInt(pageMatch[1], 10) || 1) : 1;
+      var pathParts = window.location.pathname.split("/");
+      var pageIndex = pathParts.indexOf("page");
+      var pageNumber = pageIndex >= 0 ? parseInt(pathParts[pageIndex + 1], 10) : 1;
+      filters.page = Math.max(1, pageNumber || 1);
     }
 
     var originalGridClass = grid.className;
