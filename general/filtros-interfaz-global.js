@@ -69,10 +69,14 @@
     var sortButton = node("button", "sager-global-ui-button", "Ordenar");
     var filterButton = node("button", "sager-global-ui-button", "Filtrar");
     sortButton.type = filterButton.type = "button";
-    var count = node("span", "sager-global-ui-count", "90");
-    count.setAttribute("aria-live", "polite");
-    count.setAttribute("aria-label", "Productos encontrados");
-    filterButton.appendChild(count);
+    var sortCount = node("span", "sager-global-ui-count", "90");
+    var filterCount = node("span", "sager-global-ui-count", "90");
+    sortCount.setAttribute("aria-live", "polite");
+    filterCount.setAttribute("aria-live", "polite");
+    sortCount.setAttribute("aria-label", "Productos encontrados");
+    filterCount.setAttribute("aria-label", "Productos encontrados");
+    sortButton.appendChild(sortCount);
+    filterButton.appendChild(filterCount);
     buttons.append(sortButton, filterButton);
 
     var sortLayer = buildLayer("sort", "Ordenar");
@@ -174,7 +178,9 @@
     });
 
     function refresh() {
-      count.textContent = String(preview.getResults().length);
+      var matchCount = String(preview.getResults().length);
+      sortCount.textContent = matchCount;
+      filterCount.textContent = matchCount;
       sortLayer.content.querySelectorAll("input[type=radio]").forEach(function (input) {
         input.checked = input.value === state.sort;
       });
