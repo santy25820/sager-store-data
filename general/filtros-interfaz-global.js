@@ -142,8 +142,14 @@
       if (!nativePager) return;
       nativePager.classList.add("sager-category-pager");
       var links = nativePager.querySelectorAll("a");
-      links.forEach(function (link, index) {
-        var direction = index === 0 ? "previous" : "next";
+      var currentPath = window.location.pathname;
+      var currentMatch = currentPath.match(/\\/page\\/(\\d+)/);
+      var currentPage = currentMatch ? parseInt(currentMatch[1], 10) : 1;
+      links.forEach(function (link) {
+        var targetPath = new URL(link.href, window.location.href).pathname;
+        var targetMatch = targetPath.match(/\\/page\\/(\\d+)/);
+        var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
+        var direction = targetPage < currentPage ? "previous" : "next";
         link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
         link.setAttribute("aria-label", direction === "previous" ? "Página anterior" : "Página siguiente");
         link.setAttribute("title", direction === "previous" ? "Página anterior" : "Página siguiente");
