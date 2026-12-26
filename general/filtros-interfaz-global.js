@@ -113,26 +113,53 @@
     var originalPrices = selectedArray(state.prices);
     var originalSort = state.sort;
 
-    // Un solo paginador visible: el nativo sin filtros y el global al filtrar.
-    var nativePager = (function findNativePager() {
+    // Los paginadores pueden aparecer después del montaje o ser reconstruidos.
+    // Se detectan dinámicamente y se conserva el display original de cada nodo.
+    var nativePager = null;
+    var customPager = null;
+    var pagerDisplays = new WeakMap();
+
+    function rememberPagerDisplay(element) {
+      if (element && !pagerDisplays.has(element)) {
+        pagerDisplays.set(element, {
+          value: element.style.getPropertyValue("display"),
+          priority: element.style.getPropertyPriority("display")
+        });
+      }
+    }
+
+    function findNativePager() {
       var category = document.querySelector(".category-body");
-      if (!category) return null;
-      var links = category.querySelectorAll('a[href*="/page/"]');
-      for (var i = 0; i < links.length; i++) {
-        var row = links[i].closest(".row.justify-content-center.align-items-center.mt-4");
-        if (row && !row.closest("#sager-global-preview-pagination")) return row;
+      var roots = category ? [category] : [];
+      roots.push(document);
+      for (var r = 0; r < roots.length; r++) {
+        var links = roots[r].querySelectorAll('a[href*="/page/"]');
+        for (var i = 0; i < links.length; i++) {
+          var row = links[i].closest(".row.justify-content-center.align-items-center.mt-4");
+          if (row && !row.closest("#sager-global-preview-pagination")) return row;
+        }
       }
       return null;
-    })();
-    var customPager = document.getElementById("sager-global-preview-pagination");
-    var nativePagerDisplay = nativePager
-      ? { value: nativePager.style.getPropertyValue("display"), priority: nativePager.style.getPropertyPriority("display") }
-      : null;
-    var customPagerDisplay = customPager
-      ? { value: customPager.style.getPropertyValue("display"), priority: customPager.style.getPropertyPriority("display") }
-      : null;
+    }
 
-    function galleryArrow(direction, label) {
+    function findCustomPager() {
+      return document.getElementById("sager-global-preview-pagination");
+    }
+
+    function refreshPagerReferences() {
+      var nextNative = findNativePager();
+      var nextCustom = findCustomPager();
+      if (nextNative !== nativePager) {
+        nativePager = nextNative;
+        rememberPagerDisplay(nativePager);
+      }
+      if (nextCustom !== customPager) {
+        customPager = nextCustom;
+        rememberPagerDisplay(customPager);
+      }
+    }
+
+    function galleryArrow(direction) {
       return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' +
         (direction === "previous" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6") +
         '"/></svg>';
@@ -141,13 +168,14 @@
     function styleNativePager() {
       if (!nativePager) return;
       nativePager.classList.add("sager-category-pager");
+      nativePager.setAttribute("data-sager-pager-styled", "true");
       var links = nativePager.querySelectorAll("a");
       var currentPath = window.location.pathname;
-      var currentMatch = currentPath.match(/\/page\/(\d+)/);
+      var currentMatch = currentPath.match(/\\/page\\/(\\d+)/);
       var currentPage = currentMatch ? parseInt(currentMatch[1], 10) : 1;
       links.forEach(function (link) {
         var targetPath = new URL(link.href, window.location.href).pathname;
-        var targetMatch = targetPath.match(/\/page\/(\d+)/);
+        var targetMatch = targetPath.match(/\\/page\\/(\\d+)/);
         var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
         var direction = targetPage < currentPage ? "previous" : "next";
         link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
@@ -160,7 +188,7 @@
         counter.classList.add("sager-category-pagination-counter");
         var values = Array.prototype.map.call(counter.querySelectorAll("span"), function (span) {
           return span.textContent.trim();
-        }).filter(Boolean);
+        }).filter(function (value) { return /^\\d+$/.test(value); });
         if (values.length >= 2) counter.textContent = values[0] + " / " + values[values.length - 1];
       }
     }
@@ -168,6 +196,7 @@
     function styleCustomPager() {
       if (!customPager) return;
       customPager.classList.add("sager-category-pager");
+      customPager.setAttribute("data-sager-pager-styled", "true");
       var buttons = customPager.querySelectorAll("button");
       if (buttons[0]) {
         buttons[0].classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--previous");
@@ -184,11 +213,10 @@
       var label = customPager.querySelector("span");
       if (label) {
         label.classList.add("sager-category-pagination-counter");
-        label.textContent = label.textContent.replace(/^Página\\s+/i, "").replace(/\\s+de\\s+/i, " / ");
+        var match = label.textContent.match(/Página\\s+(\\d+)\\s+de\\s+(\\d+)/i);
+        if (match) label.textContent = match[1] + " / " + match[2];
       }
     }
-    styleNativePager();
-    styleCustomPager();
 
     function hasActiveFilters() {
       return selectedArray(state.availability).length > 0 ||
@@ -197,21 +225,29 @@
     }
 
     function syncNativePager() {
+      refreshPagerReferences();
+      styleNativePager();
+      styleCustomPager();
       var filtered = hasActiveFilters();
       if (nativePager) {
         if (filtered) nativePager.style.setProperty("display", "none", "important");
-        else if (nativePagerDisplay.value) nativePager.style.setProperty("display", nativePagerDisplay.value, nativePagerDisplay.priority);
-        else nativePager.style.removeProperty("display");
+        else {
+          var nativeDisplay = pagerDisplays.get(nativePager);
+          if (nativeDisplay && nativeDisplay.value) nativePager.style.setProperty("display", nativeDisplay.value, nativeDisplay.priority);
+          else nativePager.style.removeProperty("display");
+        }
       }
       if (customPager) {
         if (filtered) {
-          if (customPagerDisplay.value) customPager.style.setProperty("display", customPagerDisplay.value, customPagerDisplay.priority);
+          var customDisplay = pagerDisplays.get(customPager);
+          if (customDisplay && customDisplay.value) customPager.style.setProperty("display", customDisplay.value, customDisplay.priority);
           else customPager.style.removeProperty("display");
         } else {
           customPager.style.setProperty("display", "none", "important");
         }
       }
     }
+
     var buttons = node("div", "sager-global-ui-actions");
     var sortButton = node("button", "sager-global-ui-button", "Ordenar");
     var filterButton = node("button", "sager-global-ui-button", "Filtrar");
@@ -360,19 +396,26 @@
     }
     document.addEventListener("keydown", onKeydown);
 
+    var pagerObserver = new MutationObserver(function () {
+      syncNativePager();
+    });
+    pagerObserver.observe(document.body, { childList: true, subtree: true });
+
     var api = {
       version: "1.0.0",
       refresh: refresh,
       destroy: function () {
         document.removeEventListener("keydown", onKeydown);
-        if (nativePager && nativePagerDisplay) {
-          if (nativePagerDisplay.value) nativePager.style.setProperty("display", nativePagerDisplay.value, nativePagerDisplay.priority);
-          else nativePager.style.removeProperty("display");
-        }
-        if (customPager && customPagerDisplay) {
-          if (customPagerDisplay.value) customPager.style.setProperty("display", customPagerDisplay.value, customPagerDisplay.priority);
-          else customPager.style.removeProperty("display");
-        }
+        pagerObserver.disconnect();
+        refreshPagerReferences();
+        [nativePager, customPager].forEach(function (element) {
+          if (!element) return;
+          var original = pagerDisplays.get(element);
+          if (original && original.value) element.style.setProperty("display", original.value, original.priority);
+          else element.style.removeProperty("display");
+          element.classList.remove("sager-category-pager");
+          element.removeAttribute("data-sager-pager-styled");
+        });
         removeStickyOffsetListeners();
         buttons.remove();
         controls.style.removeProperty("--sager-category-controls-sticky-top");
