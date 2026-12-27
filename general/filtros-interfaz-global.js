@@ -52,14 +52,14 @@
 
     var observer = null;
     function updateOffset() {
-      // Usar el borde inferior visible del encabezado, no su altura total:
-      // Morelia puede mantener parte del header fuera del viewport.
-      var bottom = Math.max(0, header.getBoundingClientRect().bottom);
-      controls.style.setProperty("--sager-category-controls-sticky-top", bottom + "px");
+      // El offset sticky debe ser estable. Leer el borde visible en cada
+      // scroll crea realimentación con position:sticky y provoca saltos
+      // cuando el encabezado se desplaza o se oculta rápidamente.
+      var height = Math.max(0, header.getBoundingClientRect().height);
+      controls.style.setProperty("--sager-category-controls-sticky-top", height + "px");
     }
 
     updateOffset();
-    window.addEventListener("scroll", updateOffset, { passive: true });
     window.addEventListener("resize", updateOffset, { passive: true });
 
     if (typeof ResizeObserver === "function") {
@@ -68,7 +68,6 @@
     }
 
     return function () {
-      window.removeEventListener("scroll", updateOffset);
       window.removeEventListener("resize", updateOffset);
       if (observer) observer.disconnect();
     };
