@@ -53,16 +53,27 @@
     var observer = null;
     var frame = 0;
     var lastOffset = null;
+    var compressed = header.classList.contains("compress");
+    var COMPRESSED_OFFSET = 127.5;
 
-    function updateOffset() {
-      frame = 0;
-      // Morelia puede ocultar parcialmente el encabezado al desplazarse.
-      // El sticky debe seguir su borde inferior visible, no su altura total.
-      var bottom = Math.max(0, header.getBoundingClientRect().bottom);
-      var offset = Math.round(bottom * 100) / 100;
+    function applyOffset(value) {
+      var offset = Math.round(value * 100) / 100;
       if (offset === lastOffset) return;
       lastOffset = offset;
       controls.style.setProperty("--sager-category-controls-sticky-top", offset + "px");
+    }
+
+    function updateOffset() {
+      frame = 0;
+      // Durante la compresión no perseguimos la transición de top del header.
+      // Morelia añade "compress" antes de terminar su animación; usamos
+      // directamente el borde inferior final ya validado (127.5px).
+      if (compressed) {
+        applyOffset(COMPRESSED_OFFSET);
+        return;
+      }
+      var bottom = Math.max(0, header.getBoundingClientRect().bottom);
+      applyOffset(bottom);
     }
 
     function scheduleUpdate() {
@@ -70,13 +81,29 @@
       frame = window.requestAnimationFrame(updateOffset);
     }
 
+    function onHeaderClassChange() {
+      var nextCompressed = header.classList.contains("compress");
+      if (nextCompressed !== compressed) {
+        compressed = nextCompressed;
+        if (compressed) {
+          if (frame) {
+            window.cancelAnimationFrame(frame);
+            frame = 0;
+          }
+          applyOffset(COMPRESSED_OFFSET);
+        } else {
+          scheduleUpdate();
+        }
+      }
+    }
+
     updateOffset();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate, { passive: true });
 
-    if (typeof ResizeObserver === "function") {
-      observer = new ResizeObserver(scheduleUpdate);
-      observer.observe(header);
+    if (typeof MutationObserver === "function") {
+      observer = new MutationObserver(onHeaderClassChange);
+      observer.observe(header, { attributes: true, attributeFilter: ["class"] });
     }
 
     return function () {
