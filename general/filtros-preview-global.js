@@ -16,6 +16,15 @@
     { id: "100-plus", min: 100, max: Infinity }
   ];
 
+  var piecesRanges = [
+    { id: "under-250", min: 0, max: 250 },
+    { id: "250-499", min: 250, max: 500 },
+    { id: "500-999", min: 500, max: 1000 },
+    { id: "1000-1999", min: 1000, max: 2000 },
+    { id: "2000-4999", min: 2000, max: 5000 },
+    { id: "5000-plus", min: 5000, max: Infinity }
+  ];
+
   function nameKey(value) {
     return String(value || "")
       .replace(/^\d{5,}\s*/, "")
@@ -115,11 +124,19 @@
       availability: null,
       prices: [],
       types: [],
+      themes: [],
+      ages: [],
+      pieces: [],
+      years: [],
       sort: "featured",
       page: 1
     }, options.filters || {});
     filters.prices = Array.isArray(filters.prices) ? filters.prices.slice() : [];
     filters.types = Array.isArray(filters.types) ? filters.types.slice() : [];
+    filters.themes = Array.isArray(filters.themes) ? filters.themes.slice() : [];
+    filters.ages = Array.isArray(filters.ages) ? filters.ages.slice() : [];
+    filters.pieces = Array.isArray(filters.pieces) ? filters.pieces.slice() : [];
+    filters.years = Array.isArray(filters.years) ? filters.years.slice() : []
 
     // Respetar la página solicitada por Tienda Nube al reconstruir la vista previa.
     // Un page explícito en options.filters tiene prioridad sobre la URL.
@@ -168,6 +185,16 @@
         if (availability.length && !availability.some(function (key) { return !!product[key]; })) return false;
 
         if (filters.types.length && !filters.types.includes(product.type)) return false;
+        if (filters.themes.length && !filters.themes.includes(product.theme)) return false;
+        if (filters.ages.length && !filters.ages.includes(product.age)) return false;
+        if (filters.years.length && !filters.years.includes(String(product.year))) return false;
+        if (filters.pieces.length) {
+          var piecesMatch = filters.pieces.some(function (id) {
+            var range = piecesRanges.find(function (item) { return item.id === id; });
+            return range && product.pieces !== null && product.pieces >= range.min && product.pieces < range.max;
+          });
+          if (!piecesMatch) return false;
+        }
 
         if (filters.prices.length) {
           var match = filters.prices.some(function (id) {
@@ -330,6 +357,7 @@
     create: create,
     prepare: prepare,
     priceRanges: priceRanges.slice(),
+    piecesRanges: piecesRanges.slice(),
     perPage: PER_PAGE
   };
 
