@@ -197,6 +197,21 @@
       throw new Error("No están disponibles todos los módulos globales.");
     }
 
+    // Aplicar el ajuste de proporciones también a las tarjetas nativas,
+    // sin reconstruir la cuadrícula ni esperar a que terminen los filtros.
+    var nativeProductGrid = document.querySelector(".js-product-table");
+    var portraitObserver = null;
+    function fitNativePortraitImages() {
+      if (nativeProductGrid && typeof previewModule.fitPortraitSecondaryImages === "function") {
+        previewModule.fitPortraitSecondaryImages(nativeProductGrid);
+      }
+    }
+    fitNativePortraitImages();
+    if (nativeProductGrid && typeof MutationObserver === "function") {
+      portraitObserver = new MutationObserver(fitNativePortraitImages);
+      portraitObserver.observe(nativeProductGrid, { childList: true, subtree: true });
+    }
+
     var key = listingStorageKey();
     var saved = readSavedState(key);
     if (typeof uiModule.mountLoading === "function") uiModule.mountLoading();
@@ -240,6 +255,7 @@
         preview: preview,
         ui: ui,
         destroy: function () {
+          if (portraitObserver) portraitObserver.disconnect();
           stopPersistence();
           if (window.__SAGER_GLOBAL_FILTER_UI_V1__) window.__SAGER_GLOBAL_FILTER_UI_V1__.destroy();
           if (window.__SAGER_GLOBAL_FILTER_PREVIEW__) window.__SAGER_GLOBAL_FILTER_PREVIEW__.destroy();
