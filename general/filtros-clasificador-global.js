@@ -6,6 +6,7 @@
   var API = "https://sager-etiquetas.santy25820.workers.dev";
   var AGOTADOS_URL = "https://cdn.jsdelivr.net/gh/santy25820/sager-store-data@0c8e89d17cd8f67bdf34b97b97caa28f02c2d207/productos/agotados.json";
   var MONTHS_TZ = "America/Guayaquil";
+  var TECHNICAL_CATALOG_PATH = "productos/datos-lego.json";
 
   function normalizePath(value) {
     try {
@@ -67,9 +68,10 @@
     return null;
   }
 
-  function classify(record, catalogProducts, soldOutPaths) {
+  function classify(record, catalogProducts, soldOutPaths, technicalByPath) {
     var path = normalizePath(record.path || record.key);
     var data = path ? catalogProducts[path] || null : null;
+    var technical = path ? technicalByPath[path] || null : null;
     var price = readPrice(record);
     var domLabel = readDomLabel(record);
     var agotado = !!(path && soldOutPaths[path]) || domLabel === "agotado";
@@ -90,6 +92,10 @@
       path: path,
       price: price,
       type: typeFromPath(path),
+      theme: technical && typeof technical.theme === "string" && technical.theme.trim() ? technical.theme.trim() : null,
+      age: technical && typeof technical.age === "string" && technical.age.trim() ? technical.age.trim() : null,
+      pieces: technical && Number.isFinite(Number(technical.pieces)) && Number(technical.pieces) > 0 ? Number(technical.pieces) : null,
+      year: technical && /^\d{4}$/.test(String(technical.year || "")) ? Number(technical.year) : null,
       preventa: preventa,
       novedad: novedad,
       disponible: disponible,
@@ -100,15 +106,18 @@
         worker: !!data,
         domLabel: domLabel,
         soldOutFile: !!(path && soldOutPaths[path]),
-        needsReview: needsReview
+        needsReview: needsReview,
+        technicalCatalog: !!technical
       }
     });
   }
 
   var api = {
-    version: "1.0.1",
+    version: "1.1.0",
     load: function (records) {
       if (!Array.isArray(records)) return Promise.reject(new Error("Se requiere una lista de productos."));
+      var assetBase = window.__SAGER_GLOBAL_FILTER_ASSET_BASE_V1__ || "";
+      if (!assetBase) return Promise.reject(new Error("No está definida la ruta versionada del catálogo técnico."));
       return Promise.all([
         fetch(API + "/catalog.json", { credentials: "omit", cache: "no-cache" }).then(function (r) {
           if (!r.ok) throw new Error("No se pudo cargar catalog.json: HTTP " + r.status);
@@ -117,16 +126,27 @@
         fetch(AGOTADOS_URL, { credentials: "omit", cache: "no-cache" }).then(function (r) {
           if (!r.ok) throw new Error("No se pudo cargar agotados.json: HTTP " + r.status);
           return r.json();
+        }),
+        fetch(assetBase + TECHNICAL_CATALOG_PATH, { credentials: "omit", cache: "force-cache" }).then(function (r) {
+          if (!r.ok) throw new Error("No se pudo cargar datos-lego.json: HTTP " + r.status);
+          return r.json();
         })
       ]).then(function (loaded) {
         var products = loaded[0] && loaded[0].products || {};
+        var technicalProducts = loaded[2] && loaded[2].products || {};
+        var technicalByPath = Object.create(null);
+        Object.keys(technicalProducts).forEach(function (number) {
+          var product = technicalProducts[number];
+          var technicalPath = product && product.productUrl ? normalizePath(product.productUrl) : null;
+          if (technicalPath) technicalByPath[technicalPath] = product;
+        });
         var soldOutPaths = Object.create(null);
         (loaded[1] && Array.isArray(loaded[1].urls) ? loaded[1].urls : []).forEach(function (url) {
           var path = normalizePath(url);
           if (path) soldOutPaths[path] = true;
         });
         var classified = records.map(function (record) {
-          return classify(record, products, soldOutPaths);
+          return classify(record, products, soldOutPaths, technicalByPath);
         });
         return {
           records: classified,
@@ -139,7 +159,12 @@
             agotado: classified.filter(function (p) { return p.agotado; }).length,
             retirada: classified.filter(function (p) { return p.retirada; }).length,
             withoutPrice: classified.filter(function (p) { return p.price === null; }).length,
-            unclassifiedType: classified.filter(function (p) { return !p.type; }).length
+            unclassifiedType: classified.filter(function (p) { return !p.type; }).length,
+            technicalMatches: classified.filter(function (p) { return p.classificationSource.technicalCatalog; }).length,
+            withTheme: classified.filter(function (p) { return !!p.theme; }).length,
+            withAge: classified.filter(function (p) { return !!p.age; }).length,
+            withPieces: classified.filter(function (p) { return p.pieces !== null; }).length,
+            withYear: classified.filter(function (p) { return p.year !== null; }).length
           }
         };
       });
