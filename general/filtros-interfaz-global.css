@@ -16,6 +16,12 @@
   z-index: 90 !important;
   background-attachment: fixed !important;
 }
+/* En escritorio, mantener el encabezado (búsqueda y carrito) por encima del sticky. */
+@media (min-width: 768px) {
+  .js-category-controls.sager-global-filter-ui-active {
+    z-index: 30 !important;
+  }
+}
 .js-category-controls.sager-global-filter-ui-active .category-controls-container {
   padding-left: 0 !important;
   display: flex !important;

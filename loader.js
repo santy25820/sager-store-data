@@ -250,6 +250,22 @@
       console.warn("SAGER | No se pudo adelantar el estilo de tarjetas.", error);
     });
   }
+
+  // Las etiquetas no esperan la cadena general de productos ni la preparación de filtros.
+  // Se cargan al detectar el listado y después de garantizar su CSS.
+  if (!isCheckoutPage()) {
+    ready().then(function () {
+      return waitForProductContent(8000);
+    }).then(function (found) {
+      if (!found) return;
+      return loadCSS("sager-productos-css-v25", "productos/productos.css")
+        .then(function () {
+          return loadJS("sager-etiquetas-js-v1", "productos/etiquetas.js");
+        });
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudieron adelantar las etiquetas de producto.", error);
+    });
+  }
   if (!isCheckoutPage() && !/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
     ready().then(function () {
       return loadCSS("sager-category-specs-css-v1", "productos/datos-lego-categorias.css");
