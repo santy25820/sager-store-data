@@ -259,9 +259,12 @@
     }
 
     function findNativePager() {
+      // La búsqueda debe quedar limitada al cuerpo de categoría.
+      // Buscar en document también encuentra enlaces /page/N del menú superior
+      // y puede aplicarles accidentalmente las clases/íconos del paginador.
       var category = document.querySelector(".category-body");
-      var roots = category ? [category] : [];
-      roots.push(document);
+      if (!category) return null;
+      var roots = [category];
       var seen = new Set();
 
       function isPageLink(link) {
