@@ -35,12 +35,20 @@
     { id: "exhibidores", label: "Expositores" }
   ];
   var PIECES = [
-    { id: "under-250", label: "Menos de 250 piezas" },
+    { id: "1-99", label: "1–99 piezas" },
+    { id: "100-249", label: "100–249 piezas" },
     { id: "250-499", label: "250–499 piezas" },
     { id: "500-999", label: "500–999 piezas" },
     { id: "1000-1999", label: "1.000–1.999 piezas" },
-    { id: "2000-4999", label: "2.000–4.999 piezas" },
-    { id: "5000-plus", label: "5.000 piezas o más" }
+    { id: "2000-plus", label: "2.000 piezas o más" }
+  ];
+  var AGES = [
+    { id: "age-1-5-3", label: "1.5–3+" },
+    { id: "age-4-5", label: "4–5+" },
+    { id: "age-6-8", label: "6–8+" },
+    { id: "age-9-12", label: "9–12+" },
+    { id: "age-13-17", label: "13–17+" },
+    { id: "age-18-plus", label: "18+" }
   ];
 
   function node(tag, className, text) {
@@ -427,18 +435,16 @@
       }), "sager-global-themes", selectedArray(state.themes), true);
     }
 
-    function ageSortValue(value) {
-      var normalized = String(value).replace("½", ".5").replace(",", ".");
-      var match = normalized.match(/\d+(?:\.\d+)?/);
-      return match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
-    }
-    var availableAges = distinctValues("age").sort(function (a, b) {
-      return ageSortValue(a) - ageSortValue(b) || a.localeCompare(b, "es");
+    var availableAgeIds = new Set();
+    preview.records.forEach(function (record) {
+      (Array.isArray(record.ageRanges) ? record.ageRanges : []).forEach(function (id) {
+        availableAgeIds.add(id);
+      });
     });
+    var availableAges = AGES.filter(function (range) { return availableAgeIds.has(range.id); });
     if (availableAges.length) {
-      addSection(filterLayer.content, "Edad recomendada", availableAges.map(function (value) {
-        return { id: value, label: value };
-      }), "sager-global-ages", selectedArray(state.ages), true);
+      addSection(filterLayer.content, "Edad recomendada", availableAges,
+        "sager-global-ages", selectedArray(state.ages), true);
     }
 
     var availablePieces = PIECES.filter(function (range) {
