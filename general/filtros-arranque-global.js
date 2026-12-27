@@ -88,6 +88,10 @@
           : (state.availability ? [state.availability] : []),
         types: Array.isArray(state.types) ? state.types.slice() : [],
         prices: Array.isArray(state.prices) ? state.prices.slice() : [],
+        themes: Array.isArray(state.themes) ? state.themes.slice() : [],
+        ages: Array.isArray(state.ages) ? state.ages.slice() : [],
+        pieces: Array.isArray(state.pieces) ? state.pieces.slice() : [],
+        years: Array.isArray(state.years) ? state.years.slice() : [],
         sort: state.sort || "featured",
         page: Math.max(1, Number(state.page) || 1)
       }
@@ -201,6 +205,10 @@
         preview.filters.availability = saved.availability || [];
         preview.filters.types = saved.types || [];
         preview.filters.prices = saved.prices || [];
+        preview.filters.themes = saved.themes || [];
+        preview.filters.ages = saved.ages || [];
+        preview.filters.pieces = saved.pieces || [];
+        preview.filters.years = saved.years || [];
         preview.filters.sort = saved.sort || "featured";
         preview.filters.page = Math.max(1, Number(saved.page) || 1);
         preview.render();
