@@ -154,6 +154,7 @@
       records: records,
       filters: filters,
       perPage: PER_PAGE,
+      piecesRanges: piecesRanges,
       grid: grid,
       pagination: pager,
       getResults: getResults,
