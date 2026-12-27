@@ -51,7 +51,18 @@
   font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color .18s ease, border-color .18s ease;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.sager-global-ui-button.is-active {
+  background: #fff;
+  border-color: #fff;
+  color: #292d30;
+}
+.sager-global-ui-button.is-active:hover,
+.sager-global-ui-button.is-active:focus-visible {
+  background: #e8e8e8;
+  border-color: #fff;
+  color: #292d30;
 }
 .sager-global-ui-button:hover,
 .sager-global-ui-button:focus-visible {
