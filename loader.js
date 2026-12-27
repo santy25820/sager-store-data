@@ -241,6 +241,72 @@
     console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
   });
 
+  // Filtros globales Sager: integración aislada sobre la base estable.
+  // Solo actúa en categorías y resultados de búsqueda; no altera fichas ni checkout.
+  function hasSagerFilterListing() {
+    return !isCheckoutPage() &&
+      !/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname) &&
+      !!document.querySelector(".js-category-controls") &&
+      !!document.querySelector(".js-item-product");
+  }
+
+  function waitForSagerFilterListing(timeoutMs) {
+    if (hasSagerFilterListing()) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      var finished = false;
+      var observer = null;
+      var timeout = window.setTimeout(function () { finish(false); }, timeoutMs);
+      function finish(found) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(timeout);
+        if (observer) observer.disconnect();
+        resolve(found);
+      }
+      if (typeof MutationObserver === "undefined" || !document.documentElement) {
+        finish(false);
+        return;
+      }
+      observer = new MutationObserver(function () {
+        if (hasSagerFilterListing()) finish(true);
+      });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+      if (hasSagerFilterListing()) finish(true);
+    });
+  }
+
+  ready().then(function () {
+    return waitForSagerFilterListing(8000);
+  }).then(function (found) {
+    if (!found) return;
+    window.__SAGER_GLOBAL_FILTER_ASSET_BASE_V1__ = BASE;
+    return fetch(BASE + "general/filtros-arranque-global.js", { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+      })
+      .then(function (code) {
+        new Function(code);
+        (0, eval)(code);
+        var bootstrap = window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_MODULE_V1__;
+        if (!bootstrap || typeof bootstrap.start !== "function") {
+          throw new Error("El módulo de arranque no quedó disponible.");
+        }
+        return bootstrap.start();
+      })
+      .then(function (result) {
+        console.info("SAGER | Filtros globales iniciados sobre base estable.", {
+          productos: result.preview.records.length,
+          resultados: result.preview.getResults().length,
+          pagina: result.preview.filters.page,
+          orden: result.preview.filters.sort
+        });
+      });
+  }).catch(function (error) {
+    console.error("SAGER | No se pudo iniciar el sistema global de filtros.", error);
+  });
+
+
   // Encabezado y banner de páginas de categoría: tarjeta visual independiente.
   ready().then(function () {
     return loadCSS("sager-category-detail-css-v6", "general/detalle-categoria.css");
