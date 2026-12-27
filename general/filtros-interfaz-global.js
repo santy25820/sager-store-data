@@ -163,6 +163,58 @@
     container.style.setProperty("background-image", "none", "important");
   }
 
+  function styleEarlyNativePager() {
+    var category = document.querySelector(".category-body");
+    if (!category) return;
+    var pager = null;
+    var structural = category.querySelectorAll(".row.justify-content-center.align-items-center.mt-4");
+    for (var i = 0; i < structural.length; i++) {
+      var candidate = structural[i];
+      var counter = candidate.querySelector(".text-center");
+      var numbers = counter ? Array.prototype.filter.call(counter.querySelectorAll("span"), function (span) {
+        return /^\d+$/.test(span.textContent.trim());
+      }) : [];
+      if (numbers.length >= 2 && candidate.querySelectorAll(".col-auto").length >= 3 &&
+          candidate.querySelectorAll(".col-auto a").length >= 1) {
+        pager = candidate;
+        break;
+      }
+    }
+    if (!pager) {
+      var links = category.querySelectorAll("a[href]");
+      for (var j = 0; j < links.length && !pager; j++) {
+        if (!/\/page\/\d+\/?$/i.test(new URL(links[j].href, location.href).pathname)) continue;
+        var node = links[j];
+        for (var depth = 0; node && depth < 7; depth++, node = node.parentElement) {
+          var text = (node.textContent || "").replace(/\s+/g, " ").trim();
+          if (/(?:Página\s*)?\d+\s*(?:\/|de)\s*\d+/i.test(text)) { pager = node; break; }
+        }
+      }
+    }
+    if (!pager) return;
+    pager.classList.add("sager-category-pager");
+    var pagerLinks = pager.querySelectorAll("a");
+    pagerLinks.forEach(function (link, index) {
+      var direction = index === 0 ? "previous" : "next";
+      link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
+      link.setAttribute("aria-label", direction === "previous" ? "Página anterior" : "Página siguiente");
+      if (link.getAttribute("data-sager-arrow-styled") !== direction) {
+        link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' +
+          (direction === "previous" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6") +
+          '"/></svg>';
+        link.setAttribute("data-sager-arrow-styled", direction);
+      }
+    });
+    var label = pager.querySelector(".text-center");
+    if (label) {
+      label.classList.add("sager-category-pagination-counter");
+      var values = Array.prototype.map.call(label.querySelectorAll("span"), function (span) {
+        return span.textContent.trim();
+      }).filter(function (value) { return /^\d+$/.test(value); });
+      if (values.length >= 2) label.textContent = values[0] + "/" + values[values.length - 1];
+    }
+  }
+
   function mountLoading() {
     if (window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__) return window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__;
     if (window.__SAGER_GLOBAL_FILTER_UI_V1__) return window.__SAGER_GLOBAL_FILTER_UI_V1__;
@@ -187,6 +239,9 @@
     progress.append(track, label);
     actions.append(sortButton, filterButton, progress);
     container.appendChild(actions);
+    styleEarlyNativePager();
+    var earlyPagerObserver = new MutationObserver(styleEarlyNativePager);
+    if (document.body) earlyPagerObserver.observe(document.body, { childList: true, subtree: true });
     controls.classList.add(ROOT_CLASS);
     var removeOffset = installStickyControlsOffset(controls);
     installStickyTexture(controls, container);
@@ -199,6 +254,7 @@
     var api = {
       setStage: function (stage) { label.textContent = stages[stage] || "Preparando filtros…"; },
       destroy: function () {
+        earlyPagerObserver.disconnect();
         actions.remove();
         removeOffset();
         controls.style.removeProperty("--sager-category-controls-sticky-top");
