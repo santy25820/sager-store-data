@@ -163,6 +163,63 @@
     container.style.setProperty("background-image", "none", "important");
   }
 
+  function mountLoading() {
+    if (window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__) return window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__;
+    if (window.__SAGER_GLOBAL_FILTER_UI_V1__) return window.__SAGER_GLOBAL_FILTER_UI_V1__;
+    var controls = document.querySelector(".js-category-controls");
+    var container = controls && controls.querySelector(".category-controls-container");
+    if (!container) throw new Error("No se encontró el contenedor de controles de categoría.");
+    var actions = node("div", "sager-global-ui-actions sager-global-ui-loading");
+    actions.setAttribute("aria-busy", "true");
+    var sortButton = node("button", "sager-global-ui-button", "Ordenar");
+    var filterButton = node("button", "sager-global-ui-button", "Filtrar");
+    sortButton.type = filterButton.type = "button";
+    sortButton.disabled = filterButton.disabled = true;
+    sortButton.setAttribute("aria-disabled", "true");
+    filterButton.setAttribute("aria-disabled", "true");
+    var progress = node("span", "sager-global-ui-progress");
+    progress.setAttribute("role", "status");
+    progress.setAttribute("aria-live", "polite");
+    var track = node("span", "sager-global-ui-progress-track");
+    var bar = node("span", "sager-global-ui-progress-bar");
+    track.appendChild(bar);
+    var label = node("span", "sager-global-ui-progress-label", "Preparando filtros…");
+    progress.append(track, label);
+    actions.append(sortButton, filterButton, progress);
+    container.appendChild(actions);
+    controls.classList.add(ROOT_CLASS);
+    var removeOffset = installStickyControlsOffset(controls);
+    installStickyTexture(controls, container);
+    var stages = {
+      collecting: "Recopilando productos",
+      preparing: "Preparando datos",
+      activating: "Activando filtros",
+      error: "No se pudieron preparar los filtros"
+    };
+    var api = {
+      setStage: function (stage) { label.textContent = stages[stage] || "Preparando filtros…"; },
+      destroy: function () {
+        actions.remove();
+        removeOffset();
+        controls.style.removeProperty("--sager-category-controls-sticky-top");
+        controls.style.removeProperty("background-color");
+        controls.style.removeProperty("background-image");
+        controls.style.removeProperty("background-size");
+        controls.style.removeProperty("background-repeat");
+        controls.style.removeProperty("background-position");
+        controls.style.removeProperty("background-attachment");
+        controls.style.removeProperty("border-bottom");
+        container.style.removeProperty("background");
+        container.style.removeProperty("background-image");
+        controls.classList.remove(ROOT_CLASS);
+        delete window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__;
+        return true;
+      }
+    };
+    window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__ = api;
+    return api;
+  }
+
   function mount() {
     if (window.__SAGER_CUSTOM_FILTERS_V1__) {
       throw new Error("El filtro anterior está activo. No se permite ejecutar ambas interfaces a la vez.");
@@ -176,6 +233,9 @@
     var controls = document.querySelector(".js-category-controls");
     var container = controls && controls.querySelector(".category-controls-container");
     if (!container) throw new Error("No se encontró el contenedor de controles de categoría.");
+    if (window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__) {
+      window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__.destroy();
+    }
 
     var state = preview.filters;
     var originalAvailability = state.availability;
@@ -598,7 +658,8 @@
   }
 
   window.__SAGER_GLOBAL_FILTER_UI_MODULE_V1__ = {
-    version: "1.0.0",
+    version: "1.1.0",
+    mountLoading: mountLoading,
     mount: mount
   };
   console.info("SAGER | Interfaz global aislada preparada. Ejecuta __SAGER_GLOBAL_FILTER_UI_MODULE_V1__.mount() para montarla.");

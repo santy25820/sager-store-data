@@ -276,9 +276,7 @@
   }
 
   ready().then(function () {
-    return waitForSagerFilterListing(8000);
-  }).then(function (found) {
-    if (!found) return;
+    // Adelantar la descarga del arranque mientras Tienda Nube termina de renderizar el listado.
     window.__SAGER_GLOBAL_FILTER_ASSET_BASE_V1__ = BASE;
     return fetch(BASE + "general/filtros-arranque-global.js", { cache: "no-store" })
       .then(function (response) {

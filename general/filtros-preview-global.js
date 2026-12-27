@@ -324,12 +324,16 @@
     return preview;
   }
 
-  function prepare() {
+  function prepare(onStage) {
     var engine = window.__SAGER_GLOBAL_FILTER_ENGINE_V1__;
     var classifier = window.__SAGER_GLOBAL_CLASSIFIER_V1__;
     if (!engine || !classifier) throw new Error("Faltan el motor global o el clasificador.");
+    function stage(value) {
+      if (typeof onStage === "function") onStage(value);
+    }
 
     var state = engine.getState();
+    stage("collecting");
     var collected = state && state.status === "complete"
       ? Promise.resolve(state)
       : engine.run();
@@ -338,8 +342,10 @@
       if (!catalog || catalog.status !== "complete") {
         throw new Error("La recopilación no está completa; estado: " + (catalog && catalog.status));
       }
+      stage("preparing");
       return classifier.load(catalog.products);
     }).then(function (classified) {
+      stage("activating");
       window.__SAGER_CLASSIFIED_PRODUCTS__ = classified.records;
       var preview = create(classified.records);
       var integration = window.__SAGER_GLOBAL_FILTER_INTEGRATION_V1__;

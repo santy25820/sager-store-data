@@ -199,7 +199,12 @@
 
     var key = listingStorageKey();
     var saved = readSavedState(key);
-    return previewModule.prepare().then(function (result) {
+    if (typeof uiModule.mountLoading === "function") uiModule.mountLoading();
+    return previewModule.prepare(function (stage) {
+      if (window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__) {
+        window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__.setStage(stage);
+      }
+    }).then(function (result) {
       var preview = result.preview;
       if (saved) {
         preview.filters.availability = saved.availability || [];
@@ -243,18 +248,29 @@
   window.__SAGER_GLOBAL_FILTER_BOOTSTRAP_MODULE_V1__ = {
     version: "1.0.0",
     start: function () {
-      return waitForListing(10000).then(function (found) {
+      // Descargar recursos independientes en paralelo con el render de Tienda Nube.
+      // Los módulos solo registran sus APIs; el montaje espera al listado real.
+      return Promise.all([
+        loadStyles(),
+        loadScript("sager-global-filter-engine-js-v1", "general/filtros-motor-global.js", "__SAGER_GLOBAL_FILTER_ENGINE_V1__"),
+        loadScript("sager-global-filter-classifier-js-v1", "general/filtros-clasificador-global.js", "__SAGER_GLOBAL_CLASSIFIER_V1__"),
+        loadScript("sager-global-filter-integration-js-v1", "general/filtros-integracion-global.js", "__SAGER_GLOBAL_FILTER_INTEGRATION_V1__"),
+        loadScript("sager-global-filter-preview-js-v1", "general/filtros-preview-global.js", "__SAGER_GLOBAL_FILTER_PREVIEW_MODULE__"),
+        loadScript("sager-global-filter-ui-js-v1", "general/filtros-interfaz-global.js", "__SAGER_GLOBAL_FILTER_UI_MODULE_V1__")
+      ]).then(function () {
+        return waitForListing(10000);
+      }).then(function (found) {
         if (!found) throw new Error("No se detectó un listado de productos de Sager.");
-        // Descargar en paralelo los módulos independientes; start() solo se ejecuta
-        // cuando todos han quedado registrados y sus dependencias están disponibles.
-        return Promise.all([
-          loadStyles(),
-          loadScript("sager-global-filter-engine-js-v1", "general/filtros-motor-global.js", "__SAGER_GLOBAL_FILTER_ENGINE_V1__"),
-          loadScript("sager-global-filter-classifier-js-v1", "general/filtros-clasificador-global.js", "__SAGER_GLOBAL_CLASSIFIER_V1__"),
-          loadScript("sager-global-filter-integration-js-v1", "general/filtros-integracion-global.js", "__SAGER_GLOBAL_FILTER_INTEGRATION_V1__"),
-          loadScript("sager-global-filter-preview-js-v1", "general/filtros-preview-global.js", "__SAGER_GLOBAL_FILTER_PREVIEW_MODULE__"),
-          loadScript("sager-global-filter-ui-js-v1", "general/filtros-interfaz-global.js", "__SAGER_GLOBAL_FILTER_UI_MODULE_V1__")
-        ]).then(start);
+        if (window.__SAGER_GLOBAL_FILTER_UI_MODULE_V1__ &&
+            typeof window.__SAGER_GLOBAL_FILTER_UI_MODULE_V1__.mountLoading === "function") {
+          window.__SAGER_GLOBAL_FILTER_UI_MODULE_V1__.mountLoading();
+        }
+        return start();
+      }).catch(function (error) {
+        if (window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__) {
+          window.__SAGER_GLOBAL_FILTER_LOADING_UI_V1__.setStage("error");
+        }
+        throw error;
       });
     }
   };
