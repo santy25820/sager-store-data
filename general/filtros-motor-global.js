@@ -157,34 +157,83 @@
     var byKey = new Map();
     queued[1] = true;
 
-    function next() {
-      if (!queue.length || state.pages.length >= MAX_PAGES) {
-        state.products = Array.from(byKey.values()).sort(function (a, b) {
-          return a.page - b.page || a.index - b.index;
-        });
-        state.status = state.errors.length ? "partial" : "complete";
-        state.finishedAt = new Date().toISOString();
-        return state;
-      }
+    var concurrency = 4;
+    var active = 0;
+    var finished = false;
 
-      var url = queue.shift();
-      var number = pageNumber(url);
-      if (visited[number]) return next();
-      visited[number] = true;
-
-      return fetchPage(url).then(function (doc) {
-        var cards = collectCards(doc, number);
-        state.pages.push({ page: number, url: url.href, cards: cards.length });
-        cards.forEach(function (item) {
-          if (!byKey.has(item.key)) byKey.set(item.key, item);
-        });
-        discoverPages(doc, context, queue, queued);
-      }).catch(function (error) {
-        state.errors.push({ page: number, url: url.href, message: String(error) });
-      }).then(next);
+    function finalize() {
+      if (finished) return state;
+      finished = true;
+      state.pages.sort(function (a, b) { return a.page - b.page; });
+      state.errors.sort(function (a, b) { return a.page - b.page; });
+      state.products = Array.from(byKey.values()).sort(function (a, b) {
+        return a.page - b.page || a.index - b.index;
+      });
+      state.status = state.errors.length ? "partial" : "complete";
+      state.finishedAt = new Date().toISOString();
+      return state;
     }
 
-    return next().then(function (result) {
+    function pump() {
+      if (finished) return Promise.resolve(state);
+      while (active < concurrency && queue.length && visitedCount() < MAX_PAGES) {
+        var url = queue.shift();
+        var number = pageNumber(url);
+        if (visited[number]) continue;
+        visited[number] = true;
+        active += 1;
+
+        fetchPage(url).then(function (doc) {
+          var page = pageNumber(url);
+          var cards = collectCards(doc, page);
+          state.pages.push({ page: page, url: url.href, cards: cards.length });
+          cards.forEach(function (item) {
+            if (!byKey.has(item.key)) byKey.set(item.key, item);
+          });
+          discoverPages(doc, context, queue, queued);
+        }).catch(function (error) {
+          var page = pageNumber(url);
+          state.errors.push({ page: page, url: url.href, message: String(error) });
+        }).then(function () {
+          active -= 1;
+          pump();
+        });
+      }
+
+      if (active === 0 && (!queue.length || visitedCount() >= MAX_PAGES)) {
+        return Promise.resolve(finalize());
+      }
+      return Promise.resolve(state);
+    }
+
+    function visitedCount() {
+      return Object.keys(visited).length;
+    }
+
+    return fetchPage(first).then(function (doc) {
+      var cards = collectCards(doc, 1);
+      state.pages.push({ page: 1, url: first.href, cards: cards.length });
+      cards.forEach(function (item) {
+        if (!byKey.has(item.key)) byKey.set(item.key, item);
+      });
+      discoverPages(doc, context, queue, queued);
+      visited[1] = true;
+      return new Promise(function (resolve) {
+        function check() {
+          if (finished) return resolve(state);
+          pump();
+          if (active === 0 && (!queue.length || visitedCount() >= MAX_PAGES)) {
+            resolve(finalize());
+          } else {
+            window.setTimeout(check, 10);
+          }
+        }
+        check();
+      });
+    }).catch(function (error) {
+      state.errors.push({ page: 1, url: first.href, message: String(error) });
+      return finalize();
+    }).then(function (result) {
       console.info("SAGER | Recopilación global terminada", {
         status: result.status,
         pages: result.pages.length,
