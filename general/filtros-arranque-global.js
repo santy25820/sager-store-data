@@ -101,24 +101,29 @@
 
   function loadScript(id, path, globalName) {
     if (globalName && window[globalName]) return Promise.resolve();
-    var existing = document.getElementById(id);
-    if (existing && existing.dataset.sagerState === "loaded") return Promise.resolve();
-    return new Promise(function (resolve, reject) {
-      var script = existing || document.createElement("script");
-      script.id = id;
-      script.src = BASE + path;
-      script.async = false;
-      script.dataset.sagerState = "loading";
-      script.onload = function () {
-        script.dataset.sagerState = "loaded";
-        resolve();
-      };
-      script.onerror = function () {
-        script.remove();
-        reject(new Error("No se pudo cargar " + path));
-      };
-      if (!existing) document.head.appendChild(script);
-    });
+    var marker = document.getElementById(id);
+    if (marker && marker.dataset.sagerState === "loaded") return Promise.resolve();
+    return fetch(BASE + path, { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+      })
+      .then(function (code) {
+        new Function(code);
+        (0, eval)(code);
+        if (globalName && !window[globalName]) {
+          throw new Error("El módulo no registró " + globalName);
+        }
+        var loaded = marker || document.createElement("meta");
+        loaded.id = id;
+        loaded.dataset.sagerState = "loaded";
+        if (!marker) document.head.appendChild(loaded);
+        return true;
+      })
+      .catch(function (error) {
+        if (marker) marker.remove();
+        throw new Error("No se pudo cargar " + path + ": " + error.message);
+      });
   }
 
   function loadStyles() {
