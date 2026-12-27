@@ -238,3 +238,23 @@ html.sager-global-ui-open body { overflow: hidden; }
   opacity: .32 !important;
   cursor: default !important;
 }
+
+/* Contador de filtros activos: separado del total de productos encontrados. */
+.sager-global-ui-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: #292d30;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sager-global-ui-filter-count[hidden] {
+  display: none !important;
+}
