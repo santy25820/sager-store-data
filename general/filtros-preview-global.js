@@ -357,7 +357,6 @@
         throw new Error("Falta el adaptador de integración global.");
       }
       var report = integration.connect();
-      preview.render();
       return { preview: preview, classification: classified.stats, integration: report };
     });
   }
