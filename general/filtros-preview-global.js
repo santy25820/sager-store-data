@@ -17,12 +17,12 @@
   ];
 
   var piecesRanges = [
-    { id: "under-250", min: 0, max: 250 },
+    { id: "1-99", min: 1, max: 100 },
+    { id: "100-249", min: 100, max: 250 },
     { id: "250-499", min: 250, max: 500 },
     { id: "500-999", min: 500, max: 1000 },
     { id: "1000-1999", min: 1000, max: 2000 },
-    { id: "2000-4999", min: 2000, max: 5000 },
-    { id: "5000-plus", min: 5000, max: Infinity }
+    { id: "2000-plus", min: 2000, max: Infinity }
   ];
 
   function nameKey(value) {
@@ -187,7 +187,7 @@
 
         if (filters.types.length && !filters.types.includes(product.type)) return false;
         if (filters.themes.length && !filters.themes.includes(product.theme)) return false;
-        if (filters.ages.length && !filters.ages.includes(product.age)) return false;
+        if (filters.ages.length && !(Array.isArray(product.ageRanges) && filters.ages.some(function (id) { return product.ageRanges.includes(id); }))) return false;
         if (filters.years.length && !filters.years.includes(String(product.year))) return false;
         if (filters.pieces.length) {
           var piecesMatch = filters.pieces.some(function (id) {
