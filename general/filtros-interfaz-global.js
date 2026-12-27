@@ -509,6 +509,9 @@
       var matchCount = String(preview.getResults().length);
       resultCount.textContent = matchCount + (matchCount === "1" ? " producto" : " productos");
       var filtersActive = activeFilterCount(state);
+      var customSortActive = !!state.sort && state.sort !== "featured";
+      sortButton.classList.toggle("is-active", customSortActive);
+      sortButton.setAttribute("aria-pressed", String(customSortActive));
       activeFilterBadge.textContent = String(filtersActive);
       activeFilterBadge.hidden = filtersActive === 0;
       filterButton.setAttribute("aria-label", filtersActive
