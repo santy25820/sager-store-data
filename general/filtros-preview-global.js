@@ -31,12 +31,54 @@
     style.textContent =
       "#" + PAGER_ID + "{display:flex;justify-content:center;align-items:center;gap:16px;margin:20px auto;}" +
       "#" + PAGER_ID + " button{cursor:pointer;padding:8px 14px;}" +
-      "#" + PAGER_ID + " button:disabled{cursor:default;opacity:.4;}" +
-      ".js-product-table .js-product-item-slider-slide-private img.js-product-item-image-private:not(.item-image-featured){" +
-        "width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;" +
-        "object-fit:contain!important;object-position:center center!important;" +
-      "}";
+      "#" + PAGER_ID + " button:disabled{cursor:default;opacity:.4;}";
     document.head.appendChild(style);
+  }
+
+  // Ajustar solo imágenes secundarias verticales; las horizontales y cuadradas
+  // conservan íntegramente el comportamiento original del tema.
+  function fitPortraitSecondaryImages(grid) {
+    if (!grid) return;
+
+    grid.querySelectorAll(".js-product-item-slider-slide-private").forEach(function (slide) {
+      var siblings = Array.prototype.filter.call(slide.parentNode.children, function (node) {
+        return node.matches && node.matches(".js-product-item-slider-slide-private");
+      });
+      if (siblings.indexOf(slide) <= 0) return;
+
+      var img = slide.querySelector("img.js-product-item-image-private");
+      if (!img) return;
+
+      function applyPortraitFit() {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        if (img.naturalHeight <= img.naturalWidth) return;
+
+        slide.style.setProperty("display", "flex", "important");
+        slide.style.setProperty("align-items", "center", "important");
+        slide.style.setProperty("justify-content", "center", "important");
+
+        [
+          ["position", "static"],
+          ["inset", "auto"],
+          ["width", "auto"],
+          ["height", "auto"],
+          ["max-width", "90%"],
+          ["max-height", "90%"],
+          ["transform", "none"],
+          ["object-fit", "contain"],
+          ["object-position", "center"],
+          ["display", "block"],
+          ["margin", "0"]
+        ].forEach(function (entry) {
+          img.style.setProperty(entry[0], entry[1], "important");
+        });
+      }
+
+      img.addEventListener("load", applyPortraitFit);
+      if (img.complete && img.naturalWidth && img.naturalHeight) {
+        applyPortraitFit();
+      }
+    });
   }
 
   function makePager(grid) {
@@ -211,6 +253,7 @@
               var sliderId = slider.getAttribute("data-item-slider-id");
               if (sliderId) manager.initializeProductItemSlider(sliderId);
             });
+            fitPortraitSecondaryImages(grid);
           } catch (error) {
             console.warn("SAGER | No se pudo reinicializar Swiper:", error);
           }
