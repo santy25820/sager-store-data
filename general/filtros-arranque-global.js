@@ -13,7 +13,7 @@
     (generalIndex >= 0
       ? scriptUrl.slice(0, generalIndex)
       : "https://raw.githubusercontent.com/santy25820/sager-store-data/1160d0fcf1e17267660f4a889a033e65a838f19b/");
-  var STORAGE_PREFIX = "sager-global-filters-v1:";
+  var STORAGE_PREFIX = "sager-global-filters-v2:";
 
   function isProductPage() {
     return /^\/productos\/[^/]+\/?$/.test(window.location.pathname);
