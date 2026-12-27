@@ -51,24 +51,38 @@
     if (!header) return function () {};
 
     var observer = null;
+    var frame = 0;
+    var lastOffset = null;
+
     function updateOffset() {
-      // El offset sticky debe ser estable. Leer el borde visible en cada
-      // scroll crea realimentación con position:sticky y provoca saltos
-      // cuando el encabezado se desplaza o se oculta rápidamente.
-      var height = Math.max(0, header.getBoundingClientRect().height);
-      controls.style.setProperty("--sager-category-controls-sticky-top", height + "px");
+      frame = 0;
+      // Morelia puede ocultar parcialmente el encabezado al desplazarse.
+      // El sticky debe seguir su borde inferior visible, no su altura total.
+      var bottom = Math.max(0, header.getBoundingClientRect().bottom);
+      var offset = Math.round(bottom * 100) / 100;
+      if (offset === lastOffset) return;
+      lastOffset = offset;
+      controls.style.setProperty("--sager-category-controls-sticky-top", offset + "px");
+    }
+
+    function scheduleUpdate() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateOffset);
     }
 
     updateOffset();
-    window.addEventListener("resize", updateOffset, { passive: true });
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
 
     if (typeof ResizeObserver === "function") {
-      observer = new ResizeObserver(updateOffset);
+      observer = new ResizeObserver(scheduleUpdate);
       observer.observe(header);
     }
 
     return function () {
-      window.removeEventListener("resize", updateOffset);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
       if (observer) observer.disconnect();
     };
   }
