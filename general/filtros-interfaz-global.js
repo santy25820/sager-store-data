@@ -422,7 +422,7 @@
     }
     var availableThemes = distinctValues("theme").sort(function (a, b) { return a.localeCompare(b, "es"); });
     if (availableThemes.length) {
-      addSection(filterLayer.content, "Tema", availableThemes.map(function (value) {
+      addSection(filterLayer.content, "Temas", availableThemes.map(function (value) {
         return { id: value, label: value };
       }), "sager-global-themes", selectedArray(state.themes), true);
     }
