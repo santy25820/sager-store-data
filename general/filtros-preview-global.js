@@ -143,8 +143,11 @@
     if (!options.filters || !Object.prototype.hasOwnProperty.call(options.filters, "page")) {
       var pathParts = window.location.pathname.split("/");
       var pageIndex = pathParts.indexOf("page");
-      var pageNumber = pageIndex >= 0 ? parseInt(pathParts[pageIndex + 1], 10) : 1;
-      filters.page = Math.max(1, pageNumber || 1);
+      var pathPage = pageIndex >= 0 ? parseInt(pathParts[pageIndex + 1], 10) : 0;
+      var currentUrl = new URL(window.location.href);
+      var queryPage = parseInt(currentUrl.searchParams.get("page") ||
+        currentUrl.searchParams.get("p") || "1", 10);
+      filters.page = Math.max(1, pathPage || queryPage || 1);
     }
 
     var originalGridClass = grid.className;

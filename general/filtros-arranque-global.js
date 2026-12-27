@@ -215,7 +215,21 @@
         preview.filters.pieces = saved.pieces || [];
         preview.filters.years = saved.years || [];
         preview.filters.sort = saved.sort || "featured";
-        preview.filters.page = Math.max(1, Number(saved.page) || 1);
+
+        // La página guardada solo pertenece a la paginación propia cuando
+        // existe algún filtro u orden personalizado. Sin ellos, manda la URL nativa.
+        var hasSavedCustomMode =
+          preview.filters.availability.length > 0 ||
+          preview.filters.types.length > 0 ||
+          preview.filters.prices.length > 0 ||
+          preview.filters.themes.length > 0 ||
+          preview.filters.ages.length > 0 ||
+          preview.filters.pieces.length > 0 ||
+          preview.filters.years.length > 0 ||
+          preview.filters.sort !== "featured";
+        if (hasSavedCustomMode) {
+          preview.filters.page = Math.max(1, Number(saved.page) || 1);
+        }
         preview.render();
       }
       var ui = uiModule.mount();

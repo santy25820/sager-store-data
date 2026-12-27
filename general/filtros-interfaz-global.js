@@ -374,6 +374,10 @@
       return selectedArray(state.availability).length > 0 ||
         selectedArray(state.types).length > 0 ||
         selectedArray(state.prices).length > 0 ||
+        selectedArray(state.themes).length > 0 ||
+        selectedArray(state.ages).length > 0 ||
+        selectedArray(state.pieces).length > 0 ||
+        selectedArray(state.years).length > 0 ||
         (state.sort && state.sort !== "featured");
     }
 
