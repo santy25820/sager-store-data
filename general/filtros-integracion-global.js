@@ -6,7 +6,8 @@
   var FIELDS = [
     "title", "price", "type", "preventa", "novedad",
     "agotado", "retirada", "disponible",
-    "classificationReady", "classificationSource"
+    "classificationReady", "classificationSource",
+    "theme", "age", "pieces", "year"
   ];
 
   function connect() {
