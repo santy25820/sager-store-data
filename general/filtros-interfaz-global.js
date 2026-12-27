@@ -262,11 +262,42 @@
       var category = document.querySelector(".category-body");
       var roots = category ? [category] : [];
       roots.push(document);
+      var seen = new Set();
+
+      function isPageLink(link) {
+        try {
+          var url = new URL(link.href, window.location.href);
+          return /\/page\/\d+\/?$/i.test(url.pathname) ||
+            url.searchParams.has("page") || url.searchParams.has("p");
+        } catch (error) {
+          return false;
+        }
+      }
+
       for (var r = 0; r < roots.length; r++) {
-        var links = roots[r].querySelectorAll('a[href*="/page/"]');
-        for (var i = 0; i < links.length; i++) {
-          var row = links[i].closest(".row.justify-content-center.align-items-center.mt-4");
-          if (row && !row.closest("#sager-global-preview-pagination")) return row;
+        var candidates = roots[r].querySelectorAll("a[href]");
+        for (var i = 0; i < candidates.length; i++) {
+          var link = candidates[i];
+          if (!isPageLink(link)) continue;
+
+          var node = link;
+          for (var depth = 0; node && depth < 7; depth++, node = node.parentElement) {
+            if (seen.has(node)) continue;
+            seen.add(node);
+            if (node.closest("#sager-global-preview-pagination")) break;
+
+            var pageLinks = Array.prototype.filter.call(
+              node.querySelectorAll("a[href]"), isPageLink
+            );
+            if (pageLinks.length < 1) continue;
+
+            var text = (node.textContent || "").replace(/\s+/g, " ").trim();
+            var hasCounter = /(?:Página\s*)?\d+\s*(?:\/|de)\s*\d+/i.test(text);
+            var hasCurrentMarker = !!node.querySelector(
+              ".text-center, [aria-current='page'], .active, .current"
+            );
+            if (pageLinks.length >= 2 || hasCounter || hasCurrentMarker) return node;
+          }
         }
       }
       return null;
@@ -317,6 +348,13 @@
         }
       });
       var counter = nativePager.querySelector(".text-center");
+      if (!counter) {
+        counter = Array.prototype.find.call(nativePager.querySelectorAll("span, div, p"), function (element) {
+          if (element.closest("a")) return false;
+          var value = (element.textContent || "").replace(/\s+/g, " ").trim();
+          return /(?:Página\s*)?\d+\s*(?:\/|de)\s*\d+/i.test(value);
+        });
+      }
       if (counter) {
         counter.classList.add("sager-category-pagination-counter");
         var counterText = counter.textContent.replace(/\s+/g, " ").trim();
