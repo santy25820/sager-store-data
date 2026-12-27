@@ -136,6 +136,34 @@
   color: #ddd;
   text-align: center;
 }
+/* Indicador animado durante la carga de la página central de categorías. */
+#sager-categories-page .sager-categories__loading::after {
+  content: "";
+  display: block;
+  position: relative;
+  width: min(220px, 70%);
+  height: 3px;
+  margin: 14px auto 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 18%);
+}
+#sager-categories-page .sager-categories__loading::before {
+  content: "";
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: min(84px, 27%);
+  height: 3px;
+  margin: 0 auto -3px;
+  border-radius: 3px;
+  background: #fff;
+  animation: sager-categories-loading 1.35s ease-in-out infinite;
+}
+@keyframes sager-categories-loading {
+  0% { transform: translateX(-110px); }
+  100% { transform: translateX(110px); }
+}
 #sager-categories-page [hidden] {
   display: none !important;
 }
