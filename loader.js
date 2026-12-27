@@ -241,6 +241,23 @@
     console.warn("SAGER | No se pudo cargar el estilo de filtros.", error);
   });
 
+  // Adelantar el CSS de las tarjetas: no depende de que terminen los módulos JavaScript.
+  // loadCSS comparte la misma promesa con la cadena de productos y evita duplicados.
+  if (!isCheckoutPage()) {
+    ready().then(function () {
+      return loadCSS("sager-productos-css-v25", "productos/productos.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo adelantar el estilo de tarjetas.", error);
+    });
+  }
+  if (!isCheckoutPage() && !/^\/productos\/[^/]+\/?$/.test(window.location.pathname)) {
+    ready().then(function () {
+      return loadCSS("sager-category-specs-css-v1", "productos/datos-lego-categorias.css");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo adelantar el estilo de datos LEGO en tarjetas.", error);
+    });
+  }
+
   // Filtros globales Sager: integración aislada sobre la base estable.
   // Solo actúa en categorías y resultados de búsqueda; no altera fichas ni checkout.
   function hasSagerFilterListing() {
