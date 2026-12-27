@@ -194,8 +194,16 @@
     if (!pager) return;
     pager.classList.add("sager-category-pager");
     var pagerLinks = pager.querySelectorAll("a");
+    var currentMatch = location.pathname.match(/\/page\/(\d+)/i);
+    var currentPage = currentMatch ? parseInt(currentMatch[1], 10) : 1;
     pagerLinks.forEach(function (link, index) {
-      var direction = index === 0 ? "previous" : "next";
+      var direction;
+      if (pagerLinks.length === 2) direction = index === 0 ? "previous" : "next";
+      else {
+        var targetMatch = new URL(link.href, location.href).pathname.match(/\/page\/(\d+)/i);
+        var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
+        direction = targetPage < currentPage ? "previous" : "next";
+      }
       link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
       link.setAttribute("aria-label", direction === "previous" ? "Página anterior" : "Página siguiente");
       if (link.getAttribute("data-sager-arrow-styled") !== direction) {
