@@ -124,22 +124,23 @@
     var id = "sager-global-filter-ui-css-v1";
     var existing = document.getElementById(id);
     if (existing && existing.dataset.sagerState === "loaded") return Promise.resolve();
-    return new Promise(function (resolve, reject) {
-      var link = existing || document.createElement("link");
-      link.id = id;
-      link.rel = "stylesheet";
-      link.href = BASE + "general/filtros-interfaz-global.css";
-      link.dataset.sagerState = "loading";
-      link.onload = function () {
-        link.dataset.sagerState = "loaded";
-        resolve();
-      };
-      link.onerror = function () {
-        link.remove();
-        reject(new Error("No se pudo cargar el CSS de la interfaz global."));
-      };
-      if (!existing) document.head.appendChild(link);
-    });
+    return fetch(BASE + "general/filtros-interfaz-global.css", { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status + " al descargar el CSS.");
+        return response.text();
+      })
+      .then(function (css) {
+        var style = existing || document.createElement("style");
+        style.id = id;
+        style.dataset.sagerState = "loaded";
+        style.textContent = css;
+        if (!existing) document.head.appendChild(style);
+        return true;
+      })
+      .catch(function (error) {
+        if (existing) existing.remove();
+        throw new Error("No se pudo cargar el CSS de la interfaz global: " + error.message);
+      });
   }
 
   function persistOnPreviewChanges(preview, key) {
