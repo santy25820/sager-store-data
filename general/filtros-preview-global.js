@@ -58,6 +58,8 @@
       var img = slide.querySelector("img.js-product-item-image-private");
       if (!img) return;
 
+      if (img.getAttribute("data-sager-portrait-fit-bound") === "1") return;
+      img.setAttribute("data-sager-portrait-fit-bound", "1");
       function applyPortraitFit() {
         if (!img.naturalWidth || !img.naturalHeight) return;
         if (img.naturalHeight <= img.naturalWidth) return;
@@ -367,7 +369,8 @@
     prepare: prepare,
     priceRanges: priceRanges.slice(),
     piecesRanges: piecesRanges.slice(),
-    perPage: PER_PAGE
+    perPage: PER_PAGE,
+    fitPortraitSecondaryImages: fitPortraitSecondaryImages
   };
 
   console.info("SAGER | Módulo de presentación global aislado preparado. Ejecuta __SAGER_GLOBAL_FILTER_PREVIEW_MODULE__.prepare() para probarlo.");
