@@ -277,6 +277,27 @@
         }
       }
 
+      // En páginas secundarias el paginador puede no tener enlaces con
+      // /page/N: el anterior vuelve a la URL base y el siguiente deshabilitado
+      // carece de href. Reconocemos la estructura nativa por su contador.
+      var structuralPagers = category.querySelectorAll(
+        ".row.justify-content-center.align-items-center.mt-4"
+      );
+      for (var s = 0; s < structuralPagers.length; s++) {
+        var structural = structuralPagers[s];
+        var counter = structural.querySelector(".text-center");
+        if (!counter) continue;
+        var numbers = Array.prototype.filter.call(
+          counter.querySelectorAll("span"),
+          function (span) { return /^\d+$/.test(span.textContent.trim()); }
+        );
+        var navColumns = structural.querySelectorAll(".col-auto");
+        var navLinks = structural.querySelectorAll(".col-auto a");
+        if (numbers.length >= 2 && navColumns.length >= 3 && navLinks.length >= 1) {
+          return structural;
+        }
+      }
+
       for (var r = 0; r < roots.length; r++) {
         var candidates = roots[r].querySelectorAll("a[href]");
         for (var i = 0; i < candidates.length; i++) {
@@ -340,11 +361,16 @@
       var currentPath = window.location.pathname;
       var currentMatch = currentPath.match(/\/page\/(\d+)/);
       var currentPage = currentMatch ? parseInt(currentMatch[1], 10) : 1;
-      links.forEach(function (link) {
-        var targetPath = new URL(link.href, window.location.href).pathname;
-        var targetMatch = targetPath.match(/\/page\/(\d+)/);
-        var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
-        var direction = targetPage < currentPage ? "previous" : "next";
+      links.forEach(function (link, index) {
+        var direction;
+        if (links.length === 2) {
+          direction = index === 0 ? "previous" : "next";
+        } else {
+          var targetPath = new URL(link.href, window.location.href).pathname;
+          var targetMatch = targetPath.match(/\/page\/(\d+)/);
+          var targetPage = targetMatch ? parseInt(targetMatch[1], 10) : 1;
+          direction = targetPage < currentPage ? "previous" : "next";
+        }
         link.classList.add("sager-product-gallery-arrow", "sager-product-gallery-arrow--" + direction);
         link.setAttribute("aria-label", direction === "previous" ? "Página anterior" : "Página siguiente");
         link.setAttribute("title", direction === "previous" ? "Página anterior" : "Página siguiente");
