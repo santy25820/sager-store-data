@@ -183,21 +183,23 @@
         visited[number] = true;
         active += 1;
 
-        fetchPage(url).then(function (doc) {
-          var page = pageNumber(url);
-          var cards = collectCards(doc, page);
-          state.pages.push({ page: page, url: url.href, cards: cards.length });
-          cards.forEach(function (item) {
-            if (!byKey.has(item.key)) byKey.set(item.key, item);
+        // Capturar URL y número de página por solicitud para evitar cruces
+        // cuando varias respuestas terminan en distinto orden.
+        (function (requestUrl, requestNumber) {
+          fetchPage(requestUrl).then(function (doc) {
+            var cards = collectCards(doc, requestNumber);
+            state.pages.push({ page: requestNumber, url: requestUrl.href, cards: cards.length });
+            cards.forEach(function (item) {
+              if (!byKey.has(item.key)) byKey.set(item.key, item);
+            });
+            discoverPages(doc, context, queue, queued);
+          }).catch(function (error) {
+            state.errors.push({ page: requestNumber, url: requestUrl.href, message: String(error) });
+          }).then(function () {
+            active -= 1;
+            pump();
           });
-          discoverPages(doc, context, queue, queued);
-        }).catch(function (error) {
-          var page = pageNumber(url);
-          state.errors.push({ page: page, url: url.href, message: String(error) });
-        }).then(function () {
-          active -= 1;
-          pump();
-        });
+        })(url, number);
       }
 
       if (active === 0 && (!queue.length || visitedCount() >= MAX_PAGES)) {
