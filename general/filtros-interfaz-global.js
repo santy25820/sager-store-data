@@ -62,6 +62,20 @@
     return Array.isArray(value) ? value.slice() : (value ? [value] : []);
   }
 
+  function activeFilterCount(filters) {
+    return [
+      filters.availability,
+      filters.types,
+      filters.prices,
+      filters.themes,
+      filters.ages,
+      filters.pieces,
+      filters.years
+    ].reduce(function (total, value) {
+      return total + selectedArray(value).length;
+    }, 0);
+  }
+
   function installStickyControlsOffset(controls) {
     var header = document.querySelector("header.js-head-main");
     if (!header) return function () {};
@@ -331,6 +345,9 @@
     var sortButton = node("button", "sager-global-ui-button", "Ordenar");
     var filterButton = node("button", "sager-global-ui-button", "Filtrar");
     sortButton.type = filterButton.type = "button";
+    var activeFilterBadge = node("span", "sager-global-ui-filter-count", "0");
+    activeFilterBadge.setAttribute("aria-hidden", "true");
+    filterButton.appendChild(activeFilterBadge);
     var resultCount = node("span", "sager-global-ui-total", "90 productos");
     resultCount.setAttribute("aria-live", "polite");
     resultCount.setAttribute("aria-label", "Total de productos encontrados");
@@ -491,6 +508,12 @@
       syncNativePager();
       var matchCount = String(preview.getResults().length);
       resultCount.textContent = matchCount + (matchCount === "1" ? " producto" : " productos");
+      var filtersActive = activeFilterCount(state);
+      activeFilterBadge.textContent = String(filtersActive);
+      activeFilterBadge.hidden = filtersActive === 0;
+      filterButton.setAttribute("aria-label", filtersActive
+        ? "Filtrar, " + filtersActive + (filtersActive === 1 ? " filtro activo" : " filtros activos")
+        : "Filtrar");
       sortLayer.content.querySelectorAll("input[type=radio]").forEach(function (input) {
         input.checked = input.value === state.sort;
       });
