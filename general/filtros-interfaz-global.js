@@ -34,6 +34,14 @@
     { id: "mochilas", label: "Mochilas" },
     { id: "exhibidores", label: "Expositores" }
   ];
+  var PIECES = [
+    { id: "under-250", label: "Menos de 250 piezas" },
+    { id: "250-499", label: "250–499 piezas" },
+    { id: "500-999", label: "500–999 piezas" },
+    { id: "1000-1999", label: "1.000–1.999 piezas" },
+    { id: "2000-4999", label: "2.000–4.999 piezas" },
+    { id: "5000-plus", label: "5.000 piezas o más" }
+  ];
 
   function node(tag, className, text) {
     var el = document.createElement(tag);
@@ -376,6 +384,10 @@
             if (groupName === "sager-global-availability") state.availability = values;
             if (groupName === "sager-global-types") state.types = values;
             if (groupName === "sager-global-prices") state.prices = values;
+            if (groupName === "sager-global-themes") state.themes = values;
+            if (groupName === "sager-global-ages") state.ages = values;
+            if (groupName === "sager-global-pieces") state.pieces = values;
+            if (groupName === "sager-global-years") state.years = values;
           }
           state.page = 1;
           preview.render();
@@ -402,6 +414,51 @@
     addSection(filterLayer.content, "Precio", PRICES, "sager-global-prices",
       selectedArray(state.prices), true);
 
+    function distinctValues(field) {
+      return Array.from(new Set(preview.records.map(function (record) {
+        var value = record[field];
+        return value === null || value === undefined ? "" : String(value).trim();
+      }).filter(Boolean)));
+    }
+    var availableThemes = distinctValues("theme").sort(function (a, b) { return a.localeCompare(b, "es"); });
+    if (availableThemes.length) {
+      addSection(filterLayer.content, "Tema", availableThemes.map(function (value) {
+        return { id: value, label: value };
+      }), "sager-global-themes", selectedArray(state.themes), true);
+    }
+
+    function ageSortValue(value) {
+      var normalized = String(value).replace("½", ".5").replace(",", ".");
+      var match = normalized.match(/\d+(?:\.\d+)?/);
+      return match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
+    }
+    var availableAges = distinctValues("age").sort(function (a, b) {
+      return ageSortValue(a) - ageSortValue(b) || a.localeCompare(b, "es");
+    });
+    if (availableAges.length) {
+      addSection(filterLayer.content, "Edad recomendada", availableAges.map(function (value) {
+        return { id: value, label: value };
+      }), "sager-global-ages", selectedArray(state.ages), true);
+    }
+
+    var availablePieces = PIECES.filter(function (range) {
+      var bounds = preview.piecesRanges.find(function (item) { return item.id === range.id; });
+      return bounds && preview.records.some(function (record) {
+        return record.pieces !== null && record.pieces >= bounds.min && record.pieces < bounds.max;
+      });
+    });
+    if (availablePieces.length) {
+      addSection(filterLayer.content, "Piezas", availablePieces,
+        "sager-global-pieces", selectedArray(state.pieces), true);
+    }
+
+    var availableYears = distinctValues("year").sort(function (a, b) { return Number(b) - Number(a); });
+    if (availableYears.length) {
+      addSection(filterLayer.content, "Año de lanzamiento", availableYears.map(function (value) {
+        return { id: value, label: value };
+      }), "sager-global-years", selectedArray(state.years), true);
+    }
+
     var footer = node("div", "sager-global-ui-footer");
     var reset = node("button", "sager-global-ui-reset", "Limpiar filtros");
     reset.type = "button";
@@ -412,6 +469,10 @@
       state.availability = [];
       state.types = [];
       state.prices = [];
+      state.themes = [];
+      state.ages = [];
+      state.pieces = [];
+      state.years = [];
       state.page = 1;
       filterLayer.content.querySelectorAll("input[type=checkbox]").forEach(function (input) {
         input.checked = false;
