@@ -277,10 +277,10 @@
       for (var r = 0; r < roots.length; r++) {
         var candidates = roots[r].querySelectorAll("a[href]");
         for (var i = 0; i < candidates.length; i++) {
-          var link = candidates[i];
-          if (!isPageLink(link)) continue;
+          if (!isPageLink(candidates[i])) continue;
 
-          var node = link;
+          var node = candidates[i];
+          var fallback = null;
           for (var depth = 0; node && depth < 7; depth++, node = node.parentElement) {
             if (seen.has(node)) continue;
             seen.add(node);
@@ -296,8 +296,11 @@
             var hasCurrentMarker = !!node.querySelector(
               ".text-center, [aria-current='page'], .active, .current"
             );
-            if (pageLinks.length >= 2 || hasCounter || hasCurrentMarker) return node;
+
+            if (hasCounter || hasCurrentMarker) return node;
+            if (!fallback && pageLinks.length >= 2) fallback = node;
           }
+          if (fallback) return fallback;
         }
       }
       return null;
