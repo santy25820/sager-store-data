@@ -221,6 +221,49 @@
 }
 .sager-bricklink__condition-grid .sager-bricklink__figure { min-width: 0; }
 .sager-bricklink__condition-grid .sager-bricklink__figure img { width: 100%; height: clamp(170px, 18vw, 220px); object-fit: contain; }
+/* Aviso de límite de origen para productos de alto valor o peso. */
+.sager-bricklink__limit-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin: 24px 0 26px;
+  padding: 19px 21px;
+  border: 1px solid rgba(217,164,65,.42);
+  border-left: 4px solid var(--sager-gold);
+  border-radius: 14px;
+  background: linear-gradient(115deg, rgba(217,164,65,.13), rgba(255,255,255,.025));
+  color: #dedede;
+}
+.sager-bricklink__limit-icon {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sager-gold);
+  color: #171717;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+}
+.sager-bricklink__limit-card strong {
+  display: block;
+  margin: 1px 0 6px;
+  color: #fff;
+  font-size: 15px;
+}
+.sager-bricklink__limit-card p {
+  margin: 0;
+  color: #d0d0d0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.sager-bricklink__limit-card b { color: #f0c978; }
+@media (max-width: 520px) {
+  .sager-bricklink__limit-card { gap: 11px; padding: 16px; }
+}
+
 .sager-bricklink__callout {
   margin: 22px 0 0;
   padding: 15px 18px;
