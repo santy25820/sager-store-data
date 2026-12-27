@@ -29,7 +29,7 @@
 
     var params = new URLSearchParams();
     queryEntries.forEach(function (entry) { params.append(entry[0], entry[1]); });
-    params.set("sort_by", "user");
+    // No enviar parámetros de orden a Tienda Nube: la vista conserva el orden nativo.
 
     return {
       origin: current.origin,
