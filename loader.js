@@ -245,7 +245,7 @@
   // Solo actúa en categorías y resultados de búsqueda; no altera fichas ni checkout.
   function hasSagerFilterListing() {
     return !isCheckoutPage() &&
-      !/^\\/productos\\/[^/]+\\/?$/.test(window.location.pathname) &&
+      !/^\/productos\/[^/]+\/?$/.test(window.location.pathname) &&
       !!document.querySelector(".js-category-controls") &&
       !!document.querySelector(".js-item-product");
   }
