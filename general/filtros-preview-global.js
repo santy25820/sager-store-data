@@ -31,7 +31,11 @@
     style.textContent =
       "#" + PAGER_ID + "{display:flex;justify-content:center;align-items:center;gap:16px;margin:20px auto;}" +
       "#" + PAGER_ID + " button{cursor:pointer;padding:8px 14px;}" +
-      "#" + PAGER_ID + " button:disabled{cursor:default;opacity:.4;}";
+      "#" + PAGER_ID + " button:disabled{cursor:default;opacity:.4;}" +
+      ".js-product-table .js-product-item-slider-slide-private img.js-product-item-image-private:not(.item-image-featured){" +
+        "width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;" +
+        "object-fit:contain!important;object-position:center center!important;" +
+      "}";
     document.head.appendChild(style);
   }
 
