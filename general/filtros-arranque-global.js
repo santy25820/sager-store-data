@@ -9,11 +9,9 @@
     ? document.currentScript.src
     : "";
   var generalIndex = scriptUrl.lastIndexOf("general/");
-  if (generalIndex < 0) {
-    console.error("SAGER | No se pudo determinar la ruta base del arranque global.");
-    return;
-  }
-  var BASE = scriptUrl.slice(0, generalIndex);
+  var BASE = generalIndex >= 0
+    ? scriptUrl.slice(0, generalIndex)
+    : "https://raw.githubusercontent.com/santy25820/sager-store-data/c67be4161f869feab58b80d87e844cf34ef30656/";
   var STORAGE_PREFIX = "sager-global-filters-v1:";
 
   function isProductPage() {
