@@ -245,23 +245,16 @@
     start: function () {
       return waitForListing(10000).then(function (found) {
         if (!found) throw new Error("No se detectó un listado de productos de Sager.");
-        return loadStyles()
-          .then(function () {
-            return loadScript("sager-global-filter-engine-js-v1", "general/filtros-motor-global.js", "__SAGER_GLOBAL_FILTER_ENGINE_V1__");
-          })
-          .then(function () {
-            return loadScript("sager-global-filter-classifier-js-v1", "general/filtros-clasificador-global.js", "__SAGER_GLOBAL_CLASSIFIER_V1__");
-          })
-          .then(function () {
-            return loadScript("sager-global-filter-integration-js-v1", "general/filtros-integracion-global.js", "__SAGER_GLOBAL_FILTER_INTEGRATION_V1__");
-          })
-          .then(function () {
-            return loadScript("sager-global-filter-preview-js-v1", "general/filtros-preview-global.js", "__SAGER_GLOBAL_FILTER_PREVIEW_MODULE__");
-          })
-          .then(function () {
-            return loadScript("sager-global-filter-ui-js-v1", "general/filtros-interfaz-global.js", "__SAGER_GLOBAL_FILTER_UI_MODULE_V1__");
-          })
-          .then(start);
+        // Descargar en paralelo los módulos independientes; start() solo se ejecuta
+        // cuando todos han quedado registrados y sus dependencias están disponibles.
+        return Promise.all([
+          loadStyles(),
+          loadScript("sager-global-filter-engine-js-v1", "general/filtros-motor-global.js", "__SAGER_GLOBAL_FILTER_ENGINE_V1__"),
+          loadScript("sager-global-filter-classifier-js-v1", "general/filtros-clasificador-global.js", "__SAGER_GLOBAL_CLASSIFIER_V1__"),
+          loadScript("sager-global-filter-integration-js-v1", "general/filtros-integracion-global.js", "__SAGER_GLOBAL_FILTER_INTEGRATION_V1__"),
+          loadScript("sager-global-filter-preview-js-v1", "general/filtros-preview-global.js", "__SAGER_GLOBAL_FILTER_PREVIEW_MODULE__"),
+          loadScript("sager-global-filter-ui-js-v1", "general/filtros-interfaz-global.js", "__SAGER_GLOBAL_FILTER_UI_MODULE_V1__")
+        ]).then(start);
       });
     }
   };
