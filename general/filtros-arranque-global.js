@@ -229,8 +229,8 @@
           preview.filters.sort !== "featured";
         if (hasSavedCustomMode) {
           preview.filters.page = Math.max(1, Number(saved.page) || 1);
+          preview.render();
         }
-        preview.render();
       }
       var ui = uiModule.mount();
       var stopPersistence = persistOnPreviewChanges(preview, key);
