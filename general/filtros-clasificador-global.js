@@ -68,6 +68,30 @@
     return null;
   }
 
+  function canonicalTheme(value) {
+    var normalized = String(value || "").trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/®|™/g, "").replace(/\s+/g, " ");
+    if (["creator", "lego creator", "3 en 1", "creator 3 en 1", "lego creator 3 en 1"].includes(normalized)) {
+      return "Creator 3 en 1";
+    }
+    return String(value || "").trim();
+  }
+
+  function ageRangeIds(value) {
+    var normalized = String(value || "").replace("½", ".5").replace(",", ".");
+    var match = normalized.match(/\d+(?:\.\d+)?/);
+    if (!match) return [];
+    var age = Number(match[0]);
+    if (!Number.isFinite(age)) return [];
+    if (age < 4) return ["age-1-5-3"];
+    if (age < 6) return ["age-4-5"];
+    if (age < 9) return ["age-6-8"];
+    if (age < 13) return ["age-9-12"];
+    if (age < 18) return ["age-13-17"];
+    return ["age-18-plus"];
+  }
+
   function classify(record, catalogProducts, soldOutPaths, technicalByPath) {
     var path = normalizePath(record.path || record.key);
     var data = path ? catalogProducts[path] || null : null;
@@ -92,8 +116,9 @@
       path: path,
       price: price,
       type: typeFromPath(path),
-      theme: technical && typeof technical.theme === "string" && technical.theme.trim() ? technical.theme.trim() : null,
+      theme: technical && typeof technical.theme === "string" && technical.theme.trim() ? canonicalTheme(technical.theme) : null,
       age: technical && typeof technical.age === "string" && technical.age.trim() ? technical.age.trim() : null,
+      ageRanges: technical && technical.age ? ageRangeIds(technical.age) : [],
       pieces: technical && Number.isFinite(Number(technical.pieces)) && Number(technical.pieces) > 0 ? Number(technical.pieces) : null,
       year: technical && /^\d{4}$/.test(String(technical.year || "")) ? Number(technical.year) : null,
       preventa: preventa,
