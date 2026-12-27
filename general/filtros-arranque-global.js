@@ -9,9 +9,10 @@
     ? document.currentScript.src
     : "";
   var generalIndex = scriptUrl.lastIndexOf("general/");
-  var BASE = generalIndex >= 0
-    ? scriptUrl.slice(0, generalIndex)
-    : "https://raw.githubusercontent.com/santy25820/sager-store-data/c67be4161f869feab58b80d87e844cf34ef30656/";
+  var BASE = window.__SAGER_GLOBAL_FILTER_ASSET_BASE_V1__ ||
+    (generalIndex >= 0
+      ? scriptUrl.slice(0, generalIndex)
+      : "https://raw.githubusercontent.com/santy25820/sager-store-data/1160d0fcf1e17267660f4a889a033e65a838f19b/");
   var STORAGE_PREFIX = "sager-global-filters-v1:";
 
   function isProductPage() {
