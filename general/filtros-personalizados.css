@@ -1,0 +1,351 @@
+/* Sager Store | Filtros personalizados. Se integra con los controles nativos. */
+
+/* Mantiene los controles en su lugar natural y los fija debajo del encabezado. */
+.js-category-controls {
+  top: var(--sager-category-controls-sticky-top, 190px) !important;
+  z-index: 90 !important;
+}
+
+.js-category-controls .category-controls-container.sager-filter-actions {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: left !important;
+}
+
+.js-category-controls a[data-component="filter-button"] {
+  display: inline-flex !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 16px !important;
+  line-height: 1.2 !important;
+}
+
+.js-category-controls .sager-custom-filter-button {
+  display: inline-flex !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 9px 16px !important;
+  border: 1px solid #d9dedb !important;
+  border-radius: 4px !important;
+  background: #292d30 !important;
+  color: #fff !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.js-category-controls .sager-custom-filter-button:hover,
+.js-category-controls .sager-custom-filter-button:focus-visible {
+  background: #3a4044;
+  border-color: #fff;
+  color: #fff;
+}
+
+.sager-filter-backdrop[hidden] { display: none !important; }
+
+.sager-filter-backdrop {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, .58);
+}
+
+.sager-filter-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 92vw);
+  height: 100%;
+  overflow-y: auto;
+  background: #292d30;
+  color: #fff;
+  box-shadow: -8px 0 28px rgba(0, 0, 0, .28);
+}
+
+.sager-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(217, 222, 219, .28);
+}
+
+.sager-filter-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sager-filter-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(217, 222, 219, .45);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.sager-filter-content { padding: 20px; }
+
+.sager-filter-content h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.sager-filter-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.sager-filter-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(217, 222, 219, .16);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sager-filter-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #fff;
+}
+
+.sager-filter-status,
+.sager-filter-count {
+  min-height: 18px;
+  margin: 12px 0 0;
+  color: #d9dedb;
+  font-size: 12px;
+}
+
+.sager-filter-reset {
+  min-height: 38px;
+  margin-top: 18px;
+  padding: 8px 14px;
+  border: 1px solid #d9dedb;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sager-filter-reset:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+html.sager-filter-panel-open,
+html.sager-filter-panel-open body { overflow: hidden; }
+
+.js-item-product.sager-filter-hidden { display: none !important; }
+
+@media (max-width: 480px) {
+  .js-category-controls .category-controls-container.sager-filter-actions { gap: 8px; }
+  .sager-filter-dialog { width: 100%; }
+  .sager-filter-content { padding: 16px; }
+}
+
+/* Filtro dinámico de tipo de producto */
+.sager-product-type-filter {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(217, 222, 219, .28);
+}
+
+.sager-product-type-filter[hidden] { display: none !important; }
+
+.sager-product-type-filter h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.sager-product-type-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.sager-product-type-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(217, 222, 219, .16);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sager-product-type-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #fff;
+}
+
+/* Filtro de precio por rangos */
+.sager-price-filter {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(217, 222, 219, .28);
+}
+
+.sager-price-filter h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.sager-price-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.sager-price-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(217, 222, 219, .16);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sager-price-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #fff;
+}
+
+
+/* Localizador global de tipos entre páginas */
+.sager-product-type-options label {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sager-product-type-options label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sager-product-type-page-summary {
+  color: #d9dedb;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sager-product-type-locations {
+  margin-top: 12px;
+}
+
+.sager-product-type-location {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(217, 222, 219, .22);
+  border-radius: 4px;
+}
+
+.sager-product-type-location p {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sager-product-type-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sager-filter-page-link,
+.sager-product-type-current-page {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 1px solid rgba(217, 222, 219, .55);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.sager-filter-page-link {
+  cursor: pointer;
+}
+
+.sager-filter-page-link:hover,
+.sager-filter-page-link:focus-visible {
+  background: rgba(255, 255, 255, .1);
+  border-color: #fff;
+}
+
+.sager-product-type-current-page {
+  color: #d9dedb;
+  border-style: dashed;
+}
+
+
+/* Barra sticky: reutiliza la textura fija original del body::before.
+   La imagen se obtiene en JS para mantener la misma URL/version del tema. */
+.js-category-controls {
+  background-color: #000 !important;
+  background-repeat: repeat !important;
+  background-position: 0 0 !important;
+  background-attachment: fixed !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+}
+
+.js-category-controls .category-controls-container {
+  background: transparent !important;
+  background-image: none !important;
+}
