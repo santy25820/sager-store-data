@@ -23,6 +23,14 @@
       1,
       2,
       3
+    ],
+    "category_pages_checked": [
+      "lego-ninjago",
+      "lego-ninjago/page/2",
+      "lego-technic",
+      "lego-technic/page/2",
+      "lego-city/page/2",
+      "lego-ideas"
     ]
   },
   "products": [
@@ -101,6 +109,18 @@
       "source_url": "https://sagerstore.mitiendanube.com/productos/page/3/",
       "publication_status": "listed",
       "verification_status": "verified_listing_name_number",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11379",
+      "name": "Rincón entre Libros: Librería",
+      "product_type": "set",
+      "theme": "Icons",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/11379-rincon-entre-libros-libreria-pa5ja/",
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/11379-rincon-entre-libros-libreria-pa5ja/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
     },
     {
@@ -420,6 +440,102 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "42214",
+      "name": "Superdeportivo Lamborghini Revuelto",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42219",
+      "name": "Monster Jam Grave Digger Fuego y Hielo",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42221",
+      "name": "Cohete del Sistema de Lanzamiento Espacial NASA Artemis",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42223",
+      "name": "Coche de Carreras Ford GT40 MKII de 1966",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42231",
+      "name": "Coche Dodge Charger R/T de Fast and Furious",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42232",
+      "name": "Megacar Koenigsegg Sadair's Spear",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42234",
+      "name": "Deportivo Dodge Viper GTS-R",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42235",
+      "name": "Coche Ferrari 488 Pista",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-technic/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "42239",
       "name": "Batmobile Tumbler",
       "product_type": "set",
@@ -681,6 +797,114 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "60373",
+      "name": "Lancha de Rescate de Bomberos",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60454",
+      "name": "Autocaravana Aventurera de Vacaciones",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60492",
+      "name": "Avión de Pasajeros",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60497",
+      "name": "Túnel de Autolavado",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60499",
+      "name": "Camión de Bomberos Aeroportuario",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60505",
+      "name": "Remix: Avión, Camión Técnico y Aerodeslizador",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60518",
+      "name": "Camión Todoterreno",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60521",
+      "name": "Coche de Carreras vs. Lancha Motora",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "60534",
+      "name": "Camión de Policía y Coche de Policía Encubierto",
+      "product_type": "set",
+      "theme": "City",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-city/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "67002",
       "name": "Armadura Robótica de Araña Escarlata vs. Lasher",
       "product_type": "set",
@@ -791,6 +1015,90 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "71851",
+      "name": "Pack de Combate: Meca Dragón de Kai",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71853",
+      "name": "Combate del Meca-Dragón de Jay",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71861",
+      "name": "Pueblo Viejo: 15 Aniversario",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71864",
+      "name": "Vehículos Combinables de Kai y Cole",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71865",
+      "name": "Batalla de Zane y el Dragón de Hielo",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71872",
+      "name": "Batalla del Ultradragón",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71875",
+      "name": "Batalla de Spinners: Lloyd vs. Ras",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "71876",
       "name": "Dragón de Fuego Rojo de Kai",
       "product_type": "set",
@@ -824,6 +1132,18 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "71880",
+      "name": "Moto Transformable de Arin",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/page/2/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "71881",
       "name": "Coches de Carreras de Carga Manual Duales de Kai",
       "product_type": "set",
@@ -843,6 +1163,18 @@
       "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
       "publication_status": "listed",
       "verification_status": "verified_listing_name_number",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71887",
+      "name": "Meca Demonio Oni",
+      "product_type": "set",
+      "theme": "NINJAGO",
+      "product_url": null,
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ninjago/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
     },
     {
@@ -887,6 +1219,18 @@
       "source_url": "https://sagerstore.mitiendanube.com/",
       "publication_status": "listed",
       "verification_status": "verified_product_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "75466",
+      "name": "Arte Mural 2 en 1: Darth Vader",
+      "product_type": "set",
+      "theme": "Star Wars",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/75466-arte-mural-darth-vader-2-en-1/",
+      "catalog_page": "category-page",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/75466-arte-mural-darth-vader-2-en-1/",
+      "publication_status": "listed",
+      "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
     },
     {
@@ -1174,6 +1518,7 @@
     "product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.",
     "Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.",
     "Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.",
-    "Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella."
+    "Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.",
+    "Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual."
   ]
 }
