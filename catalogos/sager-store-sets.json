@@ -150,11 +150,14 @@
       "lego-star-wars/page/2 (revisión listado actualizado 2026-12-28)",
       "lego-technic (revisión listado actualizado 2026-12-28)",
       "lego-technic/page/2 (revisión listado actualizado 2026-12-28)",
-      "minifiguras-lego (revisión listado actualizado 2026-12-28)"
+      "minifiguras-lego (revisión listado actualizado 2026-12-28)",
+      "peluches-lego (revisión 2026-12-28; tres productos confirmados como peluches y excluidos)",
+      "productos/page/2 (revisión actualizada 2026-12-28; candidatos cotejados sin nuevos registros)",
+      "productos/page/3 (revisión actualizada 2026-12-28; candidatos cotejados sin nuevos registros)"
     ],
-    "last_batch_note": "Auditoría de Marvel, Star Wars, Technic y Minifiguras. Se añadieron dos sets Technic ausentes (42172 y 42240), ambos con ficha individual verificada. Los demás sets de las listas consultadas ya estaban registrados; el llavero 854317 se excluyó por ser accesorio, no set.",
+    "last_batch_note": "Auditoría complementaria de productos/page/2 y productos/page/3: todos los números de set visibles en los resultados consultados ya estaban registrados. Se revisó Peluches: 5007494, 5008790 y 5008789 son peluches y quedan fuera del catálogo de sets. No se encontraron nuevos sets en esta ronda.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 2,
+    "last_batch_added": 0,
     "total_products": 717
   },
   "products": [
