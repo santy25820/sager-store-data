@@ -1,0 +1,39 @@
+name: Test isolated LEGO Prices Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require dedicated feature branch
+        run: |
+          if [[ "${GITHUB_REF}" != "refs/heads/feature/lego-prices-worker" ]]; then
+            echo "::error::Run this test only with feature/lego-prices-worker selected."
+            exit 1
+          fi
+
+      - name: Check Worker health
+        run: |
+          curl --silent --show-error --fail-with-body \
+            "https://sager-lego-prices.santy25820.workers.dev/health"
+
+      - name: Test LEGO USA lookup for pilot set 10352
+        env:
+          PRICE_API_TOKEN: ${{ secrets.PRICE_API_TOKEN }}
+        run: |
+          if [[ -z "${PRICE_API_TOKEN:-}" ]]; then
+            echo "::error::Missing GitHub Actions secret PRICE_API_TOKEN."
+            exit 1
+          fi
+
+          curl --silent --show-error --fail-with-body \
+            --request POST \
+            --url "https://sager-lego-prices.santy25820.workers.dev/lookup" \
+            --header "Authorization: Bearer ${PRICE_API_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data '{"setNumber":"10352"}'
