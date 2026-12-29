@@ -44,6 +44,36 @@ Ejemplo de estructura (referencial; no activar sin definir una promoción real):
 }
 ```
 
+## Códigos de creador v1
+
+Archivo: `creadores.json`
+
+Cada elemento de `creators` admite:
+
+| Campo | Tipo | Uso |
+|---|---|---|
+| `codigo` | string | Código único, 3–32 caracteres A-Z, 0-9, guion o guion bajo |
+| `nombre` | string | Nombre público del creador o identificador visible |
+| `activo` | boolean | Debe ser `true` para aceptar atribuciones |
+
+La comisión es fija del **1% del subtotal neto de productos**, después del descuento promocional. El código de creador no descuenta dinero al cliente, no afecta el envío ni la comisión de PayPhone. Se guarda como atribución del pedido y se refleja en la rentabilidad neta.
+
+Ejemplo referencial (no activar sin autorización):
+
+```json
+{
+  "version": 1,
+  "updatedAt": null,
+  "creators": [
+    {
+      "codigo": "CREADOR10",
+      "nombre": "Creador de ejemplo",
+      "activo": false
+    }
+  ]
+}
+```
+
 ## Reglas de cálculo
 
 - El servidor debe volver a consultar el catálogo y calcular el subtotal original.
