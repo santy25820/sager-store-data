@@ -158,7 +158,7 @@
       "productos/page/1 y page/2 (auditoría actual 2026-12-28; candidatos cotejados)",
       "lego-duplo/page/2 (revisión completa actual 2026-12-28; candidatos ya registrados)"
     ],
-    "last_batch_note": "Se revisaron nuevamente productos páginas 1 y 2 y la página 2 de DUPLO. No se encontraron números de set nuevos frente al JSON. Se completaron 10 URLs individuales verificadas: 71881, 71889, 71882, 71877, 71876, 71879, 71880, 71883, 71887 y 42247. Los sets relacionados mostrados en fichas NINJAGO ya estaban registrados.",
+    "last_batch_note": "Se revisaron nuevamente productos páginas 1 y 2 y DUPLO página 2: no aparecieron números de set nuevos frente al JSON. En esta continuación se completaron 8 fichas individuales verificadas de Technic y Speed Champions: 42244, 42245, 42249, 42243, 42250, 42248, 77280 y 77275. En la ronda inmediata anterior ya se completaron 10 fichas NINJAGO/Technic. Las fichas restantes continúan pendientes sin URL inventada.",
     "last_catalog_review": "2026-12-28",
     "last_batch_added": 0,
     "total_products": 721
@@ -717,11 +717,11 @@
       "name": "Máquinas Poderosas: Serie 2",
       "product_type": "set",
       "theme": "Technic",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-maquinas-poderosas-serie-2-42243/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-maquinas-poderosas-serie-2-42243/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -729,11 +729,11 @@
       "name": "Buggy de las Arenas",
       "product_type": "set",
       "theme": "Technic",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-buggy-de-las-arenas-42244/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-buggy-de-las-arenas-42244/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -741,11 +741,11 @@
       "name": "Helicóptero Azul",
       "product_type": "set",
       "theme": "Technic",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-helicoptero-azul-42245/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-helicoptero-azul-42245/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -777,11 +777,11 @@
       "name": "Coche Ferrari F80",
       "product_type": "set",
       "theme": "Technic",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-ferrari-f80-42248/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-ferrari-f80-42248/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -789,11 +789,11 @@
       "name": "Monster Jam Grave Digger Wheelie",
       "product_type": "set",
       "theme": "Technic",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-monster-jam-grave-digger-wheelie-42249/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-monster-jam-grave-digger-wheelie-42249/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -801,11 +801,11 @@
       "name": "Moto BMW M 1000 RR",
       "product_type": "set",
       "theme": "Technic",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-bmw-m-1000-rr-42250/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-technic-bmw-m-1000-rr-42250/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -2291,11 +2291,11 @@
       "name": "Coche de Carreras de F1 TGR Haas VF-26",
       "product_type": "set",
       "theme": "Speed Champions",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-haas-vf-26-f1-77275/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-haas-vf-26-f1-77275/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -2326,11 +2326,11 @@
       "name": "Superdeportivo Lamborghini Fenomeno",
       "product_type": "set",
       "theme": "Speed Champions",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-lamborghini-fenomeno-77280/",
       "catalog_page": "catalog-current-index",
-      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/lego-speed-champions-lamborghini-fenomeno-77280/",
       "publication_status": "listed",
-      "verification_status": "verified_catalog_search_result",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
