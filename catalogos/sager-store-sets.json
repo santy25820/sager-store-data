@@ -111,12 +111,13 @@
       "lego-friends/page/2 (revisión ampliada)",
       "lego-harry-potter/page/2 (revisión ampliada)",
       "lego-minecraft/page/2 (revisión ampliada)",
-      "lego-icons/page/2 (revisión ampliada adicional)"
+      "lego-icons/page/2 (revisión ampliada adicional)",
+      "lego-architecture (revisión completa 2026-12-28)"
     ],
-    "last_batch_note": "Se revisaron páginas 2 de Friends, Harry Potter, Minecraft e Icons. Se añadieron 10 sets nuevos: 4 Friends, 1 Minecraft y 5 Icons. Los candidatos restantes ya figuraban en el archivo. Los nuevos están verificados en listados de categoría, sin ficha individual enlazada.",
+    "last_batch_note": "Se revisó el listado completo de LEGO Architecture. Los 10 sets mostrados en la categoría ya estaban registrados; no se incorporaron registros nuevos.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 10,
-    "total_products": 671
+    "last_batch_added": 3,
+    "total_products": 674
   },
   "products": [
     {
@@ -8090,6 +8091,42 @@
       "product_url": null,
       "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/page/2/",
       "source_url": "https://sagerstore.mitiendanube.com/lego-icons/page/2/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21062",
+      "name": "Fontana di Trevi",
+      "product_type": "LEGO set",
+      "theme": "Architecture",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-architecture/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-architecture/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21064",
+      "name": "París: Ciudad del Amor",
+      "product_type": "LEGO set",
+      "theme": "Architecture",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-architecture/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-architecture/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21042",
+      "name": "Estatua de la Libertad",
+      "product_type": "LEGO set",
+      "theme": "Architecture",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-architecture/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-architecture/",
       "publication_status": "listed_in_catalog",
       "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
