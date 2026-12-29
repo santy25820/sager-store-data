@@ -17,6 +17,12 @@
       67008,
       67009,
       21375
+    ],
+    "catalog_current_index_checked": true,
+    "pages_directly_accessible_checked": [
+      1,
+      2,
+      3
     ]
   },
   "products": [
@@ -263,6 +269,102 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "21599",
+      "name": "El Ataque en el Bosque",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21600",
+      "name": "El Ataque de los Esqueletos al Fuerte de la Selva",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21601",
+      "name": "La Casa del Lobo Bebé",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21602",
+      "name": "La Arena de Combate del Blaze",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21603",
+      "name": "La Expedición a la Cueva del Pozo de Mina",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21604",
+      "name": "El Cerdo",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21605",
+      "name": "La Fortaleza del Nether",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21606",
+      "name": "La Justa del Castillo",
+      "product_type": "set",
+      "theme": "Minecraft",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "40976",
       "name": "León de la Prosperidad",
       "product_type": "set",
@@ -326,6 +428,102 @@
       "source_url": "https://sagerstore.mitiendanube.com/",
       "publication_status": "listed",
       "verification_status": "verified_product_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42243",
+      "name": "Máquinas Poderosas: Serie 2",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42244",
+      "name": "Buggy de las Arenas",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42245",
+      "name": "Helicóptero Azul",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42246",
+      "name": "Monster Jam Classroom Crusher con Motor de Carga Manual",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42247",
+      "name": "Monster Jam DinoSPIKE con Motor de Carga Manual",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42248",
+      "name": "Coche Ferrari F80",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42249",
+      "name": "Monster Jam Grave Digger Wheelie",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42250",
+      "name": "Moto BMW M 1000 RR",
+      "product_type": "set",
+      "theme": "Technic",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
       "last_checked": "2026-12-28"
     },
     {
@@ -802,6 +1000,18 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "77267",
+      "name": "Coche de Carreras de F1 Ferrari SF-26",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "77268",
       "name": "Coche de Carreras de F1 Oracle Red Bull Racing RB22",
       "product_type": "set",
@@ -810,6 +1020,18 @@
       "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
       "publication_status": "listed",
       "verification_status": "verified_listing_name_number",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77269",
+      "name": "Coche de Carreras de F1 McLaren Mastercard MCL40",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
       "last_checked": "2026-12-28"
     },
     {
@@ -824,6 +1046,30 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "77271",
+      "name": "Coche de Carreras de F1 Aston Martin Aramco AMR26",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77272",
+      "name": "Coche de Carreras de F1 Atlassian Williams FW48",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "77273",
       "name": "Coche de Carreras de F1 Visa Cash App RB VCARB 03",
       "product_type": "set",
@@ -835,6 +1081,42 @@
       "last_checked": "2026-12-28"
     },
     {
+      "set_number": "77274",
+      "name": "Coche de Carreras de F1 BWT Alpine A526",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77275",
+      "name": "Coche de Carreras de F1 TGR Haas VF-26",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77276",
+      "name": "Coche de Carreras de F1 Audi Revolut R26",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
+      "last_checked": "2026-12-28"
+    },
+    {
       "set_number": "77277",
       "name": "Coche de Carreras de F1 Cadillac MAC-26",
       "product_type": "set",
@@ -843,6 +1125,18 @@
       "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
       "publication_status": "listed",
       "verification_status": "verified_listing_name_number",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77280",
+      "name": "Superdeportivo Lamborghini Fenomeno",
+      "product_type": "set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "catalog-current-index",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/",
+      "publication_status": "listed",
+      "verification_status": "verified_catalog_search_result",
       "last_checked": "2026-12-28"
     },
     {
@@ -879,6 +1173,7 @@
     "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.",
     "product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.",
     "Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.",
-    "Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas."
+    "Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.",
+    "Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella."
   ]
 }
