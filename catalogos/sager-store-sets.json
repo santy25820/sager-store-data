@@ -156,7 +156,7 @@
       "productos/page/3 (revisión actualizada 2026-12-28; candidatos cotejados sin nuevos registros)",
       "lego-duplo/page/2 (auditoría actualizada 2026-12-28; cuatro sets añadidos)"
     ],
-    "last_batch_note": "Se revisó nuevamente LEGO DUPLO página 2 y se encontraron cuatro sets ausentes: 10477, 10471, 10460 y 30712. Se añadieron con verificación de listado de categoría; no se inventaron URLs individuales. Otras referencias visibles ya estaban registradas.",
+    "last_batch_note": "Se revisó nuevamente LEGO DUPLO página 2 y se encontraron cuatro sets ausentes: 10477, 10471, 10460 y 30712. Se añadieron con verificación de listado de categoría; no se inventaron URLs individuales. Otras referencias visibles ya estaban registradas. Se intentó recuperar directamente el catálogo general páginas 4, 5, 6 y 7 y Creator 3 en 1 página 2; el sitio no permitió acceso mediante estas rutas. También se buscaron las cuatro fichas individuales DUPLO (10477, 10471, 10460 y 30712), sin resultados recuperables; permanecen con product_url:null.",
     "last_catalog_review": "2026-12-28",
     "last_batch_added": 4,
     "total_products": 721
