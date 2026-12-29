@@ -1174,8 +1174,39 @@ function actualizarResumenTotal(costoEnvio) {
     status.style.cssText = "margin:12px 0 0;color:#555";
 
     row.append(input, button);
-    section.append(title, description, row, status);
+    var creatorTitle = document.createElement("h3");
+    creatorTitle.textContent = "Código de creador (opcional)";
+    creatorTitle.style.cssText = "margin:20px 0 6px;font-size:1rem";
+
+    var creatorDescription = document.createElement("p");
+    creatorDescription.textContent = "Si llegaste por recomendación de un creador, ingresa su código. No cambia el precio de tu pedido.";
+    creatorDescription.style.cssText = "margin:0 0 8px";
+
+    var creatorInput = document.createElement("input");
+    creatorInput.id = "sager-creator-code";
+    creatorInput.type = "text";
+    creatorInput.autocomplete = "off";
+    creatorInput.maxLength = 32;
+    creatorInput.placeholder = "Código de creador";
+    creatorInput.setAttribute("aria-label", "Código de creador");
+    creatorInput.style.cssText = "box-sizing:border-box;width:100%;max-width:420px;padding:12px;border:1px solid #ccc;border-radius:5px;text-transform:uppercase";
+
+    var creatorStatus = document.createElement("p");
+    creatorStatus.id = "sager-creator-status";
+    creatorStatus.setAttribute("aria-live", "polite");
+    creatorStatus.style.cssText = "margin:8px 0 0;color:#555";
+
+    section.append(title, description, row, status, creatorTitle, creatorDescription, creatorInput, creatorStatus);
     entrega.insertAdjacentElement("beforebegin", section);
+
+    creatorInput.addEventListener("input", function () {
+      var value = creatorInput.value.trim().toUpperCase();
+      window.sagerCodigoCreador = value;
+      creatorStatus.textContent = value
+        ? "El código se verificará al registrar el pedido."
+        : "";
+      creatorStatus.style.color = "#555";
+    });
 
     input.addEventListener("input", function () {
       limpiarAplicacion();
@@ -1979,6 +2010,7 @@ const totalBase = window.sagerTotalPedido;
         const descuentoCupon = Number(window.sagerDescuentoCupon || 0);
         const subtotalNeto = Number(window.sagerSubtotalNetoPedido ?? subtotal);
         const codigoCupon = String(window.sagerCodigoCupon || "");
+        const codigoCreador = String(window.sagerCodigoCreador || "");
         const costoEnvio = Number(window.sagerCostoEnvio);
         const totalBase = Number(window.sagerTotalPedido);
 
@@ -2114,6 +2146,7 @@ const totalBase = window.sagerTotalPedido;
           productos,
           subtotal,
           codigoCupon,
+          codigoCreador,
           descuentoCupon,
           subtotalNeto,
           costoEnvio,
