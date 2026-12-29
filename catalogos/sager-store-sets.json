@@ -131,12 +131,19 @@
       "lego-ideas (revisión de listado actualizado 2026-12-28)",
       "productos/page/2 (revisión de listado actualizado 2026-12-28)",
       "lego-speed-champions (revisión de listado actualizado 2026-12-28)",
-      "lego-speed-champions (auditoría completa adicional 2026-12-28)"
+      "lego-speed-champions (auditoría completa adicional 2026-12-28)",
+      "lego-disney (revisión listado actualizado 2026-12-28)",
+      "lego-harry-potter (revisión listado actualizado 2026-12-28)",
+      "lego-harry-potter/page/2 (revisión adicional 2026-12-28)",
+      "lego-ninjago (revisión listado actualizado 2026-12-28)",
+      "lego-ninjago/page/2 (revisión adicional 2026-12-28)",
+      "lego-botanicals (revisión listado actualizado 2026-12-28)",
+      "lego-botanicals/page/2 (revisión adicional 2026-12-28)"
     ],
-    "last_batch_note": "Auditoría adicional del listado actualizado de LEGO Speed Champions: se incorporaron 4 sets ausentes (77263, 77252, 77254 y 77260). Los cuatro cuentan con fichas individuales localizadas y verificadas. Los demás números visibles ya estaban registrados.",
+    "last_batch_note": "Auditoría cruzada de Disney, Harry Potter, NINJAGO y Botanicals. Se añadieron seis sets ausentes con fichas individuales localizadas: 76462, 76477, 76464, 76475, 71868 y 10349. Los candidatos restantes ya estaban registrados.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 4,
-    "total_products": 709
+    "last_batch_added": 6,
+    "total_products": 715
   },
   "products": [
     {
@@ -8566,6 +8573,78 @@
       "product_url": "https://sagerstore.mitiendanube.com/productos/77260-the-fast-and-the-furious-toyota-supra-mk4/",
       "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
       "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "76462",
+      "name": "Escudo de Casa de Hogwarts",
+      "product_type": "LEGO set",
+      "theme": "Harry Potter",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/76462-escudo-de-casa-de-hogwarts-u1l45/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-harry-potter/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/76462-escudo-de-casa-de-hogwarts-u1l45/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "76477",
+      "name": "Norberto: Dragón Bebé de Hagrid",
+      "product_type": "LEGO set",
+      "theme": "Harry Potter",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/76477-norberto-dragon-bebe-de-hagrid-1gals/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-harry-potter/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/76477-norberto-dragon-bebe-de-hagrid-1gals/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "76464",
+      "name": "Caldero: Aula de Pociones Secretas",
+      "product_type": "LEGO set",
+      "theme": "Harry Potter",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/76464-caldero-aula-de-pociones-secretas-1yypo/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-harry-potter/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/76464-caldero-aula-de-pociones-secretas-1yypo/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "76475",
+      "name": "Bosque Prohibido: Expecto Patronum",
+      "product_type": "LEGO set",
+      "theme": "Harry Potter",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/76475-bosque-prohibido-expecto-patronum-1sqai/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-harry-potter/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/76475-bosque-prohibido-expecto-patronum-1sqai/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "71868",
+      "name": "Meca Dragón Transformable de Wyldfyre",
+      "product_type": "LEGO set",
+      "theme": "NINJAGO",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/71868-meca-dragon-transformable-de-wyldfyre-c6olj/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ninjago/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/71868-meca-dragon-transformable-de-wyldfyre-c6olj/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10349",
+      "name": "Plantas Felices",
+      "product_type": "LEGO set",
+      "theme": "Botanicals",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/10349-plantas-felices-110ej/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-botanicals/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/10349-plantas-felices-110ej/",
       "publication_status": "listed_in_catalog",
       "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
