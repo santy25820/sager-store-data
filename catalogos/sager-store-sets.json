@@ -80,10 +80,13 @@
       "lego-wicked",
       "lego-seasons",
       "minifiguras-lego",
-      "videojuegos-lego"
+      "videojuegos-lego",
+      "lego-horizon"
     ],
     "last_batch_note": "Se revisaron 14 categorías adicionales. Se incorporaron 51 números nuevos tras comparar con el catálogo previo; se omitieron duplicados y productos claramente identificados como libros, llaveros, mochilas, etiquetas o videojuegos físicos. Creator 3 en 1 y Horizon no quedaron confirmados en esta ronda.",
-    "last_catalog_review": "2026-12-28"
+    "last_catalog_review": "2026-12-28",
+    "last_batch_added": 17,
+    "total_products": 569
   },
   "products": [
     {
@@ -6632,6 +6635,210 @@
       "publication_status": "listed",
       "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10788",
+      "name": "La Casa de Muñecas de Gabby",
+      "product_type": "LEGO set",
+      "theme": "Gabby",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11215",
+      "name": "Amigos Felinos para Construir de Gabby",
+      "product_type": "LEGO set",
+      "theme": "Gabby",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11205",
+      "name": "Montaña de Dulces y Jardín de Gatitos",
+      "product_type": "LEGO set",
+      "theme": "Gabby",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11214",
+      "name": "Montaña Rusa de Hadas y Fiesta de Té",
+      "product_type": "LEGO set",
+      "theme": "Gabby",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11204",
+      "name": "Aventura en el Acuario de Gabby Sirena",
+      "product_type": "LEGO set",
+      "theme": "Gabby",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11212",
+      "name": "Casa en el Jardín de Hadigata",
+      "product_type": "LEGO set",
+      "theme": "Gabby",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-casa-de-munecas-de-gabby/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "43008",
+      "name": "Nike Dunk x LEGO Set",
+      "product_type": "LEGO set",
+      "theme": "Nike",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-nike/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-nike/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77037",
+      "name": "Aloy y Varl vs. Cangrejo y Dientes Serrados",
+      "product_type": "LEGO set",
+      "theme": "Horizon",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-horizon/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-horizon/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40820",
+      "name": "Minifigura Gigante de Papá Noel",
+      "product_type": "LEGO set",
+      "theme": "Minifiguras",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "source_url": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40875",
+      "name": "Minifigura Gigante de la Sra. Noel",
+      "product_type": "LEGO set",
+      "theme": "Minifiguras",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "source_url": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40921",
+      "name": "Minifigura Gigante de Astronauta Azul",
+      "product_type": "LEGO set",
+      "theme": "Minifiguras",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "source_url": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40819",
+      "name": "Minifigura Gigante de Piloto de Carreras",
+      "product_type": "LEGO set",
+      "theme": "Minifiguras",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "source_url": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40649",
+      "name": "Minifigura LEGO Gigante",
+      "product_type": "LEGO set",
+      "theme": "Minifiguras",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "source_url": "https://sagerstore.mitiendanube.com/minifiguras-lego/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40817",
+      "name": "Maleta Amarilla",
+      "product_type": "LEGO set",
+      "theme": "Seasons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40954",
+      "name": "Postal de Alemania",
+      "product_type": "LEGO set",
+      "theme": "Seasons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40713",
+      "name": "Postal de Japón",
+      "product_type": "LEGO set",
+      "theme": "Seasons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "40818",
+      "name": "Postal de Italia",
+      "product_type": "LEGO set",
+      "theme": "Seasons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-seasons/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
     }
   ],
   "excluded_from_this_file": [
@@ -6641,14 +6848,5 @@
     "exhibidores",
     "accesorios no correspondientes a sets LEGO"
   ],
-  "notes": [
-    "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.",
-    "product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.",
-    "Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.",
-    "Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.",
-    "Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.",
-    "Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual.",
-    "Se añadieron referencias nuevas de las categorías Star Wars y Harry Potter, excluyendo llaveros y accesorios; números duplicados con el catálogo previo fueron omitidos.",
-    "Ronda adicional del 2026-12-28: se incorporaron productos nuevos encontrados en listados de Gabby, Nike, Monkie Kid, El Señor de los Anillos, Education, Looney Tunes, Merlina, Shrek, SERIOUS PLAY, Stranger Things, Wicked y Seasons. Las fichas individuales no se recuperaron para todos; por ello product_url permanece null y verification_status indica verificación por listado de categoría."
-  ]
+  "notes": "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.,product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.,Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.,Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.,Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.,Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual.,Se añadieron referencias nuevas de las categorías Star Wars y Harry Potter, excluyendo llaveros y accesorios; números duplicados con el catálogo previo fueron omitidos.,Ronda adicional del 2026-12-28: se incorporaron productos nuevos encontrados en listados de Gabby, Nike, Monkie Kid, El Señor de los Anillos, Education, Looney Tunes, Merlina, Shrek, SERIOUS PLAY, Stranger Things, Wicked y Seasons. Las fichas individuales no se recuperaron para todos; por ello product_url permanece null y verification_status indica verificación por listado de categoría.\nRevisión 2026-12-28: se incorporaron productos encontrados en listados de categorías; los registros con product_url null están confirmados en categoría, no en ficha individual. Se excluyeron mochilas, llaveros, hubs/componentes Powered Up, libros y accesorios no considerados sets."
 }
