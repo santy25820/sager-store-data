@@ -138,11 +138,17 @@
       "lego-ninjago (revisión listado actualizado 2026-12-28)",
       "lego-ninjago/page/2 (revisión adicional 2026-12-28)",
       "lego-botanicals (revisión listado actualizado 2026-12-28)",
-      "lego-botanicals/page/2 (revisión adicional 2026-12-28)"
+      "lego-botanicals/page/2 (revisión adicional 2026-12-28)",
+      "lego-one-piece (revisión completa de listado 2026-12-28)",
+      "lego-pokemon (revisión completa de listado 2026-12-28)",
+      "lego-bluey (revisión completa de listado 2026-12-28)",
+      "lego-fortnite (revisión de listado 2026-12-28)",
+      "lego-senor-de-los-anillos (revisión completa de listado 2026-12-28)",
+      "lego-kpop-demon-hunters (revisión de listado 2026-12-28)"
     ],
-    "last_batch_note": "Auditoría cruzada de Disney, Harry Potter, NINJAGO y Botanicals. Se añadieron seis sets ausentes con fichas individuales localizadas: 76462, 76477, 76464, 76475, 71868 y 10349. Los candidatos restantes ya estaban registrados.",
+    "last_batch_note": "Auditoría cruzada de One Piece, Pokémon, Bluey, Fortnite, El Señor de los Anillos y K-pop Demon Hunters: todos los números visibles ya estaban registrados. Se mejoraron tres registros existentes (10367, 11373 y 40995) incorporando sus fichas individuales verificadas.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 6,
+    "last_batch_added": 0,
     "total_products": 715
   },
   "products": [
@@ -580,11 +586,11 @@
       "set_number": "40995",
       "name": "El Señor de los Anillos: Figuras de Héroes y Villanos",
       "product_type": "set",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/40995-el-senor-de-los-anillos-figuras-de-heroes-y-villanos-1lxx9/",
       "catalog_page": "home-featured",
-      "source_url": "https://sagerstore.mitiendanube.com/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/40995-el-senor-de-los-anillos-figuras-de-heroes-y-villanos-1lxx9/",
       "publication_status": "listed",
-      "verification_status": "verified_product_listing",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -6230,11 +6236,11 @@
       "name": "Rincón entre Libros: El Señor de los Anillos: Balrog",
       "product_type": "set",
       "theme": "The Lord of the Rings",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/10367-rincon-entre-libros-el-senor-de-los-anillos-balrog-average-rating-0-out-of-5-stars-14peh/",
       "catalog_page": "lego-senor-de-los-anillos",
-      "source_url": "https://sagerstore.mitiendanube.com/lego-senor-de-los-anillos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/10367-rincon-entre-libros-el-senor-de-los-anillos-balrog-average-rating-0-out-of-5-stars-14peh/",
       "publication_status": "listed",
-      "verification_status": "verified_category_listing",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
@@ -6242,11 +6248,11 @@
       "name": "El Señor de los Anillos: Casco de Sauron",
       "product_type": "set",
       "theme": "The Lord of the Rings",
-      "product_url": null,
+      "product_url": "https://sagerstore.mitiendanube.com/productos/11373-el-senor-de-los-anillos-casco-de-sauron-jfc2g/",
       "catalog_page": "lego-senor-de-los-anillos",
-      "source_url": "https://sagerstore.mitiendanube.com/lego-senor-de-los-anillos/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/11373-el-senor-de-los-anillos-casco-de-sauron-jfc2g/",
       "publication_status": "listed",
-      "verification_status": "verified_category_listing",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     },
     {
