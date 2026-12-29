@@ -773,6 +773,7 @@
     precioValor.textContent = "Por confirmar";
 
     var subtotalPedido = Number(window.sagerSubtotalPedido || 0);
+    var subtotalNetoPedido = Number(window.sagerSubtotalNetoPedido ?? subtotalPedido);
     var monedaPedido = window.sagerMonedaPedido || "USD";
     var ultimoCostoEnvio = null;
 
@@ -801,7 +802,7 @@ function actualizarResumenTotal(costoEnvio) {
 
   window.sagerCostoEnvio = Number(costoEnvio);
   window.sagerTotalPedido = Number(
-  (subtotalPedido + Number(costoEnvio)).toFixed(2)
+  (subtotalNetoPedido + Number(costoEnvio)).toFixed(2)
 );
 
   if (envioElemento) {
@@ -824,7 +825,13 @@ function actualizarResumenTotal(costoEnvio) {
 
     document.addEventListener("sager:subtotal-actualizado", function () {
       subtotalPedido = Number(window.sagerSubtotalPedido || 0);
+      subtotalNetoPedido = Number(window.sagerSubtotalNetoPedido ?? subtotalPedido);
       monedaPedido = window.sagerMonedaPedido || "USD";
+      actualizarResumenTotal(ultimoCostoEnvio);
+    });
+
+    document.addEventListener("sager:descuento-actualizado", function () {
+      subtotalNetoPedido = Number(window.sagerSubtotalNetoPedido ?? subtotalPedido);
       actualizarResumenTotal(ultimoCostoEnvio);
     });
 
@@ -1101,7 +1108,220 @@ function actualizarResumenTotal(costoEnvio) {
 
 
 // ==========================================
-// 6. MÉTODOS DE PAGO
+// 6. CÓDIGO PROMOCIONAL
+// ==========================================
+
+(function () {
+  "use strict";
+
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") return;
+
+  var CONFIG_URL = "https://raw.githubusercontent.com/santy25820/sager-store-data/main/promociones/cupones.json";
+  var cupones = [];
+  var configuracionLista = false;
+
+  function dinero(valor) {
+    return new Intl.NumberFormat("es-EC", {
+      style: "currency",
+      currency: window.sagerMonedaPedido || "USD"
+    }).format(valor);
+  }
+
+  function limpiarAplicacion() {
+    window.sagerCodigoCupon = "";
+    window.sagerDescuentoCupon = 0;
+    window.sagerSubtotalNetoPedido = Number(window.sagerSubtotalPedido || 0);
+    document.dispatchEvent(new Event("sager:descuento-actualizado"));
+  }
+
+  function crearSeccion() {
+    var entrega = document.getElementById("sager-delivery-section");
+    if (!entrega || document.getElementById("sager-coupon-section")) return false;
+
+    var section = document.createElement("section");
+    section.id = "sager-coupon-section";
+    section.className = "sager-form-card";
+
+    var title = document.createElement("h2");
+    title.textContent = "Código promocional";
+
+    var description = document.createElement("p");
+    description.textContent = "Si tienes un cupón, ingrésalo para aplicar el descuento a los productos de tu pedido.";
+
+    var row = document.createElement("div");
+    row.className = "sager-coupon-row";
+    row.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;align-items:center";
+
+    var input = document.createElement("input");
+    input.id = "sager-coupon-code";
+    input.type = "text";
+    input.autocomplete = "off";
+    input.maxLength = 32;
+    input.placeholder = "Ingresa tu código";
+    input.setAttribute("aria-label", "Código promocional");
+    input.style.cssText = "flex:1;min-width:190px;padding:12px;border:1px solid #ccc;border-radius:5px;text-transform:uppercase";
+
+    var button = document.createElement("button");
+    button.id = "sager-apply-coupon";
+    button.type = "button";
+    button.textContent = "Aplicar cupón";
+    button.disabled = true;
+    button.style.cssText = "padding:12px 18px;border:0;border-radius:5px;background:#111;color:#fff;font-weight:600;cursor:pointer";
+
+    var status = document.createElement("p");
+    status.id = "sager-coupon-status";
+    status.setAttribute("aria-live", "polite");
+    status.style.cssText = "margin:12px 0 0;color:#555";
+
+    row.append(input, button);
+    var creatorTitle = document.createElement("h3");
+    creatorTitle.textContent = "Código de creador (opcional)";
+    creatorTitle.style.cssText = "margin:20px 0 6px;font-size:1rem";
+
+    var creatorDescription = document.createElement("p");
+    creatorDescription.textContent = "Si llegaste por recomendación de un creador, ingresa su código. No cambia el precio de tu pedido.";
+    creatorDescription.style.cssText = "margin:0 0 8px";
+
+    var creatorInput = document.createElement("input");
+    creatorInput.id = "sager-creator-code";
+    creatorInput.type = "text";
+    creatorInput.autocomplete = "off";
+    creatorInput.maxLength = 32;
+    creatorInput.placeholder = "Código de creador";
+    creatorInput.setAttribute("aria-label", "Código de creador");
+    creatorInput.style.cssText = "box-sizing:border-box;width:100%;max-width:420px;padding:12px;border:1px solid #ccc;border-radius:5px;text-transform:uppercase";
+
+    var creatorStatus = document.createElement("p");
+    creatorStatus.id = "sager-creator-status";
+    creatorStatus.setAttribute("aria-live", "polite");
+    creatorStatus.style.cssText = "margin:8px 0 0;color:#555";
+
+    section.append(title, description, row, status, creatorTitle, creatorDescription, creatorInput, creatorStatus);
+    entrega.insertAdjacentElement("beforebegin", section);
+
+    creatorInput.addEventListener("input", function () {
+      var value = creatorInput.value.trim().toUpperCase();
+      window.sagerCodigoCreador = value;
+      creatorStatus.textContent = value
+        ? "El código se verificará al registrar el pedido."
+        : "";
+      creatorStatus.style.color = "#555";
+    });
+
+    input.addEventListener("input", function () {
+      limpiarAplicacion();
+      status.textContent = "";
+    });
+
+    button.addEventListener("click", function () {
+      var codigo = input.value.trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{3,32}$/.test(codigo)) {
+        limpiarAplicacion();
+        status.style.color = "#b3261e";
+        status.textContent = "Ingresa un código válido.";
+        return;
+      }
+
+      if (!configuracionLista) {
+        status.style.color = "#b3261e";
+        status.textContent = "No se pudo cargar la configuración de promociones. Inténtalo más tarde.";
+        return;
+      }
+
+      var coincidencias = cupones.filter(function (item) {
+        return item && String(item.codigo || "").trim().toUpperCase() === codigo;
+      });
+
+      if (coincidencias.length !== 1) {
+        limpiarAplicacion();
+        status.style.color = "#b3261e";
+        status.textContent = "El cupón no existe o no está disponible.";
+        return;
+      }
+
+      try {
+        var coupon = coincidencias[0];
+        var subtotal = Number(window.sagerSubtotalPedido || 0);
+        var now = Date.now();
+
+        if (coupon.activo !== true) throw new Error("Este cupón no está activo.");
+        if (coupon.fechaInicio && (!Number.isFinite(new Date(coupon.fechaInicio).getTime()) || now < new Date(coupon.fechaInicio).getTime())) throw new Error("Este cupón todavía no está vigente.");
+        if (coupon.fechaFin && (!Number.isFinite(new Date(coupon.fechaFin).getTime()) || now > new Date(coupon.fechaFin).getTime())) throw new Error("Este cupón ya expiró.");
+        if (subtotal < Number(coupon.subtotalMinimo || 0)) throw new Error("Tu pedido no alcanza el subtotal mínimo para este cupón.");
+
+        var descuento = coupon.tipo === "porcentaje"
+          ? Math.round(subtotal * 100 * Number(coupon.valor) / 100) / 100
+          : coupon.tipo === "fijo"
+          ? Math.round(Number(coupon.valor) * 100) / 100
+          : 0;
+
+        if (coupon.descuentoMaximo !== undefined && coupon.descuentoMaximo !== null) {
+          descuento = Math.min(descuento, Number(coupon.descuentoMaximo));
+        }
+        descuento = Math.min(Math.round(descuento * 100) / 100, subtotal);
+
+        if (!Number.isFinite(descuento) || descuento <= 0) {
+          throw new Error("El descuento calculado no es válido.");
+        }
+
+        window.sagerCodigoCupon = codigo;
+        window.sagerDescuentoCupon = descuento;
+        window.sagerSubtotalNetoPedido = Math.round((subtotal - descuento) * 100) / 100;
+        document.dispatchEvent(new Event("sager:descuento-actualizado"));
+
+        status.style.color = "#18733b";
+        status.textContent = "Cupón aplicado. Ahorras " + dinero(descuento) + ". La disponibilidad final se confirma al registrar el pedido.";
+        input.disabled = true;
+        button.disabled = true;
+        button.textContent = "Cupón aplicado";
+      } catch (error) {
+        limpiarAplicacion();
+        status.style.color = "#b3261e";
+        status.textContent = error.message || "No se pudo aplicar el cupón.";
+      }
+    });
+    
+    return true;
+  }
+
+  function cargarConfiguracion() {
+    fetch(CONFIG_URL, { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then(function (config) {
+        if (!config || config.version !== 1 || !Array.isArray(config.coupons)) {
+          throw new Error("Formato de promociones inválido.");
+        }
+        cupones = config.coupons;
+        configuracionLista = true;
+        var button = document.getElementById("sager-apply-coupon");
+        if (button) button.disabled = false;
+      })
+      .catch(function (error) {
+        console.error("SAGER | No se pudo cargar la configuración de cupones.", error);
+        var status = document.getElementById("sager-coupon-status");
+        if (status) status.textContent = "Los cupones no están disponibles temporalmente.";
+      });
+  }
+
+  var intentos = 0;
+  function iniciar() {
+    if (crearSeccion()) {
+      cargarConfiguracion();
+      return;
+    }
+    intentos++;
+    if (intentos < 40) setTimeout(iniciar, 250);
+  }
+  iniciar();
+
+})();
+
+
+// ==========================================
+// 7. MÉTODOS DE PAGO
 // ==========================================
 
 (function () {
@@ -1262,8 +1482,18 @@ function actualizarResumenTotal(costoEnvio) {
         <div id="sager-products-bottom"></div>
 
         <div class="sager-summary-line">
-          <span>Subtotal</span>
+          <span>Subtotal de productos</span>
           <strong id="sager-subtotal-bottom">Por confirmar</strong>
+        </div>
+
+        <div class="sager-summary-line" id="sager-discount-row" hidden>
+          <span>Descuento promocional</span>
+          <strong id="sager-discount-bottom">-$0,00</strong>
+        </div>
+
+        <div class="sager-summary-line">
+          <span>Subtotal neto</span>
+          <strong id="sager-net-subtotal-bottom">Por confirmar</strong>
         </div>
 
         <div class="sager-summary-line">
@@ -1297,6 +1527,9 @@ function actualizarResumenTotal(costoEnvio) {
     function actualizarResumenInferior() {
       const contenedor = resumenInferior.querySelector("#sager-products-bottom");
       const subtotalElemento = resumenInferior.querySelector("#sager-subtotal-bottom");
+      const descuentoFila = resumenInferior.querySelector("#sager-discount-row");
+      const descuentoElemento = resumenInferior.querySelector("#sager-discount-bottom");
+      const subtotalNetoElemento = resumenInferior.querySelector("#sager-net-subtotal-bottom");
       const envioElemento = resumenInferior.querySelector("#sager-shipping-cost-bottom");
       const recargoFila = resumenInferior.querySelector("#sager-payphone-fee-row");
       const recargoElemento = resumenInferior.querySelector("#sager-payphone-fee");
@@ -1310,8 +1543,12 @@ const subtotalDisponible =
 const subtotal = subtotalDisponible
   ? Number(window.sagerSubtotalPedido)
   : null;
+      const descuento = Number(window.sagerDescuentoCupon || 0);
+      const subtotalNeto = subtotalDisponible
+        ? Number(window.sagerSubtotalNetoPedido ?? subtotal)
+        : null;
 
-const costoEnvio = window.sagerCostoEnvio;
+      const costoEnvio = window.sagerCostoEnvio;
 const totalBase = window.sagerTotalPedido;
 
       const formato = new Intl.NumberFormat("es-EC", {
@@ -1374,8 +1611,13 @@ const totalBase = window.sagerTotalPedido;
       });
 
       subtotalElemento.textContent = subtotalDisponible
-  ? formato.format(subtotal)
-  : "Por confirmar";
+        ? formato.format(subtotal)
+        : "Por confirmar";
+      descuentoFila.hidden = !(descuento > 0);
+      descuentoElemento.textContent = "-" + formato.format(descuento);
+      subtotalNetoElemento.textContent = subtotalDisponible
+        ? formato.format(subtotalNeto)
+        : "Por confirmar";
 
       envioElemento.textContent =
         costoEnvio === null || costoEnvio === undefined
@@ -1421,6 +1663,11 @@ const totalBase = window.sagerTotalPedido;
 
     document.addEventListener(
       "sager:total-actualizado",
+      actualizarResumenInferior
+    );
+
+    document.addEventListener(
+      "sager:descuento-actualizado",
       actualizarResumenInferior
     );
 
@@ -1760,6 +2007,10 @@ const totalBase = window.sagerTotalPedido;
         }
 
         const subtotal = Number(window.sagerSubtotalPedido);
+        const descuentoCupon = Number(window.sagerDescuentoCupon || 0);
+        const subtotalNeto = Number(window.sagerSubtotalNetoPedido ?? subtotal);
+        const codigoCupon = String(window.sagerCodigoCupon || "");
+        const codigoCreador = String(window.sagerCodigoCreador || "");
         const costoEnvio = Number(window.sagerCostoEnvio);
         const totalBase = Number(window.sagerTotalPedido);
 
@@ -1768,8 +2019,11 @@ const totalBase = window.sagerTotalPedido;
           !Number.isFinite(costoEnvio) ||
           !Number.isFinite(totalBase) ||
           subtotal < 0 ||
+          descuentoCupon < 0 ||
+          subtotalNeto < 0 ||
+          Math.round((subtotal - descuentoCupon) * 100) !== Math.round(subtotalNeto * 100) ||
           costoEnvio < 0 ||
-          Math.round((subtotal + costoEnvio) * 100) !==
+          Math.round((subtotalNeto + costoEnvio) * 100) !==
             Math.round(totalBase * 100)
         ) {
           throw Error(
@@ -1891,6 +2145,10 @@ const totalBase = window.sagerTotalPedido;
           fechaNacimiento: val("sager-birthdate"),
           productos,
           subtotal,
+          codigoCupon,
+          codigoCreador,
+          descuentoCupon,
+          subtotalNeto,
           costoEnvio,
           totalBase,
           recargoPayphone,
