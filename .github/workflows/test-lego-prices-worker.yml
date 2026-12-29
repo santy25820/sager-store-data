@@ -1,0 +1,29 @@
+name: Test LEGO Prices Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/lego-prices-worker
+    paths:
+      - "workers/lego-prices/**"
+      - ".github/workflows/test-lego-prices-worker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/lego-prices
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run parser tests
+        run: npm test
