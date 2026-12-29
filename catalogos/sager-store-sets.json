@@ -130,12 +130,13 @@
       "productos/page/4-7 (intento de acceso; no recuperadas 2026-12-28)",
       "lego-ideas (revisión de listado actualizado 2026-12-28)",
       "productos/page/2 (revisión de listado actualizado 2026-12-28)",
-      "lego-speed-champions (revisión de listado actualizado 2026-12-28)"
+      "lego-speed-champions (revisión de listado actualizado 2026-12-28)",
+      "lego-speed-champions (auditoría completa adicional 2026-12-28)"
     ],
-    "last_batch_note": "Revisión del listado actualizado de LEGO Ideas: se incorporaron 10 números que no estaban en el catálogo (21376, 21367, 21354, 21370, 21366, 21349, 21361, 21362, 21365 y 21372). Se contrastó también la página 2 del catálogo general y Speed Champions; sus candidatos visibles ya estaban registrados.",
+    "last_batch_note": "Auditoría adicional del listado actualizado de LEGO Speed Champions: se incorporaron 4 sets ausentes (77263, 77252, 77254 y 77260). Los cuatro cuentan con fichas individuales localizadas y verificadas. Los demás números visibles ya estaban registrados.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 10,
-    "total_products": 705
+    "last_batch_added": 4,
+    "total_products": 709
   },
   "products": [
     {
@@ -8519,6 +8520,54 @@
       "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
       "publication_status": "listed_in_catalog",
       "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77263",
+      "name": "BMW M3 (E30)",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/77263-bmw-m3-e30-1298p/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77252",
+      "name": "Coche de Carreras del Equipo APXGP de F1: La Película",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/77252-coche-de-carreras-del-equipo-apxgp-de-f1-la-pelicula-15g2y/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77254",
+      "name": "Coche Deportivo Ferrari SF90 XX Stradale",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/77254-coche-deportivo-ferrari-sf90-xx-stradale-15ojt/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77260",
+      "name": "The Fast and The Furious Toyota Supra MK4",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/77260-the-fast-and-the-furious-toyota-supra-mk4/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
     }
   ],
