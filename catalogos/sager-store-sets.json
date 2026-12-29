@@ -89,12 +89,15 @@
       "lego-braille-bricks",
       "cutelings-1272t",
       "lego-icons/page/2",
-      "productos (revisión de destacados)"
+      "productos (revisión de destacados)",
+      "productos/page/2",
+      "productos/page/3 (primeros productos)",
+      "lego-icons/page/2 (revisión adicional)"
     ],
     "last_batch_note": "Se revisaron 14 categorías adicionales. Se incorporaron 51 números nuevos tras comparar con el catálogo previo; se omitieron duplicados y productos claramente identificados como libros, llaveros, mochilas, etiquetas o videojuegos físicos. Creator 3 en 1 y Horizon no quedaron confirmados en esta ronda.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 4,
-    "total_products": 605
+    "last_batch_added": 8,
+    "total_products": 613
   },
   "products": [
     {
@@ -7279,6 +7282,102 @@
       "publication_status": "listed_in_category",
       "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "41843",
+      "name": "Árbol de Navidad Familiar",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11388",
+      "name": "Barrio Veneciano",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11387",
+      "name": "Casa Navideña",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11394",
+      "name": "Cachorro de Bulldog Francés",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "11380",
+      "name": "Bici de Carretera",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10358",
+      "name": "Transformers: Soundwave",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10361",
+      "name": "Tren Holiday Express",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10295",
+      "name": "Porsche 911",
+      "product_type": "LEGO set",
+      "theme": "Icons",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-icons/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/page/2/",
+      "publication_status": "listed_in_category",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
     }
   ],
   "excluded_from_this_file": [
@@ -7288,5 +7387,5 @@
     "exhibidores",
     "accesorios no correspondientes a sets LEGO"
   ],
-  "notes": "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.,product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.,Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.,Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.,Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.,Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual.,Se añadieron referencias nuevas de las categorías Star Wars y Harry Potter, excluyendo llaveros y accesorios; números duplicados con el catálogo previo fueron omitidos.,Ronda adicional del 2026-12-28: se incorporaron productos nuevos encontrados en listados de Gabby, Nike, Monkie Kid, El Señor de los Anillos, Education, Looney Tunes, Merlina, Shrek, SERIOUS PLAY, Stranger Things, Wicked y Seasons. Las fichas individuales no se recuperaron para todos; por ello product_url permanece null y verification_status indica verificación por listado de categoría.\nRevisión 2026-12-28: se incorporaron productos encontrados en listados de categorías; los registros con product_url null están confirmados en categoría, no en ficha individual. Se excluyeron mochilas, llaveros, hubs/componentes Powered Up, libros y accesorios no considerados sets.\nRevisión 2026-12-28: revisadas las categorías El Señor de los Anillos, Peppa Pig, Dreamzzz y Powered UP. Se añadieron únicamente sets listados en las dos primeras; se excluyeron motores, hubs, controles, luces, baterías y World Builder por no ser sets LEGO identificados.\nRevisión complementaria 2026-12-28: añadidos productos de las categorías Creator 3 en 1, Braille y Cutelings, incluidos sets de construcción de personajes Cutelings. El catálogo contiene productos de preventa si aparecen publicados como sets LEGO.\nRevisión 2026-12-28: se revisaron página 2 de Icons y productos destacados del catálogo general. Se incorporaron únicamente números no existentes previamente; los registros están confirmados en listados de la tienda, no todos con ficha individual."
+  "notes": "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.,product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.,Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.,Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.,Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.,Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual.,Se añadieron referencias nuevas de las categorías Star Wars y Harry Potter, excluyendo llaveros y accesorios; números duplicados con el catálogo previo fueron omitidos.,Ronda adicional del 2026-12-28: se incorporaron productos nuevos encontrados en listados de Gabby, Nike, Monkie Kid, El Señor de los Anillos, Education, Looney Tunes, Merlina, Shrek, SERIOUS PLAY, Stranger Things, Wicked y Seasons. Las fichas individuales no se recuperaron para todos; por ello product_url permanece null y verification_status indica verificación por listado de categoría.\nRevisión 2026-12-28: se incorporaron productos encontrados en listados de categorías; los registros con product_url null están confirmados en categoría, no en ficha individual. Se excluyeron mochilas, llaveros, hubs/componentes Powered Up, libros y accesorios no considerados sets.\nRevisión 2026-12-28: revisadas las categorías El Señor de los Anillos, Peppa Pig, Dreamzzz y Powered UP. Se añadieron únicamente sets listados en las dos primeras; se excluyeron motores, hubs, controles, luces, baterías y World Builder por no ser sets LEGO identificados.\nRevisión complementaria 2026-12-28: añadidos productos de las categorías Creator 3 en 1, Braille y Cutelings, incluidos sets de construcción de personajes Cutelings. El catálogo contiene productos de preventa si aparecen publicados como sets LEGO.\nRevisión 2026-12-28: se revisaron página 2 de Icons y productos destacados del catálogo general. Se incorporaron únicamente números no existentes previamente; los registros están confirmados en listados de la tienda, no todos con ficha individual.\nRevisión de catálogo general 2026-12-28: se incorporaron productos nuevos visibles en las páginas 2 y 3 del listado general y en la página 2 de Icons. Los enlaces individuales no se recuperaron para todos; la fuente registrada es el listado público."
 }
