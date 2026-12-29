@@ -1,0 +1,6 @@
+name = "sager-lego-prices"
+main = "index.mjs"
+compatibility_date = "2026-12-28"
+
+[vars]
+SERVICE_VERSION = "1"
