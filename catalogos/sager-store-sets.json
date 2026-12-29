@@ -144,12 +144,18 @@
       "lego-bluey (revisión completa de listado 2026-12-28)",
       "lego-fortnite (revisión de listado 2026-12-28)",
       "lego-senor-de-los-anillos (revisión completa de listado 2026-12-28)",
-      "lego-kpop-demon-hunters (revisión de listado 2026-12-28)"
+      "lego-kpop-demon-hunters (revisión de listado 2026-12-28)",
+      "lego-marvel (revisión listado actualizado 2026-12-28)",
+      "lego-star-wars (revisión listado actualizado 2026-12-28)",
+      "lego-star-wars/page/2 (revisión listado actualizado 2026-12-28)",
+      "lego-technic (revisión listado actualizado 2026-12-28)",
+      "lego-technic/page/2 (revisión listado actualizado 2026-12-28)",
+      "minifiguras-lego (revisión listado actualizado 2026-12-28)"
     ],
-    "last_batch_note": "Auditoría cruzada de One Piece, Pokémon, Bluey, Fortnite, El Señor de los Anillos y K-pop Demon Hunters: todos los números visibles ya estaban registrados. Se mejoraron tres registros existentes (10367, 11373 y 40995) incorporando sus fichas individuales verificadas.",
+    "last_batch_note": "Auditoría de Marvel, Star Wars, Technic y Minifiguras. Se añadieron dos sets Technic ausentes (42172 y 42240), ambos con ficha individual verificada. Los demás sets de las listas consultadas ya estaban registrados; el llavero 854317 se excluyó por ser accesorio, no set.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 0,
-    "total_products": 715
+    "last_batch_added": 2,
+    "total_products": 717
   },
   "products": [
     {
@@ -8651,6 +8657,30 @@
       "product_url": "https://sagerstore.mitiendanube.com/productos/10349-plantas-felices-110ej/",
       "catalog_page": "https://sagerstore.mitiendanube.com/lego-botanicals/",
       "source_url": "https://sagerstore.mitiendanube.com/productos/10349-plantas-felices-110ej/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42172",
+      "name": "McLaren P1",
+      "product_type": "LEGO set",
+      "theme": "Technic",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/42172-mclaren-p1-ws7in/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-technic/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/42172-mclaren-p1-ws7in/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "42240",
+      "name": "Coche de F1 Aston Martin Aramco AMR25",
+      "product_type": "LEGO set",
+      "theme": "Technic",
+      "product_url": "https://sagerstore.mitiendanube.com/productos/42240-coche-de-f1-aston-martin-aramco-amr25-1qbtl/",
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-technic/",
+      "source_url": "https://sagerstore.mitiendanube.com/productos/42240-coche-de-f1-aston-martin-aramco-amr25-1qbtl/",
       "publication_status": "listed_in_catalog",
       "verification_status": "verified_individual_product_page",
       "last_checked": "2026-12-28"
