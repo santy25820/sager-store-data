@@ -112,12 +112,17 @@
       "lego-harry-potter/page/2 (revisión ampliada)",
       "lego-minecraft/page/2 (revisión ampliada)",
       "lego-icons/page/2 (revisión ampliada adicional)",
-      "lego-architecture (revisión completa 2026-12-28)"
+      "lego-architecture (revisión completa 2026-12-28)",
+      "lego-ideas (revisión ampliada 2026-12-28)",
+      "lego-speed-champions (revisión ampliada 2026-12-28)",
+      "lego-jurassic-world (revisión cruzada 2026-12-28)",
+      "lego-animal-crossing (revisión cruzada 2026-12-28)",
+      "lego-super-mario (revisión cruzada 2026-12-28)"
     ],
-    "last_batch_note": "Se revisó el listado completo de LEGO Architecture. Los 10 sets mostrados en la categoría ya estaban registrados; no se incorporaron registros nuevos.",
+    "last_batch_note": "Revisión ampliada de Ideas, Speed Champions, Jurassic World, Animal Crossing y Super Mario. Se añadieron 8 sets de Ideas y 7 de Speed Champions; las otras categorías revisadas no aportaron números nuevos. Los 15 nuevos están confirmados en listados de categoría; product_url queda null cuando no se recuperó la ficha individual.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 3,
-    "total_products": 674
+    "last_batch_added": 15,
+    "total_products": 689
   },
   "products": [
     {
@@ -8130,6 +8135,186 @@
       "publication_status": "listed_in_catalog",
       "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21363",
+      "name": "Los Goonies",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21330",
+      "name": "Home Alone",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21359",
+      "name": "Riviera Italiana",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21358",
+      "name": "Máquina Expendedora de Minifiguras",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21373",
+      "name": "Downton Abbey",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21368",
+      "name": "Peanuts: La Caseta de Snoopy",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21371",
+      "name": "Wallace & Gromit",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "21369",
+      "name": "The X-Files",
+      "product_type": "LEGO set",
+      "theme": "Ideas",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-ideas/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77239",
+      "name": "Superdeportivo Porsche 911 GT3 RS",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77253",
+      "name": "Coche Hiperdeportivo Bugatti Vision GT",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77237",
+      "name": "Dodge Challenger SRT Hellcat",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77257",
+      "name": "McLaren W1",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77241",
+      "name": "Honda S2000",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77262",
+      "name": "Ford Mustang Hoonicorn V1",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "77258",
+      "name": "Coche de Carreras F1 ACADEMY",
+      "product_type": "LEGO set",
+      "theme": "Speed Champions",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-speed-champions/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
     }
   ],
   "excluded_from_this_file": [
@@ -8139,5 +8324,5 @@
     "exhibidores",
     "accesorios no correspondientes a sets LEGO"
   ],
-  "notes": "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.,product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.,Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.,Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.,Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.,Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual.,Se añadieron referencias nuevas de las categorías Star Wars y Harry Potter, excluyendo llaveros y accesorios; números duplicados con el catálogo previo fueron omitidos.,Ronda adicional del 2026-12-28: se incorporaron productos nuevos encontrados en listados de Gabby, Nike, Monkie Kid, El Señor de los Anillos, Education, Looney Tunes, Merlina, Shrek, SERIOUS PLAY, Stranger Things, Wicked y Seasons. Las fichas individuales no se recuperaron para todos; por ello product_url permanece null y verification_status indica verificación por listado de categoría.\nRevisión 2026-12-28: se incorporaron productos encontrados en listados de categorías; los registros con product_url null están confirmados en categoría, no en ficha individual. Se excluyeron mochilas, llaveros, hubs/componentes Powered Up, libros y accesorios no considerados sets.\nRevisión 2026-12-28: revisadas las categorías El Señor de los Anillos, Peppa Pig, Dreamzzz y Powered UP. Se añadieron únicamente sets listados en las dos primeras; se excluyeron motores, hubs, controles, luces, baterías y World Builder por no ser sets LEGO identificados.\nRevisión complementaria 2026-12-28: añadidos productos de las categorías Creator 3 en 1, Braille y Cutelings, incluidos sets de construcción de personajes Cutelings. El catálogo contiene productos de preventa si aparecen publicados como sets LEGO.\nRevisión 2026-12-28: se revisaron página 2 de Icons y productos destacados del catálogo general. Se incorporaron únicamente números no existentes previamente; los registros están confirmados en listados de la tienda, no todos con ficha individual.\nRevisión de catálogo general 2026-12-28: se incorporaron productos nuevos visibles en las páginas 2 y 3 del listado general y en la página 2 de Icons. Los enlaces individuales no se recuperaron para todos; la fuente registrada es el listado público.\nRevisión ampliada 2026-12-28: se extrajeron sets nuevos de páginas 2 y 3 del catálogo general y páginas 2 de City, DUPLO, Friends y Ninjago. Se conservaron como verificados por listado; se excluyeron llaveros con linterna.\nRevisión 2026-12-28: añadidos sets nuevos de BrickHeadz, Disney, Sonic y Batman/DC hallados en listados de categoría. Se excluyeron llaveros, libros y videojuegos físicos.\nRevisión 2026-12-28 de LEGO Marvel página 2: añadidos 8 sets encontrados en el listado de categoría. Se conserva product_url:null porque no se verificó la URL individual de cada ficha.\nAuditoría cruzada 2026-12-28: revisión de páginas generales 1, 2 y 3 del catálogo; se añadieron 71883 y 42711 que faltaban. Las páginas 2 y 3 indican un paginador total de 39 páginas, por lo que la revisión global continúa."
+  "notes": "Los nombres y números de este primer lote se extrajeron de las páginas públicas de catálogo consultadas el 2026-12-28.,product_url queda null cuando la URL individual no fue recuperada; no inventar enlaces.,Los registros antiguos provisionales del Excel no se importaron automáticamente porque deben reconciliarse contra el catálogo actual.,Se añadieron productos destacados/novedades de la página de inicio y cuatro fichas individuales confirmadas. No se asumió que la paginación total sea 44 o 39 porque la tienda mostró valores distintos en distintas capturas.,Se incorporaron 24 referencias nuevas visibles en el índice público actual del catálogo: Minecraft, Technic y Speed Champions. La página /productos/page/4/ no fue accesible en la consulta, por lo que no se añadieron datos inferidos para ella.,Se añadieron referencias nuevas de categorías NINJAGO, Technic, City y Star Wars. Se conservaron solo números nuevos; los ya presentes se omitieron. Las URLs de categorías se guardan como fuente, no como enlace individual.,Se añadieron referencias nuevas de las categorías Star Wars y Harry Potter, excluyendo llaveros y accesorios; números duplicados con el catálogo previo fueron omitidos.,Ronda adicional del 2026-12-28: se incorporaron productos nuevos encontrados en listados de Gabby, Nike, Monkie Kid, El Señor de los Anillos, Education, Looney Tunes, Merlina, Shrek, SERIOUS PLAY, Stranger Things, Wicked y Seasons. Las fichas individuales no se recuperaron para todos; por ello product_url permanece null y verification_status indica verificación por listado de categoría.\nRevisión 2026-12-28: se incorporaron productos encontrados en listados de categorías; los registros con product_url null están confirmados en categoría, no en ficha individual. Se excluyeron mochilas, llaveros, hubs/componentes Powered Up, libros y accesorios no considerados sets.\nRevisión 2026-12-28: revisadas las categorías El Señor de los Anillos, Peppa Pig, Dreamzzz y Powered UP. Se añadieron únicamente sets listados en las dos primeras; se excluyeron motores, hubs, controles, luces, baterías y World Builder por no ser sets LEGO identificados.\nRevisión complementaria 2026-12-28: añadidos productos de las categorías Creator 3 en 1, Braille y Cutelings, incluidos sets de construcción de personajes Cutelings. El catálogo contiene productos de preventa si aparecen publicados como sets LEGO.\nRevisión 2026-12-28: se revisaron página 2 de Icons y productos destacados del catálogo general. Se incorporaron únicamente números no existentes previamente; los registros están confirmados en listados de la tienda, no todos con ficha individual.\nRevisión de catálogo general 2026-12-28: se incorporaron productos nuevos visibles en las páginas 2 y 3 del listado general y en la página 2 de Icons. Los enlaces individuales no se recuperaron para todos; la fuente registrada es el listado público.\nRevisión ampliada 2026-12-28: se extrajeron sets nuevos de páginas 2 y 3 del catálogo general y páginas 2 de City, DUPLO, Friends y Ninjago. Se conservaron como verificados por listado; se excluyeron llaveros con linterna.\nRevisión 2026-12-28: añadidos sets nuevos de BrickHeadz, Disney, Sonic y Batman/DC hallados en listados de categoría. Se excluyeron llaveros, libros y videojuegos físicos.\nRevisión 2026-12-28 de LEGO Marvel página 2: añadidos 8 sets encontrados en el listado de categoría. Se conserva product_url:null porque no se verificó la URL individual de cada ficha.\nAuditoría cruzada 2026-12-28: revisión de páginas generales 1, 2 y 3 del catálogo; se añadieron 71883 y 42711 que faltaban. Las páginas 2 y 3 indican un paginador total de 39 páginas, por lo que la revisión global continúa.\nRevisión ampliada 2026-12-28: se añadieron 15 sets nuevos de las categorías LEGO Ideas y Speed Champions, confirmados en listados públicos. Se revisaron también Jurassic World, Animal Crossing y Super Mario; los candidatos visibles ya estaban registrados. No se inventaron URLs individuales."
 }
