@@ -1175,7 +1175,7 @@ function actualizarResumenTotal(costoEnvio) {
 
     row.append(input, button);
     section.append(title, description, row, status);
-    entrega.insertAdjacentElement("afterend", section);
+    entrega.insertAdjacentElement("beforebegin", section);
 
     input.addEventListener("input", function () {
       limpiarAplicacion();
