@@ -1114,7 +1114,7 @@ function actualizarResumenTotal(costoEnvio) {
 (function () {
   "use strict";
 
-  if (window.location.pathname.replace(/\\/+$/, "") !== "/finalizar-pedido") return;
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") return;
 
   var CONFIG_URL = "https://raw.githubusercontent.com/santy25820/sager-store-data/main/promociones/cupones.json";
   var cupones = [];
@@ -1208,40 +1208,46 @@ function actualizarResumenTotal(costoEnvio) {
         return;
       }
 
-      var coupon = coincidencias[0];
-      var subtotal = Number(window.sagerSubtotalPedido || 0);
-      var now = Date.now();
+      try {
+        var coupon = coincidencias[0];
+        var subtotal = Number(window.sagerSubtotalPedido || 0);
+        var now = Date.now();
 
-      if (coupon.activo !== true) throw new Error("Este cupón no está activo.");
-      if (coupon.fechaInicio && now < new Date(coupon.fechaInicio).getTime()) throw new Error("Este cupón todavía no está vigente.");
-      if (coupon.fechaFin && now > new Date(coupon.fechaFin).getTime()) throw new Error("Este cupón ya expiró.");
-      if (subtotal < Number(coupon.subtotalMinimo || 0)) throw new Error("Tu pedido no alcanza el subtotal mínimo para este cupón.");
+        if (coupon.activo !== true) throw new Error("Este cupón no está activo.");
+        if (coupon.fechaInicio && (!Number.isFinite(new Date(coupon.fechaInicio).getTime()) || now < new Date(coupon.fechaInicio).getTime())) throw new Error("Este cupón todavía no está vigente.");
+        if (coupon.fechaFin && (!Number.isFinite(new Date(coupon.fechaFin).getTime()) || now > new Date(coupon.fechaFin).getTime())) throw new Error("Este cupón ya expiró.");
+        if (subtotal < Number(coupon.subtotalMinimo || 0)) throw new Error("Tu pedido no alcanza el subtotal mínimo para este cupón.");
 
-      var descuento = coupon.tipo === "porcentaje"
-        ? Math.round(subtotal * 100 * Number(coupon.valor) / 100) / 100
-        : coupon.tipo === "fijo"
-        ? Math.round(Number(coupon.valor) * 100) / 100
-        : 0;
+        var descuento = coupon.tipo === "porcentaje"
+          ? Math.round(subtotal * 100 * Number(coupon.valor) / 100) / 100
+          : coupon.tipo === "fijo"
+          ? Math.round(Number(coupon.valor) * 100) / 100
+          : 0;
 
-      if (coupon.descuentoMaximo !== undefined && coupon.descuentoMaximo !== null) {
-        descuento = Math.min(descuento, Number(coupon.descuentoMaximo));
+        if (coupon.descuentoMaximo !== undefined && coupon.descuentoMaximo !== null) {
+          descuento = Math.min(descuento, Number(coupon.descuentoMaximo));
+        }
+        descuento = Math.min(Math.round(descuento * 100) / 100, subtotal);
+
+        if (!Number.isFinite(descuento) || descuento <= 0) {
+          throw new Error("El descuento calculado no es válido.");
+        }
+
+        window.sagerCodigoCupon = codigo;
+        window.sagerDescuentoCupon = descuento;
+        window.sagerSubtotalNetoPedido = Math.round((subtotal - descuento) * 100) / 100;
+        document.dispatchEvent(new Event("sager:descuento-actualizado"));
+
+        status.style.color = "#18733b";
+        status.textContent = "Cupón aplicado. Ahorras " + dinero(descuento) + ". La disponibilidad final se confirma al registrar el pedido.";
+        input.disabled = true;
+        button.disabled = true;
+        button.textContent = "Cupón aplicado";
+      } catch (error) {
+        limpiarAplicacion();
+        status.style.color = "#b3261e";
+        status.textContent = error.message || "No se pudo aplicar el cupón.";
       }
-      descuento = Math.min(Math.round(descuento * 100) / 100, subtotal);
-
-      if (!Number.isFinite(descuento) || descuento <= 0) {
-        throw new Error("El descuento calculado no es válido.");
-      }
-
-      window.sagerCodigoCupon = codigo;
-      window.sagerDescuentoCupon = descuento;
-      window.sagerSubtotalNetoPedido = Math.round((subtotal - descuento) * 100) / 100;
-      document.dispatchEvent(new Event("sager:descuento-actualizado"));
-
-      status.style.color = "#18733b";
-      status.textContent = "Cupón aplicado. Ahorras " + dinero(descuento) + ". La disponibilidad final se confirma al registrar el pedido.";
-      input.disabled = true;
-      button.disabled = true;
-      button.textContent = "Cupón aplicado";
     });
     
     return true;
