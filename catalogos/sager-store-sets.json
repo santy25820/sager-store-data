@@ -153,12 +153,13 @@
       "minifiguras-lego (revisión listado actualizado 2026-12-28)",
       "peluches-lego (revisión 2026-12-28; tres productos confirmados como peluches y excluidos)",
       "productos/page/2 (revisión actualizada 2026-12-28; candidatos cotejados sin nuevos registros)",
-      "productos/page/3 (revisión actualizada 2026-12-28; candidatos cotejados sin nuevos registros)"
+      "productos/page/3 (revisión actualizada 2026-12-28; candidatos cotejados sin nuevos registros)",
+      "lego-duplo/page/2 (auditoría actualizada 2026-12-28; cuatro sets añadidos)"
     ],
-    "last_batch_note": "Auditoría complementaria de productos/page/2 y productos/page/3: todos los números de set visibles en los resultados consultados ya estaban registrados. Se revisó Peluches: 5007494, 5008790 y 5008789 son peluches y quedan fuera del catálogo de sets. No se encontraron nuevos sets en esta ronda.",
+    "last_batch_note": "Se revisó nuevamente LEGO DUPLO página 2 y se encontraron cuatro sets ausentes: 10477, 10471, 10460 y 30712. Se añadieron con verificación de listado de categoría; no se inventaron URLs individuales. Otras referencias visibles ya estaban registradas.",
     "last_catalog_review": "2026-12-28",
-    "last_batch_added": 0,
-    "total_products": 717
+    "last_batch_added": 4,
+    "total_products": 721
   },
   "products": [
     {
@@ -8686,6 +8687,54 @@
       "source_url": "https://sagerstore.mitiendanube.com/productos/42240-coche-de-f1-aston-martin-aramco-amr25-1qbtl/",
       "publication_status": "listed_in_catalog",
       "verification_status": "verified_individual_product_page",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10477",
+      "name": "Simpáticas Mascotas Creativas 3 en 1",
+      "product_type": "LEGO set",
+      "theme": "DUPLO",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10471",
+      "name": "Moto de Policía Azul",
+      "product_type": "LEGO set",
+      "theme": "DUPLO",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "10460",
+      "name": "Base de Construcción Verde",
+      "product_type": "LEGO set",
+      "theme": "DUPLO",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
+      "last_checked": "2026-12-28"
+    },
+    {
+      "set_number": "30712",
+      "name": "Pastel de celebración",
+      "product_type": "LEGO set",
+      "theme": "DUPLO",
+      "product_url": null,
+      "catalog_page": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "source_url": "https://sagerstore.mitiendanube.com/lego-duplo/page/2/",
+      "publication_status": "listed_in_catalog",
+      "verification_status": "verified_category_listing",
       "last_checked": "2026-12-28"
     }
   ],
