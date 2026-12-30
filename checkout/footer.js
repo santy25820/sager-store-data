@@ -1173,13 +1173,20 @@ function actualizarResumenTotal(costoEnvio) {
         canton.value === "Latacunga" &&
         localidad.value === "Latacunga";
 
+      var esGalapagosDomicilio =
+        value === "domicilio" &&
+        provincia.value === "Galápagos";
+
       // Campos de domicilio
       domicilio.querySelectorAll("select, input").forEach(function (el) {
         el.required =
           value === "domicilio" &&
           el.id !== "sager-address-reference" &&
           el.id !== "sager-locality" &&
-          !(esLatacungaUrbana && el.id === "sager-home-carrier");
+          !(
+            (esLatacungaUrbana || esGalapagosDomicilio) &&
+            el.id === "sager-home-carrier"
+          );
       });
 
       // En Latacunga urbana no se necesita transportista nacional.
@@ -1187,10 +1194,15 @@ function actualizarResumenTotal(costoEnvio) {
       grupoTransportistaLocal.hidden = esLatacungaUrbana;
 
       // Campos de retiro en agencia
+      var esGalapagosAgencia =
+        value === "agencia" &&
+        provinciaAgencia.value === "Galápagos";
+
       agencia.querySelectorAll("select, input").forEach(function (el) {
         el.required =
           value === "agencia" &&
-          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(el.id);
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(el.id) &&
+          !(esGalapagosAgencia && el.id === "sager-carrier");
       });
 
       var costoEnvio = null;
@@ -1204,7 +1216,7 @@ function actualizarResumenTotal(costoEnvio) {
         precioValor.textContent = "$2,00";
 
       } else if (value === "domicilio" && provincia.value && canton.value) {
-        if (transportistaDomicilio.value) {
+        if (transportistaDomicilio.value || provincia.value === "Galápagos") {
           costoEnvio = obtenerTarifa(
             provincia.value,
             canton.value,
@@ -1222,7 +1234,7 @@ function actualizarResumenTotal(costoEnvio) {
         }
 
       } else if (value === "agencia" && provinciaAgencia.value && cantonAgencia.value) {
-        if (transportista.value) {
+        if (transportista.value || provinciaAgencia.value === "Galápagos") {
           costoEnvio = obtenerTarifa(
             provinciaAgencia.value,
             cantonAgencia.value,
