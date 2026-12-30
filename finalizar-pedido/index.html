@@ -28,6 +28,20 @@
 #sager-coupon-discount-line strong,#sager-coupon-discount-bottom strong{color:#167044}
 @media(max-width:600px){.sager-promo-grid{grid-template-columns:1fr}.sager-promo-entry button{padding:0 12px}}
 </style>
+
+<style>
+.sager-test-quantity-panel{margin:14px 0;padding:14px;border:1px dashed #a87932;border-radius:8px;background:#201b13;color:#eee}
+.sager-test-quantity-panel h3{margin:0 0 8px;font-size:14px;color:#ffd28a}
+.sager-test-quantity-panel p{margin:0 0 12px;font-size:12px;color:#c8b99f}
+.sager-test-quantity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #494033}
+.sager-test-quantity-name{font-size:12px;line-height:1.4;flex:1}
+.sager-test-quantity-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sager-test-quantity-controls button{width:32px;height:32px;border:1px solid #9b742f;border-radius:6px;background:#33240e;color:#fff;font-size:18px;cursor:pointer}
+.sager-test-quantity-value{min-width:20px;text-align:center;font-weight:700}
+.sager-test-quantity-status{margin-top:10px!important;color:#ffd28a!important}
+@media(max-width:480px){.sager-test-quantity-row{align-items:flex-start;flex-direction:column}.sager-test-quantity-controls{align-self:flex-end}}
+</style>
+
 </head>
 <body>
 <section class="test-banner">
@@ -72,4 +86,114 @@ window.SAGER_TEST_PROMOTIONS = {
 };
 </script>
 <script src="../destinos.js"></script><script src="../checkout/footer.test.js"></script><script src="../checkout/promociones.test.js"></script>
+
+<script>
+(function () {
+  "use strict";
+  if (location.pathname.replace(/\\/+$/, "") !== "/finalizar-pedido") return;
+
+  function money(cents) {
+    return new Intl.NumberFormat("es-EC", {style:"currency",currency:"USD"}).format(cents / 100);
+  }
+
+  function installQuantityControls() {
+    var products = document.getElementById("sager-products");
+    var subtotalElement = document.getElementById("sager-subtotal");
+    var cart = window.LS && window.LS.cart;
+    if (!products || !subtotalElement || !cart || !Array.isArray(cart.items) ||
+        products.children.length !== cart.items.length ||
+        document.getElementById("sager-test-quantity-panel")) return false;
+
+    var panel = document.createElement("section");
+    panel.className = "sager-test-quantity-panel";
+    panel.id = "sager-test-quantity-panel";
+    var heading = document.createElement("h3");
+    heading.textContent = "Controles de cantidades — solo pruebas";
+    var note = document.createElement("p");
+    note.textContent = "Usa + y − para simular cambios en el carrito. El subtotal, descuento y envío se recalculan localmente; no se registra ningún pedido.";
+    panel.append(heading, note);
+
+    cart.items.forEach(function(item, index) {
+      var row = document.createElement("div");
+      row.className = "sager-test-quantity-row";
+      var name = document.createElement("span");
+      name.className = "sager-test-quantity-name";
+      name.textContent = item.name || ("Producto " + (index + 1));
+      var controls = document.createElement("div");
+      controls.className = "sager-test-quantity-controls";
+      var minus = document.createElement("button");
+      minus.type = "button";
+      minus.textContent = "−";
+      minus.setAttribute("aria-label", "Reducir cantidad de " + name.textContent);
+      var value = document.createElement("span");
+      value.className = "sager-test-quantity-value";
+      value.textContent = String(item.quantity);
+      value.id = "sager-test-quantity-" + index;
+      var plus = document.createElement("button");
+      plus.type = "button";
+      plus.textContent = "+";
+      plus.setAttribute("aria-label", "Aumentar cantidad de " + name.textContent);
+      minus.addEventListener("click", function() { changeQuantity(index, -1); });
+      plus.addEventListener("click", function() { changeQuantity(index, 1); });
+      controls.append(minus, value, plus);
+      row.append(name, controls);
+      panel.appendChild(row);
+    });
+
+    var status = document.createElement("p");
+    status.className = "sager-test-quantity-status";
+    status.id = "sager-test-quantity-status";
+    status.setAttribute("aria-live", "polite");
+    status.textContent = "Cantidades iniciales cargadas.";
+    panel.appendChild(status);
+    products.insertAdjacentElement("afterend", panel);
+    return true;
+  }
+
+  function changeQuantity(index, delta) {
+    var cart = window.LS && window.LS.cart;
+    if (!cart || !Array.isArray(cart.items) || !cart.items[index]) return;
+    var item = cart.items[index];
+    var next = Number(item.quantity) + delta;
+    if (!Number.isSafeInteger(next) || next < 1) return;
+    item.quantity = next;
+
+    var total = 0;
+    cart.items.forEach(function(product) {
+      var line = Number(product.unit_price) * Number(product.quantity);
+      if (!Number.isSafeInteger(line)) throw new Error("Importe de prueba fuera de rango seguro.");
+      total += line;
+    });
+    if (!Number.isSafeInteger(total)) throw new Error("Subtotal de prueba fuera de rango seguro.");
+    cart.subtotal = total;
+
+    var productRows = document.querySelectorAll("#sager-products > .sager-product");
+    var productRow = productRows[index];
+    if (productRow) {
+      var quantityLine = Array.from(productRow.querySelectorAll(".sager-product-detail"))
+        .find(function(node) { return node.textContent.trim().startsWith("Cantidad:"); });
+      if (quantityLine) quantityLine.textContent = "Cantidad: " + next;
+      var price = productRow.querySelector(".sager-product-price");
+      if (price) price.textContent = money(Number(item.unit_price) * next);
+    }
+
+    var subtotalElement = document.getElementById("sager-subtotal");
+    if (subtotalElement) subtotalElement.textContent = money(total);
+    window.sagerSubtotalPedido = total / 100;
+    var quantityElement = document.getElementById("sager-test-quantity-" + index);
+    if (quantityElement) quantityElement.textContent = String(next);
+    var status = document.getElementById("sager-test-quantity-status");
+    if (status) status.textContent = "Carrito actualizado. Nuevo subtotal: " + money(total) + ".";
+    document.dispatchEvent(new Event("sager:subtotal-actualizado"));
+  }
+
+  if (!installQuantityControls()) {
+    var observer = new MutationObserver(function() {
+      if (installQuantityControls()) observer.disconnect();
+    });
+    observer.observe(document.documentElement, {childList:true,subtree:true});
+  }
+})();
+</script>
+
 </body></html>
