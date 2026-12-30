@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sager Store | Prueba local del checkout</title>
+<link rel="stylesheet" href="../checkout/footer.css">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:24px 12px 48px;background:#111;color:#eee;font-family:Arial,sans-serif}
+.test-banner{max-width:760px;margin:0 auto 22px;padding:16px;border:1px solid #b7791f;border-radius:10px;background:#211b10}
+.test-banner strong{color:#ffd28a}.scenario-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.scenario-links a{display:inline-block;padding:9px 12px;border:1px solid #777;border-radius:7px;color:#fff;text-decoration:none;font-size:13px}
+.scenario-links a.active{border-color:#f59e0b;background:#33240e}#sager-order-summary{max-width:760px;margin:0 auto}
+.test-footnote{max-width:760px;margin:18px auto;color:#aaa;font-size:12px;line-height:1.5}
+@media(max-width:480px){body{padding:14px 8px 32px}}
+</style>
+</head>
+<body>
+<section class="test-banner">
+<strong>ENTORNO LOCAL DE PRUEBAS — NO ES UNA TIENDA REAL</strong>
+<p>Los productos y precios son ficticios. Esta página no registra pedidos, no usa Turnstile y no se conecta a los servicios de pedidos de Sager Store.</p>
+<div class="scenario-links">
+<a href="?escenario=carrito" id="scenario-carrito">Carrito de referencia ($41,98)</a>
+<a href="?escenario=ffd" id="scenario-ffd">Prueba FFD ($1.689,92)</a>
+<a href="?escenario=galapagos" id="scenario-galapagos">Galápagos ($120,00)</a>
+</div></section>
+<main id="sager-order-summary">
+<header class="sager-summary-header"><div class="sager-eyebrow">SAGER STORE · ENTORNO DE PRUEBAS</div><h1>Resumen de tu pedido</h1><p>Comprueba las opciones y el cálculo de entrega.</p></header>
+<section class="sager-summary-card"><h2>Productos</h2><div id="sager-products"></div><div class="sager-summary-total"><span>Subtotal</span><strong id="sager-subtotal"></strong></div><p class="sager-summary-note">Valores ficticios para pruebas locales.</p></section>
+<div id="sager-customer-section"></div>
+</main>
+<p class="test-footnote">Protección: esta copia excluye los módulos de carrito, Turnstile y registro del pedido. No pulses enlaces externos de WhatsApp; la acción está deshabilitada en esta copia.</p>
+<script>
+(function(){
+var params=new URLSearchParams(location.search),scenario=params.get("escenario")||"carrito";
+var scenarios={
+carrito:[{id:1560337295,name:"5007808 Llavero con Linterna de Papá Noel",unit_price:3299,quantity:1},{id:1585292671,name:"30726 Bruce Wayne y el traje de Batman",unit_price:899,quantity:1}],
+ffd:[{id:9000001,name:"SET DE PRUEBA — grupo individual superior a $1.500",unit_price:157799,quantity:1},{id:9000002,name:"SET DE PRUEBA — segundo grupo",unit_price:11193,quantity:1}],
+galapagos:[{id:9000003,name:"SET DE PRUEBA — cotización Galápagos",unit_price:12000,quantity:1}]
+};
+var items=scenarios[scenario]||scenarios.carrito;
+window.LS={currency:{code:"USD"},cart:{id:9000000001,hash:"SAGER-LOCAL-TEST",subtotal:items.reduce(function(sum,item){return sum+item.unit_price*item.quantity;},0),has_non_shippable_products:false,has_shippable_products:true,items:items}};
+var active=document.getElementById("scenario-"+(scenarios[scenario]?scenario:"carrito"));if(active)active.classList.add("active");
+})();
+</script>
+<script src="../destinos.js"></script><script src="../checkout/footer.test.js"></script>
+</body></html>
