@@ -59,7 +59,7 @@
       </div>
       <div class="sager-promo-grid">
         <div class="sager-promo-field">
-          <label for="sager-coupon-code">Cupón promocional</label>
+          <label for="sager-coupon-code">Cupón promocional (opcional)</label>
           <div class="sager-promo-entry">
             <input id="sager-coupon-code" type="text" maxlength="32" placeholder="Ej. DEMO10" autocomplete="off">
             <button type="button" id="sager-coupon-apply">Aplicar</button>
