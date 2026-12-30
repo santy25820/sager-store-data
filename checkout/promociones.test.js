@@ -119,6 +119,14 @@
       window.sagerCodigoCreador = state.creator;
       window.sagerComisionCreador = state.commission;
 
+      // Mantiene sincronizado el mensaje visible si cambia el subtotal del carrito.
+      if (state.coupon) {
+        const couponMessage = document.getElementById("sager-coupon-message");
+        if (couponMessage && couponMessage.dataset.state === "success") {
+          couponMessage.textContent = "Cupón aplicado: ahorras " + money(state.discount) + ".";
+        }
+      }
+
       discountLine.querySelector("strong").textContent = state.discount
         ? "−" + money(state.discount)
         : money(0);
