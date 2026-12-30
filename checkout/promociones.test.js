@@ -198,8 +198,11 @@
         message.dataset.state = "success";
         updateTotals();
       } catch (error) {
+        state.coupon = "";
+        state.discount = 0;
         message.textContent = error.message;
         message.dataset.state = "error";
+        updateTotals();
       }
     }
 
