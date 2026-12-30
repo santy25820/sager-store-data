@@ -231,7 +231,7 @@
       input.value = code;
       const net = Math.max(0, Number(window.sagerSubtotalPedido || 0) - state.discount);
       state.commission = Math.round(net * 100 * 0.01) / 100;
-      message.textContent = "Código de creador aplicado. No cambia el precio.";
+      message.textContent = "Código de creador aplicado.";
       message.dataset.state = "success";
       updateTotals();
     }
