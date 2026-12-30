@@ -1964,6 +1964,30 @@ const totalBase = window.sagerTotalPedido;
         }
 
         const subtotal = Number(window.sagerSubtotalPedido);
+
+        if (
+          window.sagerCostoEnvio === null ||
+          window.sagerCostoEnvio === undefined ||
+          window.sagerTotalPedido === null ||
+          window.sagerTotalPedido === undefined
+        ) {
+          const provinciaDestino = modalidadEntrega === "agencia"
+            ? val("sager-agency-province")
+            : modalidadEntrega === "domicilio"
+              ? val("sager-province")
+              : "";
+
+          if (provinciaDestino === "Galápagos" && subtotal > 100) {
+            throw Error(
+              "Los pedidos a Galápagos con subtotal superior a $100 requieren una cotización por WhatsApp antes de finalizar."
+            );
+          }
+
+          throw Error(
+            "Selecciona tu destino y confirma el costo de envío antes de finalizar el pedido."
+          );
+        }
+
         const costoEnvio = Number(window.sagerCostoEnvio);
         const totalBase = Number(window.sagerTotalPedido);
 
