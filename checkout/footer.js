@@ -775,6 +775,7 @@
     var subtotalPedido = Number(window.sagerSubtotalPedido || 0);
     var monedaPedido = window.sagerMonedaPedido || "USD";
     var ultimoCostoEnvio = null;
+    window.sagerErrorCalculoEnvio = false;
 
     function formatoDineroEntrega(valor, moneda) {
       return new Intl.NumberFormat("es-EC", {
@@ -787,6 +788,17 @@
 function actualizarResumenTotal(costoEnvio) {
   var envioElemento = document.getElementById("sager-shipping-cost");
   var totalElemento = document.getElementById("sager-grand-total");
+
+  if (typeof costoEnvio === "number" && Number.isNaN(costoEnvio)) {
+    window.sagerCostoEnvio = null;
+    window.sagerTotalPedido = null;
+
+    if (envioElemento) envioElemento.textContent = "No disponible";
+    if (totalElemento) totalElemento.textContent = "No disponible";
+
+    document.dispatchEvent(new Event("sager:total-actualizado"));
+    return;
+  }
 
   if (costoEnvio === null || costoEnvio === undefined) {
     window.sagerCostoEnvio = null;
@@ -902,73 +914,238 @@ function actualizarResumenTotal(costoEnvio) {
       return esCapital ? tramo.principal : tramo.secundaria;
     }
 
-    function obtenerTarifa(prov, can, transportistaSeleccionado) {
-      if (prov === "Galápagos" && subtotalPedido > 100) return null;
-      if (prov === "Galápagos") return 15;
-      var articulos = window.LS && window.LS.cart && Array.isArray(window.LS.cart.items)
-        ? window.LS.cart.items : [];
-      var base;
+    function agruparArticulosCompacto(articulos, limiteCentavos) {
+      if (!Array.isArray(articulos) ||
+          !Number.isSafeInteger(limiteCentavos) ||
+          limiteCentavos <= 0) {
+        throw new Error("Detalle del carrito no válido.");
+      }
 
-      if (subtotalPedido <= 1500 || !articulos.length) {
-        // Hasta $1.500, todo el carrito paga una sola tarifa.
-        // Si no se puede recuperar el detalle del carrito, se usa el subtotal disponible.
-        base = tarifaPorValor(subtotalPedido, prov, can);
-      } else {
-        // Sobre $1.500, se forman grupos internos de hasta $1.500.
-        // Se ordenan los sets de mayor a menor para que el resultado
-        // no dependa del orden en que el cliente los agregó al carrito.
-        var unidades = [];
+      var cantidadesPorPrecio = Object.create(null);
+      var totalCentavos = 0;
+      var totalUnidades = 0;
 
-        articulos.forEach(function (producto) {
-          var precioCentavos = Math.round(Number(producto.unit_price || 0));
-          var cantidad = Math.floor(Number(producto.quantity || 0));
+      articulos.forEach(function(producto) {
+        var precioCentavos = Number(producto && producto.unit_price);
+        var cantidad = Number(producto && producto.quantity);
 
-          if (!Number.isFinite(precioCentavos) || precioCentavos <= 0 ||
-              !Number.isFinite(cantidad) || cantidad <= 0) return;
+        if (!Number.isSafeInteger(precioCentavos) || precioCentavos <= 0 ||
+            !Number.isSafeInteger(cantidad) || cantidad <= 0) {
+          throw new Error("Hay un producto con precio o cantidad no válida.");
+        }
 
-          for (var i = 0; i < cantidad; i++) {
-            unidades.push(precioCentavos);
+        var importe = precioCentavos * cantidad;
+        if (!Number.isSafeInteger(importe)) {
+          throw new Error("El importe del carrito supera el límite seguro.");
+        }
+
+        totalCentavos += importe;
+        totalUnidades += cantidad;
+
+        if (!Number.isSafeInteger(totalCentavos) ||
+            !Number.isSafeInteger(totalUnidades)) {
+          throw new Error("El subtotal o las unidades superan el límite seguro.");
+        }
+
+        var clave = String(precioCentavos);
+        cantidadesPorPrecio[clave] =
+          (cantidadesPorPrecio[clave] || 0) + cantidad;
+
+        if (!Number.isSafeInteger(cantidadesPorPrecio[clave])) {
+          throw new Error("La cantidad acumulada supera el límite seguro.");
+        }
+      });
+
+      var precios = Object.keys(cantidadesPorPrecio).map(Number);
+      precios.sort(function(a, b) { return b - a; });
+
+      var runs = [];
+
+      function agregarRun(destino, subtotal, cantidad) {
+        if (!cantidad) return;
+        var ultimo = destino.length ? destino[destino.length - 1] : null;
+
+        if (ultimo && ultimo.subtotalCentavos === subtotal) {
+          ultimo.cantidad += cantidad;
+          if (!Number.isSafeInteger(ultimo.cantidad)) {
+            throw new Error("La cantidad de grupos supera el límite seguro.");
+          }
+        } else {
+          destino.push({ subtotalCentavos: subtotal, cantidad: cantidad });
+        }
+      }
+
+      precios.forEach(function(precio) {
+        var restante = cantidadesPorPrecio[String(precio)];
+
+        if (precio > limiteCentavos) {
+          agregarRun(runs, precio, restante);
+          return;
+        }
+
+        var nuevosRuns = [];
+
+        runs.forEach(function(run) {
+          var subtotal = run.subtotalCentavos;
+          var cantidadGrupos = run.cantidad;
+
+          if (restante > 0 && subtotal <= limiteCentavos &&
+              subtotal + precio <= limiteCentavos) {
+            var cuposPorGrupo =
+              Math.floor((limiteCentavos - subtotal) / precio);
+
+            var gruposCompletos = Math.min(
+              cantidadGrupos,
+              Math.floor(restante / cuposPorGrupo)
+            );
+
+            if (gruposCompletos > 0) {
+              agregarRun(
+                nuevosRuns,
+                subtotal + cuposPorGrupo * precio,
+                gruposCompletos
+              );
+              restante -= gruposCompletos * cuposPorGrupo;
+            }
+
+            if (restante > 0 && gruposCompletos < cantidadGrupos) {
+              agregarRun(nuevosRuns, subtotal + restante * precio, 1);
+              restante = 0;
+              agregarRun(
+                nuevosRuns,
+                subtotal,
+                cantidadGrupos - gruposCompletos - 1
+              );
+            } else {
+              agregarRun(
+                nuevosRuns,
+                subtotal,
+                cantidadGrupos - gruposCompletos
+              );
+            }
+          } else {
+            agregarRun(nuevosRuns, subtotal, cantidadGrupos);
           }
         });
 
-        // Si el detalle del carrito no contiene precios válidos, usar el subtotal general.
-        if (!unidades.length) {
-          base = tarifaPorValor(subtotalPedido, prov, can);
-        } else {
-          unidades.sort(function (a, b) { return b - a; });
+        runs = nuevosRuns;
 
-          // First Fit Decreasing: cada set se coloca en el primer grupo
-          // donde cabe, sin superar $1.500. Así se aprovecha mejor la capacidad
-          // de cada grupo y se evita generar grupos adicionales innecesarios.
-          var grupos = [];
+        if (restante > 0) {
+          var cuposNuevoGrupo = Math.floor(limiteCentavos / precio);
+          var gruposCompletosNuevos =
+            Math.floor(restante / cuposNuevoGrupo);
+          var unidadesRestantes = restante % cuposNuevoGrupo;
 
-          unidades.forEach(function (precioCentavos) {
-            // Los sets individuales superiores a $1.500 forman grupos propios.
-            if (precioCentavos > 150000) {
-              grupos.push(precioCentavos);
-              return;
+          agregarRun(
+            runs,
+            cuposNuevoGrupo * precio,
+            gruposCompletosNuevos
+          );
+
+          if (unidadesRestantes) {
+            agregarRun(runs, unidadesRestantes * precio, 1);
+          }
+        }
+      });
+
+      var gruposTotales = 0;
+      var subtotalRepresentado = 0;
+
+      runs.forEach(function(run) {
+        if (!Number.isSafeInteger(run.cantidad) || run.cantidad <= 0 ||
+            !Number.isSafeInteger(run.subtotalCentavos) ||
+            run.subtotalCentavos <= 0) {
+          throw new Error("La agrupación generó un grupo no válido.");
+        }
+
+        gruposTotales += run.cantidad;
+        var importeRun = run.subtotalCentavos * run.cantidad;
+        subtotalRepresentado += importeRun;
+
+        if (!Number.isSafeInteger(gruposTotales) ||
+            !Number.isSafeInteger(importeRun) ||
+            !Number.isSafeInteger(subtotalRepresentado)) {
+          throw new Error("El resultado de agrupación supera el límite seguro.");
+        }
+      });
+
+      if (gruposTotales > totalUnidades ||
+          subtotalRepresentado !== totalCentavos) {
+        throw new Error("La agrupación no conserva el subtotal del carrito.");
+      }
+
+      return {
+        runs: runs,
+        totalCentavos: totalCentavos
+      };
+    }
+
+    function obtenerTarifa(prov, can, transportistaSeleccionado) {
+      var subtotalNumero = Number(subtotalPedido);
+      var subtotalCentavos = Math.round(subtotalNumero * 100);
+
+      if (!Number.isSafeInteger(subtotalCentavos) || subtotalCentavos < 0) {
+        return NaN;
+      }
+
+      if (prov === "Galápagos" && subtotalNumero > 100) return null;
+      if (prov === "Galápagos") return 15;
+
+      var articulos = window.LS && window.LS.cart &&
+        Array.isArray(window.LS.cart.items)
+          ? window.LS.cart.items
+          : [];
+
+      var base;
+
+      if (subtotalNumero <= 1500) {
+        // Hasta $1.500 se conserva una sola tarifa sobre el subtotal completo.
+        base = tarifaPorValor(subtotalNumero, prov, can);
+      } else {
+        // Sobre $1.500 el detalle debe ser íntegro: no truncar ni omitir líneas.
+        if (!articulos.length) return NaN;
+
+        var agrupacion;
+
+        try {
+          agrupacion = agruparArticulosCompacto(articulos, 150000);
+        } catch (error) {
+          console.error("SAGER | No se pudo validar el detalle del carrito:", error);
+          return NaN;
+        }
+
+        if (agrupacion.totalCentavos !== subtotalCentavos) {
+          console.error(
+            "SAGER | El detalle de productos no coincide con el subtotal del carrito."
+          );
+          return NaN;
+        }
+
+        var totalTarifaCentavos = 0;
+
+        try {
+          agrupacion.runs.forEach(function(run) {
+            var tarifaCentavos = Math.round(
+              tarifaPorValor(run.subtotalCentavos / 100, prov, can) * 100
+            );
+            var importeRun = tarifaCentavos * run.cantidad;
+
+            if (!Number.isSafeInteger(importeRun)) {
+              throw new Error("El costo de envío supera el límite seguro.");
             }
 
-            var indiceGrupo = grupos.findIndex(function (subtotalGrupo) {
-              return subtotalGrupo <= 150000 &&
-                subtotalGrupo + precioCentavos <= 150000;
-            });
+            totalTarifaCentavos += importeRun;
 
-            if (indiceGrupo === -1) {
-              grupos.push(precioCentavos);
-            } else {
-              grupos[indiceGrupo] += precioCentavos;
+            if (!Number.isSafeInteger(totalTarifaCentavos)) {
+              throw new Error("El costo total de envío supera el límite seguro.");
             }
           });
-
-          base = grupos.reduce(function (total, subtotalGrupoCentavos) {
-            return total + tarifaPorValor(
-              subtotalGrupoCentavos / 100,
-              prov,
-              can
-            );
-          }, 0);
+        } catch (error) {
+          console.error("SAGER | Error calculando las tarifas por grupo:", error);
+          return NaN;
         }
+
+        base = totalTarifaCentavos / 100;
       }
 
       // Servientrega agrega $1 una sola vez por pedido, no por grupo.
@@ -1031,9 +1208,11 @@ function actualizarResumenTotal(costoEnvio) {
             transportistaDomicilio.value
           );
 
-          precioValor.textContent = costoEnvio === null
-            ? "Cotización por WhatsApp"
-            : "$" + costoEnvio.toFixed(2).replace(".", ",");
+          precioValor.textContent = Number.isNaN(costoEnvio)
+            ? "No se pudo validar el carrito. Revisa los productos."
+            : costoEnvio === null
+              ? "Cotización por WhatsApp"
+              : "$" + costoEnvio.toFixed(2).replace(".", ",");
 
         } else {
           precioValor.textContent = "Selecciona tu destino y transportista";
@@ -1047,9 +1226,11 @@ function actualizarResumenTotal(costoEnvio) {
             transportista.value
           );
 
-          precioValor.textContent = costoEnvio === null
-            ? "Cotización por WhatsApp"
-            : "$" + costoEnvio.toFixed(2).replace(".", ",");
+          precioValor.textContent = Number.isNaN(costoEnvio)
+            ? "No se pudo validar el carrito. Revisa los productos."
+            : costoEnvio === null
+              ? "Cotización por WhatsApp"
+              : "$" + costoEnvio.toFixed(2).replace(".", ",");
 
         } else {
           precioValor.textContent = "Selecciona tu destino y transportista";
@@ -1059,6 +1240,8 @@ function actualizarResumenTotal(costoEnvio) {
         precioValor.textContent = "Selecciona tu destino";
       }
 
+      window.sagerErrorCalculoEnvio =
+        typeof costoEnvio === "number" && Number.isNaN(costoEnvio);
       ultimoCostoEnvio = costoEnvio;
       actualizarResumenTotal(costoEnvio);
     }
@@ -1757,6 +1940,12 @@ const totalBase = window.sagerTotalPedido;
           !modalidadEntrega
         ) {
           throw Error("Completa todos los datos obligatorios.");
+        }
+
+        if (window.sagerErrorCalculoEnvio === true) {
+          throw Error(
+            "No pudimos validar los productos para calcular el envío. Revisa tu carrito y vuelve a intentarlo."
+          );
         }
 
         const subtotal = Number(window.sagerSubtotalPedido);
