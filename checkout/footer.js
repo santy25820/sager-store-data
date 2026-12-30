@@ -837,7 +837,7 @@ function actualizarResumenTotal(costoEnvio) {
     document.addEventListener("sager:subtotal-actualizado", function () {
       subtotalPedido = Number(window.sagerSubtotalPedido || 0);
       monedaPedido = window.sagerMonedaPedido || "USD";
-      actualizarResumenTotal(ultimoCostoEnvio);
+      actualizar();
     });
 
     precio.appendChild(precioLabel);
