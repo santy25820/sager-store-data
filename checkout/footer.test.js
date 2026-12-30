@@ -673,9 +673,12 @@ function actualizarResumenTotal(costoEnvio) {
   }
 
   window.sagerCostoEnvio = Number(costoEnvio);
+  // El envío se calcula sobre el subtotal original, pero el total
+  // del cliente descuenta el cupón validado en esta simulación local.
+  var descuentoCupon = Number(window.sagerDescuentoCupon || 0);
   window.sagerTotalPedido = Number(
-  (subtotalPedido + Number(costoEnvio)).toFixed(2)
-);
+    (subtotalPedido - descuentoCupon + Number(costoEnvio)).toFixed(2)
+  );
 
   if (envioElemento) {
     envioElemento.textContent = formatoDineroEntrega(
