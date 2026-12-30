@@ -107,7 +107,7 @@
         }
       }
       const net = Math.max(0, Math.round((original - state.discount) * 100) / 100);
-      state.commission = state.creator ? Math.round(net * 100) / 10000 : 0;
+      state.commission = state.creator ? Math.round(net * 100 * 0.01) / 100 : 0;
       const shipping = window.sagerCostoEnvio;
       window.sagerTotalPedido =
         shipping === null || shipping === undefined
@@ -219,8 +219,8 @@
       state.creator = code;
       input.value = code;
       const net = Math.max(0, Number(window.sagerSubtotalPedido || 0) - state.discount);
-      state.commission = Math.round(net * 100) / 10000;
-      const comisionEstimada = Math.round(net * 100) / 10000;
+      state.commission = Math.round(net * 100 * 0.01) / 100;
+      const comisionEstimada = Math.round(net * 100 * 0.01) / 100;
       message.textContent = "Código aplicado. No cambia el precio; comisión atribuida estimada: " + money(comisionEstimada) + ".";
       message.dataset.state = "success";
       updateTotals();
