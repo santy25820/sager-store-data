@@ -1,0 +1,1888 @@
+// 3. RESUMEN DEL PEDIDO
+// ==========================================
+
+(function () {
+  "use strict";
+
+  // Ejecutar únicamente en nuestra página de pedidos.
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") {
+    return;
+  }
+
+  function formatoDinero(valor, moneda) {
+    return new Intl.NumberFormat("es-EC", {
+      style: "currency",
+      currency: moneda || "USD"
+    }).format(valor);
+  }
+
+  function renderizarPedido() {
+    var tienda = window.LS;
+    var carrito = tienda && tienda.cart;
+
+    var contenedor = document.getElementById("sager-products");
+    var subtotalElemento = document.getElementById("sager-subtotal");
+
+    if (!contenedor || !subtotalElemento) return false;
+    if (!carrito || !Array.isArray(carrito.items)) return false;
+
+    var productos = carrito.items;
+    var moneda = tienda.currency && tienda.currency.code
+      ? tienda.currency.code
+      : "USD";
+
+    contenedor.replaceChildren();
+
+    if (productos.length === 0) {
+      var vacio = document.createElement("div");
+      vacio.className = "sager-empty";
+      vacio.textContent = "Tu carrito está vacío.";
+
+      var enlace = document.createElement("a");
+      enlace.href = "/";
+      enlace.textContent = "Volver a la tienda";
+
+      vacio.appendChild(enlace);
+      contenedor.appendChild(vacio);
+
+      subtotalElemento.textContent = formatoDinero(0, moneda);
+      return true;
+    }
+
+    productos.forEach(function (producto) {
+      var fila = document.createElement("div");
+      fila.className = "sager-product";
+
+      var informacion = document.createElement("div");
+      informacion.className = "sager-product-info";
+
+      var nombre = document.createElement("a");
+      nombre.className = "sager-product-name";
+      nombre.textContent = producto.name || "Producto LEGO";
+
+      if (producto.url) {
+        try {
+          var url = new URL(producto.url, window.location.origin);
+          if (url.origin === window.location.origin) {
+            nombre.href = url.href;
+          }
+        } catch (e) {}
+      }
+
+      informacion.appendChild(nombre);
+
+      if (producto.short_variant_name) {
+        var variante = document.createElement("div");
+        variante.className = "sager-product-detail";
+        variante.textContent = producto.short_variant_name;
+        informacion.appendChild(variante);
+      }
+
+      var cantidad = document.createElement("div");
+      cantidad.className = "sager-product-detail";
+      cantidad.textContent = "Cantidad: " + Number(producto.quantity || 0);
+      informacion.appendChild(cantidad);
+
+      var precio = document.createElement("div");
+      precio.className = "sager-product-price";
+
+      var subtotalProducto =
+        Number(producto.unit_price || 0) *
+        Number(producto.quantity || 0) / 100;
+
+      precio.textContent = formatoDinero(subtotalProducto, moneda);
+
+      fila.appendChild(informacion);
+      fila.appendChild(precio);
+      contenedor.appendChild(fila);
+    });
+
+    subtotalElemento.textContent = formatoDinero(
+  Number(carrito.subtotal || 0) / 100,
+  moneda
+);
+
+    window.sagerSubtotalPedido = Number(carrito.subtotal || 0) / 100;
+    window.sagerMonedaPedido = moneda;
+
+    document.dispatchEvent(new Event("sager:subtotal-actualizado"));
+
+    console.log("SAGER | Resumen del pedido actualizado.");
+    return true;
+  }
+
+  var intentos = 0;
+
+  function iniciar() {
+    if (renderizarPedido()) return;
+
+    intentos++;
+
+    if (intentos < 40) {
+      setTimeout(iniciar, 250);
+    } else {
+      var contenedor = document.getElementById("sager-products");
+
+      if (contenedor) {
+        contenedor.textContent =
+          "No pudimos recuperar tu carrito. Recarga la página e inténtalo nuevamente.";
+      }
+    }
+  }
+
+  iniciar();
+
+})();
+
+
+// ==========================================
+// 4. FORMULARIO DE DATOS DEL CLIENTE
+// ==========================================
+
+(function () {
+  "use strict";
+
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") return;
+
+  function crearCampo(contenedor, texto, id, tipo, placeholder, opcional) {
+    var grupo = document.createElement("div");
+    grupo.className = "sager-field" + (
+      id === "sager-fullname" ||
+      id === "sager-email" ||
+      id === "sager-birthdate"
+        ? " sager-field-full"
+        : ""
+    );
+
+    var etiqueta = document.createElement("label");
+    etiqueta.htmlFor = id;
+    etiqueta.textContent = texto + (opcional ? "" : " *");
+
+    if (opcional) {
+      var nota = document.createElement("span");
+      nota.textContent = " (opcional)";
+      etiqueta.appendChild(nota);
+    }
+
+    var campo = document.createElement("input");
+    campo.type = tipo;
+    campo.id = id;
+    campo.name = id;
+    campo.placeholder = placeholder || "";
+    campo.required = !opcional;
+
+    if (id === "sager-id") {
+      campo.inputMode = "numeric";
+    }
+
+    if (id === "sager-phone") campo.autocomplete = "tel";
+    if (id === "sager-fullname") campo.autocomplete = "name";
+    if (id === "sager-email") campo.autocomplete = "email";
+    if (id === "sager-birthdate") campo.autocomplete = "bday";
+
+    grupo.appendChild(etiqueta);
+    grupo.appendChild(campo);
+    contenedor.appendChild(grupo);
+  }
+
+  function construirFormulario() {
+    var destino = document.getElementById("sager-customer-section");
+    if (!destino || destino.dataset.ready === "true") return;
+
+    destino.dataset.ready = "true";
+
+    var tarjeta = document.createElement("div");
+    tarjeta.className = "sager-form-card";
+
+    var encabezado = document.createElement("div");
+    encabezado.className = "sager-form-heading";
+
+    var titulo = document.createElement("h2");
+    titulo.textContent = "Datos del cliente";
+
+    var descripcion = document.createElement("p");
+    descripcion.textContent =
+      "Necesitamos estos datos para gestionar tu pedido y mantenernos en contacto contigo.";
+
+    encabezado.appendChild(titulo);
+    encabezado.appendChild(descripcion);
+
+    var cuadrícula = document.createElement("div");
+    cuadrícula.className = "sager-form-grid";
+
+    crearCampo(
+      cuadrícula,
+      "Nombres y apellidos",
+      "sager-fullname",
+      "text",
+      "Escribe tus nombres y apellidos",
+      false
+    );
+
+    crearCampo(
+      cuadrícula,
+      "Cédula de identidad",
+      "sager-id",
+      "text",
+      "Ej. 0501234567",
+      false
+    );
+
+    crearCampo(
+      cuadrícula,
+      "Teléfono / WhatsApp",
+      "sager-phone",
+      "tel",
+      "Ej. 0991234567",
+      false
+    );
+
+    crearCampo(
+      cuadrícula,
+      "Correo electrónico",
+      "sager-email",
+      "email",
+      "ejemplo@correo.com",
+      false
+    );
+
+    crearCampo(
+      cuadrícula,
+      "Fecha de nacimiento",
+      "sager-birthdate",
+      "date",
+      "",
+      true
+    );
+
+    var nota = document.createElement("p");
+    nota.className = "sager-form-required";
+    nota.textContent = "* Campos obligatorios";
+
+    tarjeta.appendChild(encabezado);
+    tarjeta.appendChild(cuadrícula);
+    tarjeta.appendChild(nota);
+
+    destino.appendChild(tarjeta);
+
+    console.log("SAGER | Campos del cliente creados correctamente.");
+  }
+
+  var intentos = 0;
+
+  function iniciar() {
+    var destino = document.getElementById("sager-customer-section");
+
+    if (destino) {
+      construirFormulario();
+      return;
+    }
+
+    intentos++;
+
+    if (intentos < 40) {
+      setTimeout(iniciar, 250);
+    }
+  }
+
+  iniciar();
+
+})();
+
+// ==========================================
+// 5. OPCIONES DE ENTREGA
+// ==========================================
+
+(function () {
+  "use strict";
+
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") return;
+
+  function compararAlfabeticamente(a, b) {
+    return a.localeCompare(b, "es", {
+      sensitivity: "base"
+    });
+  }
+
+  var destinos = window.destinos || {};
+
+  if (Object.keys(destinos).length === 0) {
+    console.error("SAGER | No se pudo cargar la base de destinos.");
+    return;
+  }
+
+  function crearSelect(contenedor, etiqueta, id, opciones) {
+    var grupo = document.createElement("div");
+    grupo.className = "sager-delivery-field";
+
+    var label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = etiqueta;
+
+    var select = document.createElement("select");
+    select.id = id;
+    select.name = id;
+    select.required = true;
+
+    var inicial = document.createElement("option");
+    inicial.value = "";
+    inicial.textContent = "Selecciona una opción";
+    select.appendChild(inicial);
+
+    (opciones || []).forEach(function (valor) {
+      var op = document.createElement("option");
+      op.value = valor;
+      op.textContent = valor;
+      select.appendChild(op);
+    });
+
+    grupo.appendChild(label);
+    grupo.appendChild(select);
+    contenedor.appendChild(grupo);
+
+    return select;
+  }
+
+  function crearInput(contenedor, etiqueta, id, placeholder) {
+    var grupo = document.createElement("div");
+    grupo.className = "sager-delivery-field full";
+
+    var label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = etiqueta;
+
+    var input = document.createElement("input");
+    input.id = id;
+    input.name = id;
+    input.placeholder = placeholder || "";
+    input.required = true;
+
+    grupo.appendChild(label);
+    grupo.appendChild(input);
+    contenedor.appendChild(grupo);
+
+    return input;
+  }
+
+  function configurarUbicacion(provincia, canton, localidad) {
+    provincia.addEventListener("change", function () {
+      canton.innerHTML = '<option value="">Selecciona una opción</option>';
+      localidad.innerHTML = '<option value="">Selecciona una opción</option>';
+
+      Object.keys(destinos[provincia.value] || {})
+        .sort(compararAlfabeticamente)
+        .forEach(function (nombre) {
+          var op = document.createElement("option");
+          op.value = nombre;
+          op.textContent = nombre;
+          canton.appendChild(op);
+        });
+    });
+
+    canton.addEventListener("change", function () {
+      localidad.innerHTML = '<option value="">Selecciona una opción</option>';
+
+      var localidades = (destinos[provincia.value] || {})[canton.value] || [];
+
+      localidades.slice().sort(compararAlfabeticamente)
+        .forEach(function (nombre) {
+          var op = document.createElement("option");
+          op.value = nombre;
+          op.textContent = nombre;
+          localidad.appendChild(op);
+        });
+    });
+  }
+
+  function iniciar() {
+    var customer = document.getElementById("sager-customer-section");
+    if (!customer || document.getElementById("sager-delivery-section")) return;
+
+    var section = document.createElement("section");
+    section.id = "sager-delivery-section";
+
+    var card = document.createElement("div");
+    card.className = "sager-delivery-card";
+
+    var title = document.createElement("h2");
+    title.textContent = "¿Cómo deseas recibir tu pedido?";
+
+    var intro = document.createElement("p");
+    intro.className = "sager-delivery-intro";
+    intro.textContent = "Selecciona la opción que te resulte más conveniente.";
+
+    var options = document.createElement("div");
+    options.className = "sager-delivery-options";
+
+    var choices = [
+      {
+        value: "domicilio",
+        title: "Entrega a domicilio",
+        description: "Recibe tu pedido en la dirección que nos indiques."
+      },
+      {
+        value: "agencia",
+        title: "Retiro en agencia",
+        description: "Retira tu pedido en una agencia habilitada del transportista."
+      },
+      {
+        value: "latacunga",
+        title: "Retiro gratuito en Latacunga",
+        description: "Recoge tu pedido en nuestro punto de retiro en La Fornace. Sin costo de entrega."
+      }
+    ];
+
+    choices.forEach(function (choice, index) {
+      var label = document.createElement("label");
+      label.className = "sager-delivery-option";
+
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "sager-delivery-method";
+      radio.value = choice.value;
+      radio.required = true;
+      if (index === 0) radio.checked = true;
+
+      var content = document.createElement("span");
+      var strong = document.createElement("strong");
+      strong.textContent = choice.title;
+
+      var small = document.createElement("small");
+      small.textContent = choice.description;
+
+      content.appendChild(strong);
+      content.appendChild(small);
+      label.appendChild(radio);
+      label.appendChild(content);
+      options.appendChild(label);
+    });
+
+    var details = document.createElement("div");
+    details.className = "sager-delivery-details";
+
+    // ENTREGA A DOMICILIO
+    var domicilio = document.createElement("div");
+    domicilio.id = "sager-home-fields";
+    domicilio.className = "sager-delivery-fields";
+
+    var transportistaDomicilio = crearSelect(
+      domicilio,
+      "Transportista",
+      "sager-home-carrier",
+      ["Tramaco", "Servientrega"]
+    );
+
+    var provincia = crearSelect(
+      domicilio,
+      "Provincia",
+      "sager-province",
+      Object.keys(destinos).sort(compararAlfabeticamente)
+    );
+
+    var canton = crearSelect(
+      domicilio,
+      "Cantón",
+      "sager-canton",
+      []
+    );
+
+    var localidad = crearSelect(
+      domicilio,
+      "Parroquia / localidad",
+      "sager-locality",
+      []
+    );
+
+    configurarUbicacion(provincia, canton, localidad);
+
+    var direccion = crearInput(
+      domicilio,
+      "Dirección exacta",
+      "sager-address",
+      "Calle principal, número y calle secundaria"
+    );
+
+    var referencia = crearInput(
+      domicilio,
+      "Referencia para encontrar el domicilio",
+      "sager-address-reference",
+      "Casa, edificio, local, color o punto de referencia (opcional)"
+    );
+
+    referencia.required = false;
+
+    var domicilioNota = document.createElement("p");
+    domicilioNota.className = "sager-delivery-help";
+    domicilioNota.textContent =
+      "La cobertura se muestra según las localidades confirmadas en nuestra base. Si tu destino no aparece, contáctanos para revisar otras alternativas antes de continuar.";
+
+    domicilio.appendChild(domicilioNota);
+
+
+    // RETIRO EN AGENCIA
+    var agencia = document.createElement("div");
+    agencia.id = "sager-agency-fields";
+    agencia.className = "sager-delivery-fields";
+    agencia.hidden = true;
+
+    var transportista = crearSelect(
+      agencia,
+      "Transportista",
+      "sager-carrier",
+      ["Tramaco", "Servientrega"]
+    );
+
+    var provinciaAgencia = crearSelect(
+      agencia,
+      "Provincia",
+      "sager-agency-province",
+      Object.keys(destinos).sort(compararAlfabeticamente)
+    );
+
+    var cantonAgencia = crearSelect(
+      agencia,
+      "Cantón",
+      "sager-agency-canton",
+      []
+    );
+
+    var localidadAgencia = crearSelect(
+      agencia,
+      "Ciudad / localidad de la agencia",
+      "sager-agency-locality",
+      []
+    );
+
+    configurarUbicacion(
+      provinciaAgencia,
+      cantonAgencia,
+      localidadAgencia
+    );
+
+    var nombreAgencia = crearInput(
+      agencia,
+      "Nombre de la agencia",
+      "sager-agency-name",
+      "Nombre de la sucursal"
+    );
+
+    var direccionAgencia = crearInput(
+      agencia,
+      "Dirección de la agencia",
+      "sager-agency-address",
+      "Dirección que aparece en el buscador oficial"
+    );
+
+    nombreAgencia.required = false;
+    direccionAgencia.required = false;
+
+    var ayudaAgencia = document.createElement("p");
+    ayudaAgencia.className = "sager-delivery-help";
+    ayudaAgencia.textContent =
+      "Antes de elegir, confirma que la agencia recibe paquetes para retiro. Puedes consultar los puntos disponibles en los buscadores oficiales de Tramaco y Servientrega.";
+
+    var links = document.createElement("p");
+    links.className = "sager-delivery-help";
+    links.innerHTML =
+      '<a href="https://www.tramaco.com.ec/puntosdeatencion.html" target="_blank" rel="noopener">Consultar agencias Tramaco</a> · ' +
+      '<a href="https://www.servientrega.com.ec/Establecimientos/Agencias" target="_blank" rel="noopener">Consultar agencias Servientrega</a>';
+
+    agencia.appendChild(ayudaAgencia);
+    agencia.appendChild(links);
+
+
+    // RETIRO EN LATACUNGA
+    var retiro = document.createElement("div");
+    retiro.id = "sager-local-pickup";
+    retiro.hidden = true;
+
+    var lugar = document.createElement("div");
+    lugar.className = "sager-pickup-place";
+
+    var lugarTitulo = document.createElement("strong");
+    lugarTitulo.textContent = "La Fornace — Punto de retiro";
+
+    var lugarDireccion = document.createElement("p");
+    lugarDireccion.textContent = "Calle Quito 17-49 y calle Guayaquil, Latacunga.";
+
+    var lugarHorario = document.createElement("p");
+    lugarHorario.textContent = "Horario: todos los días, de 12:00 p. m. a 8:00 p. m.";
+
+    var lugarNota = document.createElement("p");
+    lugarNota.textContent = "La Fornace es un establecimiento independiente que funciona como punto de retiro para Sager Store. No es un local propio de Sager Store.";
+
+    var lugarCoordinacion = document.createElement("p");
+    lugarCoordinacion.textContent = "Una vez que tu pedido esté en Ecuador, te notificaremos para coordinar la entrega. Escríbenos por WhatsApp con anticipación e indícanos el día y la hora en que deseas recogerlo, para que podamos tenerlo preparado.";
+
+    lugar.appendChild(lugarTitulo);
+    lugar.appendChild(lugarDireccion);
+    lugar.appendChild(lugarHorario);
+    lugar.appendChild(lugarNota);
+    lugar.appendChild(lugarCoordinacion);
+    retiro.appendChild(lugar);
+
+
+    // COSTO DE ENTREGA Y ACTUALIZACIÓN DEL TOTAL
+    var precio = document.createElement("div");
+    precio.className = "sager-delivery-price";
+
+    var precioLabel = document.createElement("span");
+    precioLabel.textContent = "Costo de entrega";
+
+    var precioValor = document.createElement("strong");
+    precioValor.id = "sager-delivery-cost";
+    precioValor.textContent = "Por confirmar";
+
+    var subtotalPedido = Number(window.sagerSubtotalPedido || 0);
+    var monedaPedido = window.sagerMonedaPedido || "USD";
+    var ultimoCostoEnvio = null;
+    window.sagerErrorCalculoEnvio = false;
+
+    function formatoDineroEntrega(valor, moneda) {
+      return new Intl.NumberFormat("es-EC", {
+        style: "currency",
+        currency: moneda || "USD"
+      }).format(valor);
+    }
+
+    
+function actualizarResumenTotal(costoEnvio) {
+  var envioElemento = document.getElementById("sager-shipping-cost");
+  var totalElemento = document.getElementById("sager-grand-total");
+
+  if (typeof costoEnvio === "number" && Number.isNaN(costoEnvio)) {
+    window.sagerCostoEnvio = null;
+    window.sagerTotalPedido = null;
+
+    if (envioElemento) envioElemento.textContent = "No disponible";
+    if (totalElemento) totalElemento.textContent = "No disponible";
+
+    document.dispatchEvent(new Event("sager:total-actualizado"));
+    return;
+  }
+
+  if (costoEnvio === null || costoEnvio === undefined) {
+    window.sagerCostoEnvio = null;
+    window.sagerTotalPedido = null;
+
+    if (envioElemento) envioElemento.textContent = "Por confirmar";
+    if (totalElemento) totalElemento.textContent = "Por confirmar";
+
+    document.dispatchEvent(new Event("sager:total-actualizado"));
+    return;
+  }
+
+  window.sagerCostoEnvio = Number(costoEnvio);
+  window.sagerTotalPedido = Number(
+  (subtotalPedido + Number(costoEnvio)).toFixed(2)
+);
+
+  if (envioElemento) {
+    envioElemento.textContent = formatoDineroEntrega(
+      window.sagerCostoEnvio,
+      monedaPedido
+    );
+  }
+
+  if (totalElemento) {
+    totalElemento.textContent = formatoDineroEntrega(
+      window.sagerTotalPedido,
+      monedaPedido
+    );
+  }
+
+  document.dispatchEvent(new Event("sager:total-actualizado"));
+}
+
+
+    document.addEventListener("sager:subtotal-actualizado", function () {
+      subtotalPedido = Number(window.sagerSubtotalPedido || 0);
+      monedaPedido = window.sagerMonedaPedido || "USD";
+      actualizar();
+    });
+
+    precio.appendChild(precioLabel);
+    precio.appendChild(precioValor);
+
+    details.appendChild(domicilio);
+    details.appendChild(agencia);
+    details.appendChild(retiro);
+    details.appendChild(precio);
+
+    card.appendChild(title);
+    card.appendChild(intro);
+    card.appendChild(options);
+    card.appendChild(details);
+    section.appendChild(card);
+
+    customer.insertAdjacentElement("afterend", section);
+
+
+    // TARIFAS BASE POR PROVINCIA
+    var capitales = {
+      "Azuay": "Cuenca",
+      "Bolívar": "Guaranda",
+      "Cañar": "Azogues",
+      "Carchi": "Tulcán",
+      "Chimborazo": "Riobamba",
+      "Cotopaxi": "Latacunga",
+      "El Oro": "Machala",
+      "Esmeraldas": "Esmeraldas",
+      "Galápagos": "San Cristóbal",
+      "Guayas": "Guayaquil",
+      "Imbabura": "Ibarra",
+      "Loja": "Loja",
+      "Los Ríos": "Babahoyo",
+      "Manabí": "Portoviejo",
+      "Morona Santiago": "Macas",
+      "Napo": "Tena",
+      "Orellana": "Francisco de Orellana",
+      "Pastaza": "Puyo",
+      "Pichincha": "Quito",
+      "Santa Elena": "Santa Elena",
+      "Santo Domingo de los Tsáchilas": "Santo Domingo",
+      "Sucumbíos": "Lago Agrio",
+      "Tungurahua": "Ambato",
+      "Zamora Chinchipe": "Zamora"
+    };
+
+    function tarifaPorValor(valor, prov, can) {
+      if (prov === "Galápagos") return 15;
+      var esCapital = capitales[prov] === can;
+      var tabla = [
+        { desde: 0, principal: 7, secundaria: 8 },
+        { desde: 50, principal: 8, secundaria: 9 },
+        { desde: 100, principal: 9, secundaria: 10 },
+        { desde: 200, principal: 14, secundaria: 15 },
+        { desde: 300, principal: 16, secundaria: 17 },
+        { desde: 400, principal: 17, secundaria: 18 },
+        { desde: 500, principal: 18, secundaria: 19 },
+        { desde: 600, principal: 19, secundaria: 20 },
+        { desde: 700, principal: 20, secundaria: 21 },
+        { desde: 800, principal: 22, secundaria: 23 },
+        { desde: 1000, principal: 30, secundaria: 31 },
+        { desde: 1200, principal: 35, secundaria: 38 },
+        { desde: 1400, principal: 36, secundaria: 40 },
+        { desde: 1500, principal: 40, secundaria: 45 }
+      ];
+      // Cada tarifa aplica desde su umbral hasta el siguiente:
+      // $0-$50 usa la primera; más de $50-$100 la segunda;
+      // más de $100-$200 la tercera, y así sucesivamente.
+      var tramo = tabla[0];
+      tabla.forEach(function (item) {
+        if (valor > item.desde) tramo = item;
+      });
+      return esCapital ? tramo.principal : tramo.secundaria;
+    }
+
+    function agruparArticulosCompacto(articulos, limiteCentavos) {
+      if (!Array.isArray(articulos) ||
+          !Number.isSafeInteger(limiteCentavos) ||
+          limiteCentavos <= 0) {
+        throw new Error("Detalle del carrito no válido.");
+      }
+
+      var cantidadesPorPrecio = Object.create(null);
+      var totalCentavos = 0;
+      var totalUnidades = 0;
+
+      articulos.forEach(function(producto) {
+        var precioCentavos = Number(producto && producto.unit_price);
+        var cantidad = Number(producto && producto.quantity);
+
+        if (!Number.isSafeInteger(precioCentavos) || precioCentavos <= 0 ||
+            !Number.isSafeInteger(cantidad) || cantidad <= 0) {
+          throw new Error("Hay un producto con precio o cantidad no válida.");
+        }
+
+        var importe = precioCentavos * cantidad;
+        if (!Number.isSafeInteger(importe)) {
+          throw new Error("El importe del carrito supera el límite seguro.");
+        }
+
+        totalCentavos += importe;
+        totalUnidades += cantidad;
+
+        if (!Number.isSafeInteger(totalCentavos) ||
+            !Number.isSafeInteger(totalUnidades)) {
+          throw new Error("El subtotal o las unidades superan el límite seguro.");
+        }
+
+        var clave = String(precioCentavos);
+        cantidadesPorPrecio[clave] =
+          (cantidadesPorPrecio[clave] || 0) + cantidad;
+
+        if (!Number.isSafeInteger(cantidadesPorPrecio[clave])) {
+          throw new Error("La cantidad acumulada supera el límite seguro.");
+        }
+      });
+
+      var precios = Object.keys(cantidadesPorPrecio).map(Number);
+      precios.sort(function(a, b) { return b - a; });
+
+      var runs = [];
+
+      function agregarRun(destino, subtotal, cantidad) {
+        if (!cantidad) return;
+        var ultimo = destino.length ? destino[destino.length - 1] : null;
+
+        if (ultimo && ultimo.subtotalCentavos === subtotal) {
+          ultimo.cantidad += cantidad;
+          if (!Number.isSafeInteger(ultimo.cantidad)) {
+            throw new Error("La cantidad de grupos supera el límite seguro.");
+          }
+        } else {
+          destino.push({ subtotalCentavos: subtotal, cantidad: cantidad });
+        }
+      }
+
+      precios.forEach(function(precio) {
+        var restante = cantidadesPorPrecio[String(precio)];
+
+        if (precio > limiteCentavos) {
+          agregarRun(runs, precio, restante);
+          return;
+        }
+
+        var nuevosRuns = [];
+
+        runs.forEach(function(run) {
+          var subtotal = run.subtotalCentavos;
+          var cantidadGrupos = run.cantidad;
+
+          if (restante > 0 && subtotal <= limiteCentavos &&
+              subtotal + precio <= limiteCentavos) {
+            var cuposPorGrupo =
+              Math.floor((limiteCentavos - subtotal) / precio);
+
+            var gruposCompletos = Math.min(
+              cantidadGrupos,
+              Math.floor(restante / cuposPorGrupo)
+            );
+
+            if (gruposCompletos > 0) {
+              agregarRun(
+                nuevosRuns,
+                subtotal + cuposPorGrupo * precio,
+                gruposCompletos
+              );
+              restante -= gruposCompletos * cuposPorGrupo;
+            }
+
+            if (restante > 0 && gruposCompletos < cantidadGrupos) {
+              agregarRun(nuevosRuns, subtotal + restante * precio, 1);
+              restante = 0;
+              agregarRun(
+                nuevosRuns,
+                subtotal,
+                cantidadGrupos - gruposCompletos - 1
+              );
+            } else {
+              agregarRun(
+                nuevosRuns,
+                subtotal,
+                cantidadGrupos - gruposCompletos
+              );
+            }
+          } else {
+            agregarRun(nuevosRuns, subtotal, cantidadGrupos);
+          }
+        });
+
+        runs = nuevosRuns;
+
+        if (restante > 0) {
+          var cuposNuevoGrupo = Math.floor(limiteCentavos / precio);
+          var gruposCompletosNuevos =
+            Math.floor(restante / cuposNuevoGrupo);
+          var unidadesRestantes = restante % cuposNuevoGrupo;
+
+          agregarRun(
+            runs,
+            cuposNuevoGrupo * precio,
+            gruposCompletosNuevos
+          );
+
+          if (unidadesRestantes) {
+            agregarRun(runs, unidadesRestantes * precio, 1);
+          }
+        }
+      });
+
+      var gruposTotales = 0;
+      var subtotalRepresentado = 0;
+
+      runs.forEach(function(run) {
+        if (!Number.isSafeInteger(run.cantidad) || run.cantidad <= 0 ||
+            !Number.isSafeInteger(run.subtotalCentavos) ||
+            run.subtotalCentavos <= 0) {
+          throw new Error("La agrupación generó un grupo no válido.");
+        }
+
+        gruposTotales += run.cantidad;
+        var importeRun = run.subtotalCentavos * run.cantidad;
+        subtotalRepresentado += importeRun;
+
+        if (!Number.isSafeInteger(gruposTotales) ||
+            !Number.isSafeInteger(importeRun) ||
+            !Number.isSafeInteger(subtotalRepresentado)) {
+          throw new Error("El resultado de agrupación supera el límite seguro.");
+        }
+      });
+
+      if (gruposTotales > totalUnidades ||
+          subtotalRepresentado !== totalCentavos) {
+        throw new Error("La agrupación no conserva el subtotal del carrito.");
+      }
+
+      return {
+        runs: runs,
+        totalCentavos: totalCentavos
+      };
+    }
+
+    function obtenerTarifa(prov, can, transportistaSeleccionado) {
+      var subtotalNumero = Number(subtotalPedido);
+      var subtotalCentavos = Math.round(subtotalNumero * 100);
+
+      if (!Number.isSafeInteger(subtotalCentavos) || subtotalCentavos < 0) {
+        return NaN;
+      }
+
+      if (prov === "Galápagos" && subtotalNumero > 100) return null;
+
+      var articulos = window.LS && window.LS.cart &&
+        Array.isArray(window.LS.cart.items)
+          ? window.LS.cart.items
+          : [];
+
+      if (!articulos.length) return NaN;
+
+      // Validar todas las líneas en todos los tramos, no solo sobre $1.500.
+      // Así el checkout no acepta cantidades fraccionarias ni omite productos.
+      var agrupacion;
+
+      try {
+        agrupacion = agruparArticulosCompacto(articulos, 150000);
+      } catch (error) {
+        console.error("SAGER | No se pudo validar el detalle del carrito:", error);
+        return NaN;
+      }
+
+      if (agrupacion.totalCentavos !== subtotalCentavos) {
+        console.error(
+          "SAGER | El detalle de productos no coincide con el subtotal del carrito."
+        );
+        return NaN;
+      }
+
+      if (prov === "Galápagos") return 15;
+
+      var base;
+
+      if (subtotalNumero <= 1500) {
+        // Hasta $1.500 se conserva una sola tarifa sobre el subtotal completo.
+        base = tarifaPorValor(subtotalNumero, prov, can);
+      } else {
+        // Sobre $1.500 se aplica First Fit Decreasing en grupos de hasta $1.500.
+        var totalTarifaCentavos = 0;
+
+        try {
+          agrupacion.runs.forEach(function(run) {
+            var tarifaCentavos = Math.round(
+              tarifaPorValor(run.subtotalCentavos / 100, prov, can) * 100
+            );
+            var importeRun = tarifaCentavos * run.cantidad;
+
+            if (!Number.isSafeInteger(importeRun)) {
+              throw new Error("El costo de envío supera el límite seguro.");
+            }
+
+            totalTarifaCentavos += importeRun;
+
+            if (!Number.isSafeInteger(totalTarifaCentavos)) {
+              throw new Error("El costo total de envío supera el límite seguro.");
+            }
+          });
+        } catch (error) {
+          console.error("SAGER | Error calculando las tarifas por grupo:", error);
+          return NaN;
+        }
+
+        base = totalTarifaCentavos / 100;
+      }
+
+      // Servientrega agrega $1 una sola vez por pedido, no por grupo.
+      if (transportistaSeleccionado === "Servientrega") base += 1;
+      return Number(base.toFixed(2));
+    }
+
+    function actualizar() {
+      var selected = document.querySelector(
+        'input[name="sager-delivery-method"]:checked'
+      );
+
+      var value = selected ? selected.value : "domicilio";
+
+      domicilio.hidden = value !== "domicilio";
+      agencia.hidden = value !== "agencia";
+      retiro.hidden = value !== "latacunga";
+
+      var esLatacungaUrbana =
+        value === "domicilio" &&
+        provincia.value === "Cotopaxi" &&
+        canton.value === "Latacunga" &&
+        localidad.value === "Latacunga";
+
+      var esGalapagosDomicilio =
+        value === "domicilio" &&
+        provincia.value === "Galápagos";
+
+      // Campos de domicilio
+      domicilio.querySelectorAll("select, input").forEach(function (el) {
+        el.required =
+          value === "domicilio" &&
+          el.id !== "sager-address-reference" &&
+          el.id !== "sager-locality" &&
+          !(
+            (esLatacungaUrbana || esGalapagosDomicilio) &&
+            el.id === "sager-home-carrier"
+          );
+      });
+
+      // En Latacunga urbana no se necesita transportista nacional.
+      var grupoTransportistaLocal = transportistaDomicilio.parentElement;
+      grupoTransportistaLocal.hidden = esLatacungaUrbana;
+
+      // Campos de retiro en agencia
+      var esGalapagosAgencia =
+        value === "agencia" &&
+        provinciaAgencia.value === "Galápagos";
+
+      agencia.querySelectorAll("select, input").forEach(function (el) {
+        el.required =
+          value === "agencia" &&
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(el.id) &&
+          !(esGalapagosAgencia && el.id === "sager-carrier");
+      });
+
+      var costoEnvio = null;
+
+      if (value === "latacunga") {
+        costoEnvio = 0;
+        precioValor.textContent = "$0,00 — Sin costo";
+
+      } else if (esLatacungaUrbana) {
+        costoEnvio = 2;
+        precioValor.textContent = "$2,00";
+
+      } else if (value === "domicilio" && provincia.value && canton.value) {
+        if (transportistaDomicilio.value || provincia.value === "Galápagos") {
+          costoEnvio = obtenerTarifa(
+            provincia.value,
+            canton.value,
+            transportistaDomicilio.value
+          );
+
+          precioValor.textContent = Number.isNaN(costoEnvio)
+            ? "No se pudo validar el carrito. Revisa los productos."
+            : costoEnvio === null
+              ? "Cotización por WhatsApp"
+              : "$" + costoEnvio.toFixed(2).replace(".", ",");
+
+        } else {
+          precioValor.textContent = "Selecciona tu destino y transportista";
+        }
+
+      } else if (value === "agencia" && provinciaAgencia.value && cantonAgencia.value) {
+        if (transportista.value || provinciaAgencia.value === "Galápagos") {
+          costoEnvio = obtenerTarifa(
+            provinciaAgencia.value,
+            cantonAgencia.value,
+            transportista.value
+          );
+
+          precioValor.textContent = Number.isNaN(costoEnvio)
+            ? "No se pudo validar el carrito. Revisa los productos."
+            : costoEnvio === null
+              ? "Cotización por WhatsApp"
+              : "$" + costoEnvio.toFixed(2).replace(".", ",");
+
+        } else {
+          precioValor.textContent = "Selecciona tu destino y transportista";
+        }
+
+      } else {
+        precioValor.textContent = "Selecciona tu destino";
+      }
+
+      window.sagerErrorCalculoEnvio =
+        typeof costoEnvio === "number" && Number.isNaN(costoEnvio);
+      ultimoCostoEnvio = costoEnvio;
+      actualizarResumenTotal(costoEnvio);
+    }
+
+    [
+      provincia,
+      canton,
+      localidad,
+      transportistaDomicilio,
+      provinciaAgencia,
+      cantonAgencia,
+      localidadAgencia,
+      transportista
+    ].forEach(function (campo) {
+      campo.addEventListener("change", actualizar);
+    });
+
+    options.addEventListener("change", actualizar);
+    actualizar();
+
+    console.log("SAGER | Opciones de entrega creadas correctamente.");
+  }
+
+  var intentos = 0;
+
+  function esperar() {
+    if (document.getElementById("sager-customer-section")) {
+      iniciar();
+      return;
+    }
+
+    intentos++;
+
+    if (intentos < 40) setTimeout(esperar, 250);
+  }
+
+  esperar();
+
+})();
+
+
+// ==========================================
+// 6. MÉTODOS DE PAGO
+// ==========================================
+
+(function () {
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") return;
+
+  function createPaymentSection() {
+    const delivery = document.getElementById("sager-delivery-section");
+
+    if (!delivery || document.getElementById("sager-payment-section")) return;
+
+    const section = document.createElement("section");
+    section.id = "sager-payment-section";
+
+    section.innerHTML = `
+      <h2>Método de pago</h2>
+      <p class="sager-payment-intro">
+        Selecciona cómo deseas realizar el pago de tu pedido.
+      </p>
+
+      <div class="sager-payment-options">
+        <label class="sager-payment-option">
+          <input type="radio" name="sager-payment-method" value="transferencia" required>
+          <span>
+            <strong>Transferencia bancaria</strong>
+            <small>Realiza la transferencia y adjunta tu comprobante de pago.</small>
+          </span>
+        </label>
+
+        <label class="sager-payment-option">
+          <input type="radio" name="sager-payment-method" value="tarjeta" required>
+          <span>
+            <strong>Pago con tarjeta</strong>
+            <small>Recibirás un enlace de pago de Payphone después de recibir tu pedido.</small>
+          </span>
+        </label>
+      </div>
+
+      <div id="sager-transfer-panel" class="sager-payment-panel" hidden>
+        <h3>Selecciona tu banco</h3>
+
+        <select id="sager-bank-select">
+          <option value="">Selecciona tu banco</option>
+          <option value="guayaquil">Banco Guayaquil</option>
+          <option value="pichincha">Banco Pichincha</option>
+        </select>
+
+        <div id="sager-bank-guayaquil" class="sager-bank-details" hidden>
+          <h4>Banco Guayaquil</h4>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Banco</span>
+              <span class="sager-bank-value">Banco Guayaquil</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="Banco Guayaquil">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Titular</span>
+              <span class="sager-bank-value">Ramos Carrillo Santiago German</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="Ramos Carrillo Santiago German">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Tipo de cuenta</span>
+              <span class="sager-bank-value">Cuenta de ahorros</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="Cuenta de ahorros">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Número de cuenta</span>
+              <span class="sager-bank-value">35539748</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="35539748">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Cédula</span>
+              <span class="sager-bank-value">1804085379</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="1804085379">Copiar</button>
+          </div>
+        </div>
+
+        <div id="sager-bank-pichincha" class="sager-bank-details" hidden>
+          <h4>Banco Pichincha</h4>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Banco</span>
+              <span class="sager-bank-value">Banco Pichincha</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="Banco Pichincha">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Titular</span>
+              <span class="sager-bank-value">Ramos Carrillo Santiago German</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="Ramos Carrillo Santiago German">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Tipo de cuenta</span>
+              <span class="sager-bank-value">Cuenta de ahorro transaccional</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="Cuenta de ahorro transaccional">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Número de cuenta</span>
+              <span class="sager-bank-value">2214597921</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="2214597921">Copiar</button>
+          </div>
+          <div class="sager-bank-row">
+            <div class="sager-bank-info">
+              <span class="sager-bank-label">Cédula</span>
+              <span class="sager-bank-value">1804085379</span>
+            </div>
+            <button type="button" class="sager-copy-button" data-copy="1804085379">Copiar</button>
+          </div>
+        </div>
+
+        <p class="sager-payment-warning">
+          Antes de confirmar la transferencia, verifica que el nombre del beneficiario coincida con el titular indicado por Sager Store.
+        </p>
+
+        <label class="sager-receipt-label" for="sager-payment-receipt">
+          Adjunta tu comprobante de transferencia
+        </label>
+        <input
+          type="file"
+          id="sager-payment-receipt"
+          accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+        >
+        <span id="sager-receipt-name">Formatos permitidos: JPG, PNG y PDF.</span>
+      </div>
+
+      <div id="sager-card-panel" class="sager-payment-panel" hidden>
+        <div class="sager-card-message">
+          Una vez que recibamos tu pedido, nos comunicaremos contigo para enviarte el enlace de pago seguro de Payphone.
+        </div>
+      </div>
+    `;
+
+    delivery.insertAdjacentElement("afterend", section);
+
+    
+    // SEGUNDO RESUMEN DEL PEDIDO
+    const resumenInferior = document.createElement("section");
+    resumenInferior.id = "sager-order-summary-bottom";
+
+    resumenInferior.innerHTML = `
+      <div class="sager-summary-card">
+        <h2>Revisa tu pedido</h2>
+
+        <div id="sager-products-bottom"></div>
+
+        <div class="sager-summary-line">
+          <span>Subtotal</span>
+          <strong id="sager-subtotal-bottom">Por confirmar</strong>
+        </div>
+
+        <div class="sager-summary-line">
+          <span>Costo de entrega</span>
+          <strong id="sager-shipping-cost-bottom">Por confirmar</strong>
+        </div>
+
+        <div class="sager-summary-line" id="sager-payphone-fee-row" hidden>
+          <span>Recargo por pago con tarjeta (PayPhone 5,75 %)</span>
+          <strong id="sager-payphone-fee">Por confirmar</strong>
+        </div>
+
+        <div class="sager-summary-total">
+          <span>Total a pagar</span>
+          <strong id="sager-grand-total-bottom">Por confirmar</strong>
+        </div>
+      </div>
+    `;
+
+    section.appendChild(resumenInferior);
+
+    
+    const transferPanel = section.querySelector("#sager-transfer-panel");
+    const cardPanel = section.querySelector("#sager-card-panel");
+    const bankSelect = section.querySelector("#sager-bank-select");
+    const receiptInput = section.querySelector("#sager-payment-receipt");
+    const receiptName = section.querySelector("#sager-receipt-name");
+
+
+    // ACTUALIZAR SEGUNDO RESUMEN DEL PEDIDO
+    function actualizarResumenInferior() {
+      const contenedor = resumenInferior.querySelector("#sager-products-bottom");
+      const subtotalElemento = resumenInferior.querySelector("#sager-subtotal-bottom");
+      const envioElemento = resumenInferior.querySelector("#sager-shipping-cost-bottom");
+      const recargoFila = resumenInferior.querySelector("#sager-payphone-fee-row");
+      const recargoElemento = resumenInferior.querySelector("#sager-payphone-fee");
+      const totalElemento = resumenInferior.querySelector("#sager-grand-total-bottom");
+
+      const moneda = window.sagerMonedaPedido || "USD";
+const subtotalDisponible =
+  window.sagerSubtotalPedido !== undefined &&
+  window.sagerSubtotalPedido !== null;
+
+const subtotal = subtotalDisponible
+  ? Number(window.sagerSubtotalPedido)
+  : null;
+
+const costoEnvio = window.sagerCostoEnvio;
+const totalBase = window.sagerTotalPedido;
+
+      const formato = new Intl.NumberFormat("es-EC", {
+        style: "currency",
+        currency: moneda
+      });
+
+      contenedor.replaceChildren();
+
+      const carrito = window.LS && window.LS.cart;
+      const productos = carrito && Array.isArray(carrito.items)
+        ? carrito.items
+        : [];
+
+      productos.forEach(function (producto) {
+        const fila = document.createElement("div");
+        fila.className = "sager-product";
+
+        const informacion = document.createElement("div");
+        informacion.className = "sager-product-info";
+
+        const nombre = document.createElement("a");
+        nombre.className = "sager-product-name";
+        nombre.textContent = producto.name || "Producto LEGO";
+
+        if (producto.url) {
+          try {
+            const url = new URL(producto.url, window.location.origin);
+            if (url.origin === window.location.origin) {
+              nombre.href = url.href;
+            }
+          } catch (e) {}
+        }
+
+        informacion.appendChild(nombre);
+
+        if (producto.short_variant_name) {
+          const variante = document.createElement("div");
+          variante.className = "sager-product-detail";
+          variante.textContent = producto.short_variant_name;
+          informacion.appendChild(variante);
+        }
+
+        const cantidad = document.createElement("div");
+        cantidad.className = "sager-product-detail";
+        cantidad.textContent = "Cantidad: " + Number(producto.quantity || 0);
+        informacion.appendChild(cantidad);
+
+        const precio = document.createElement("div");
+        precio.className = "sager-product-price";
+
+        precio.textContent = formato.format(
+          Number(producto.unit_price || 0) *
+          Number(producto.quantity || 0) / 100
+        );
+
+        fila.appendChild(informacion);
+        fila.appendChild(precio);
+        contenedor.appendChild(fila);
+      });
+
+      subtotalElemento.textContent = subtotalDisponible
+  ? formato.format(subtotal)
+  : "Por confirmar";
+
+      envioElemento.textContent =
+        costoEnvio === null || costoEnvio === undefined
+          ? "Por confirmar"
+          : formato.format(Number(costoEnvio));
+
+      const metodoPago = section.querySelector(
+        'input[name="sager-payment-method"]:checked'
+      );
+
+      const esTarjeta = metodoPago && metodoPago.value === "tarjeta";
+
+      recargoFila.hidden = !esTarjeta;
+
+      if (
+  !subtotalDisponible ||
+  costoEnvio === null ||
+  costoEnvio === undefined ||
+  totalBase === null ||
+  totalBase === undefined
+) {
+        recargoElemento.textContent = "Por confirmar";
+        totalElemento.textContent = "Por confirmar";
+        return;
+      }
+
+      const total = Number(totalBase);
+
+      if (esTarjeta) {
+        const recargo = Math.round(total * 0.0575 * 100) / 100;
+
+        recargoElemento.textContent = formato.format(recargo);
+        totalElemento.textContent = formato.format(total + recargo);
+      } else {
+        totalElemento.textContent = formato.format(total);
+      }
+    }
+
+    document.addEventListener(
+      "sager:subtotal-actualizado",
+      actualizarResumenInferior
+    );
+
+    document.addEventListener(
+      "sager:total-actualizado",
+      actualizarResumenInferior
+    );
+
+    actualizarResumenInferior();
+
+    
+    section.querySelectorAll('input[name="sager-payment-method"]').forEach(radio => {
+      radio.addEventListener("change", function () {
+        const isTransfer = this.value === "transferencia";
+
+        transferPanel.hidden = !isTransfer;
+        cardPanel.hidden = isTransfer;
+
+        actualizarResumenInferior();
+        
+        bankSelect.required = isTransfer;
+        receiptInput.required = isTransfer;
+
+        if (!isTransfer) {
+          bankSelect.value = "";
+          section.querySelector("#sager-bank-guayaquil").hidden = true;
+          section.querySelector("#sager-bank-pichincha").hidden = true;
+          receiptInput.value = "";
+          receiptName.textContent = "Formatos permitidos: JPG, PNG y PDF.";
+        }
+      });
+    });
+
+    bankSelect.addEventListener("change", function () {
+      section.querySelector("#sager-bank-guayaquil").hidden = this.value !== "guayaquil";
+      section.querySelector("#sager-bank-pichincha").hidden = this.value !== "pichincha";
+    });
+
+    receiptInput.addEventListener("change", function () {
+      const file = this.files && this.files[0];
+
+      if (!file) {
+        receiptName.textContent = "Formatos permitidos: JPG, PNG y PDF.";
+        return;
+      }
+
+      const allowed = [
+        "image/jpeg",
+        "image/png",
+        "application/pdf"
+      ];
+
+      if (!allowed.includes(file.type)) {
+        this.value = "";
+        receiptName.textContent = "Formato no permitido. Selecciona un archivo JPG, PNG o PDF.";
+        return;
+      }
+
+      receiptName.textContent = "Archivo seleccionado: " + file.name;
+    });
+
+    section.querySelectorAll(".sager-copy-button").forEach(button => {
+      button.addEventListener("click", async function () {
+        const value = this.dataset.copy;
+        const originalText = "Copiar";
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+          } else {
+            const temporary = document.createElement("textarea");
+            temporary.value = value;
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            document.body.appendChild(temporary);
+            temporary.select();
+
+            const copied = document.execCommand("copy");
+            temporary.remove();
+
+            if (!copied) throw new Error("No se pudo copiar");
+          }
+
+          this.textContent = "¡Copiado!";
+          setTimeout(() => {
+            this.textContent = originalText;
+          }, 1500);
+
+        } catch (error) {
+          this.textContent = "No se pudo copiar";
+          setTimeout(() => {
+            this.textContent = originalText;
+          }, 1800);
+        }
+      });
+    });
+  }
+
+  const observer = new MutationObserver(createPaymentSection);
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+  createPaymentSection();
+
+})();
+
+// ==========================================
+// 7. CORRECCIÓN DE MODALIDADES DE ENTREGA
+// ==========================================
+
+(function () {
+  "use strict";
+
+  if (
+    window.location.pathname.replace(/\/+$/, "") !==
+    "/finalizar-pedido"
+  ) return;
+
+  function configurarEntrega() {
+    var section = document.getElementById("sager-delivery-section");
+
+    if (!section || section.dataset.sagerFixReady === "true") {
+      return false;
+    }
+
+    var domicilio = section.querySelector("#sager-home-fields");
+    var agencia = section.querySelector("#sager-agency-fields");
+    var retiro = section.querySelector("#sager-local-pickup");
+    var precio = section.querySelector("#sager-delivery-cost");
+    var precioContenedor = section.querySelector(".sager-delivery-price");
+    var opciones = section.querySelector(".sager-delivery-options");
+
+    if (!domicilio || !agencia || !retiro || !precio ||
+        !precioContenedor || !opciones) {
+      return false;
+    }
+
+    section.dataset.sagerFixReady = "true";
+
+    // Identificar los campos opcionales de retiro en agencia.
+    ["sager-agency-name", "sager-agency-address", "sager-locality", "sager-agency-locality"].forEach(function (id) {
+      var campo = section.querySelector("#" + id);
+
+      if (campo) {
+        campo.required = false;
+
+        var label = section.querySelector('label[for="' + id + '"]');
+
+        if (label && !label.textContent.includes("opcional")) {
+          label.textContent += " (opcional)";
+        }
+      }
+    });
+
+    // Aviso visible para todas las modalidades con costo.
+    var nota = document.createElement("p");
+    nota.id = "sager-delivery-cost-note";
+    nota.textContent =
+      "La tarifa de envío incluye flete, embalaje y seguro del paquete. Para Galápagos, el envío está sujeto a disponibilidad de vuelos.";
+
+    precioContenedor.insertAdjacentElement("afterend", nota);
+
+    function actualizarEntrega() {
+      var seleccionado = section.querySelector(
+        'input[name="sager-delivery-method"]:checked'
+      );
+
+      var modalidad = seleccionado ? seleccionado.value : "domicilio";
+
+      domicilio.hidden = modalidad !== "domicilio";
+      agencia.hidden = modalidad !== "agencia";
+      retiro.hidden = modalidad !== "latacunga";
+
+      // Los campos de domicilio solo son obligatorios al elegir domicilio.
+      domicilio.querySelectorAll("select, input").forEach(function (campo) {
+        campo.required =
+          modalidad === "domicilio" &&
+          campo.id !== "sager-address-reference" &&
+          campo.id !== "sager-locality" &&
+          !(campo.id === "sager-home-carrier" && campo.parentElement.hidden);
+      });
+
+      // En agencia: transportista y ubicación obligatorios.
+      // Nombre y dirección de sucursal son opcionales.
+      agencia.querySelectorAll("select, input").forEach(function (campo) {
+        campo.required =
+          modalidad === "agencia" &&
+          !["sager-agency-name", "sager-agency-address", "sager-agency-locality"].includes(campo.id);
+      });
+
+      nota.hidden = modalidad === "latacunga";
+    }
+
+    opciones.addEventListener("change", actualizarEntrega);
+    actualizarEntrega();
+
+    console.log("SAGER | Corrección de modalidades de entrega aplicada.");
+    return true;
+  }
+
+  if (configurarEntrega()) return;
+
+  var observador = new MutationObserver(function () {
+    if (configurarEntrega()) {
+      observador.disconnect();
+    }
+  });
+
+  observador.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+})();
+
+
+// ==========================================
+// 10. AVISO Y COTIZACIÓN PARA ENVÍOS A GALÁPAGOS
+// ==========================================
+
+(function () {
+  "use strict";
+
+  if (window.location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") {
+    return;
+  }
+
+  var WHATSAPP_URL = "#test-only-whatsapp-disabled";
+  var aviso = null;
+
+  function obtenerCampo(id) {
+    var campo = document.getElementById(id);
+    return campo ? String(campo.value || "").trim() : "";
+  }
+
+  function obtenerMoneda() {
+    return window.sagerMonedaPedido ||
+      (window.LS && window.LS.currency && window.LS.currency.code) ||
+      "USD";
+  }
+
+  function formatoDinero(valor) {
+    return new Intl.NumberFormat("es-EC", {
+      style: "currency",
+      currency: obtenerMoneda()
+    }).format(valor);
+  }
+
+  function construirMensajeCotizacion() {
+    var carrito = window.LS && window.LS.cart;
+    var productos = carrito && Array.isArray(carrito.items)
+      ? carrito.items
+      : [];
+
+    var subtotal = Number(window.sagerSubtotalPedido);
+    if (!isFinite(subtotal) && carrito) {
+      subtotal = Number(carrito.subtotal || 0) / 100;
+    }
+
+    var lineasProductos = productos.map(function (producto) {
+      var cantidad = Number(producto.quantity || 0);
+      var nombre = producto.name || "Producto LEGO";
+      var variante = producto.short_variant_name
+        ? " (" + producto.short_variant_name + ")"
+        : "";
+
+      return "• " + nombre + variante + " — " + cantidad + (cantidad === 1 ? " unidad" : " unidades");
+    });
+
+    var mensaje = [
+      "Hola, Sager Store. Quisiera consultar el costo de envío de mi pedido.",
+      "",
+      "Productos:",
+      lineasProductos.length
+        ? lineasProductos.join("\n")
+        : "No se pudieron recuperar los productos del carrito.",
+      "",
+      "Subtotal: " +
+        formatoDinero(isFinite(subtotal) ? subtotal : 0),
+      "",
+      "Ciudad de destino: [Escribe aquí tu ciudad]",
+      "",
+      "Quisiera conocer el costo total del envío antes de realizar el pago.",
+      "",
+      "¡Muchas gracias!"
+    ];
+
+    return mensaje.join("\n");
+  }
+
+  function crearAviso(customer) {
+    aviso = document.getElementById("sager-high-order-notice");
+
+    if (!aviso) {
+      aviso = document.createElement("section");
+      aviso.id = "sager-high-order-notice";
+    }
+
+    aviso.replaceChildren();
+
+    var titulo = document.createElement("h2");
+    titulo.textContent = "Importante: envíos a Galápagos";
+
+    var parrafoTarifa = document.createElement("p");
+    parrafoTarifa.textContent =
+      "Para pedidos con destino a Galápagos y un subtotal superior a $100, el costo de envío se confirma mediante una cotización individual.";
+
+    var parrafoPago = document.createElement("p");
+    parrafoPago.textContent =
+      "Antes de finalizar tu pedido, contáctanos por WhatsApp para confirmar el costo de envío aplicable a tu destino.";
+
+    var parrafoCotizacion = document.createElement("p");
+    parrafoCotizacion.textContent =
+      "El mensaje incluirá los productos y sus cantidades. Solo tendrás que indicar tu ciudad de destino para que podamos revisar el envío.";
+
+    var parrafoIncluye = document.createElement("p");
+    parrafoIncluye.textContent =
+      "Los valores incluyen flete, embalaje y seguro.";
+
+    var enlace = document.createElement("a");
+    enlace.href = WHATSAPP_URL;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = "Solicitar cotización por WhatsApp";
+    enlace.style.cssText =
+      "display:inline-block;background:#111;color:#fff;padding:12px 18px;border-radius:5px;text-decoration:none;font-weight:bold;";
+
+    enlace.addEventListener("click", function () {
+      this.href = WHATSAPP_URL + "?text=" +
+        encodeURIComponent(construirMensajeCotizacion());
+    });
+
+    var contenedorEnlace = document.createElement("p");
+    contenedorEnlace.style.marginTop = "16px";
+    contenedorEnlace.appendChild(enlace);
+
+    aviso.append(
+      titulo,
+      parrafoTarifa,
+      parrafoPago,
+      parrafoCotizacion,
+      parrafoIncluye,
+      contenedorEnlace
+    );
+
+    if (!aviso.isConnected) {
+      customer.parentNode.insertBefore(aviso, customer);
+    }
+  }
+
+  function actualizar() {
+    var customer = document.getElementById("sager-customer-section");
+    if (!customer) return;
+
+    if (!aviso || !aviso.isConnected) {
+      crearAviso(customer);
+    }
+
+    var subtotal = Number(window.sagerSubtotalPedido);
+    var modalidad = document.querySelector(
+      'input[name="sager-delivery-method"]:checked'
+    )?.value || "domicilio";
+    var provinciaDestino = modalidad === "agencia"
+      ? obtenerCampo("sager-agency-province")
+      : obtenerCampo("sager-province");
+
+    // El aviso de cotización solo corresponde a envíos a domicilio
+    // o a agencia; el retiro gratuito en La Fornace no requiere envío.
+    if (
+      modalidad === "latacunga" ||
+      !isFinite(subtotal) ||
+      subtotal <= 100 ||
+      provinciaDestino !== "Galápagos"
+    ) {
+      aviso.style.display = "none";
+      return;
+    }
+
+    aviso.style.display = "block";
+  }
+
+  document.addEventListener("sager:subtotal-actualizado", actualizar);
+  document.addEventListener("change", function (event) {
+    if (
+      event.target &&
+      (event.target.id === "sager-province" ||
+       event.target.id === "sager-agency-province" ||
+       event.target.name === "sager-delivery-method")
+    ) {
+      actualizar();
+    }
+  });
+
+  var observador = new MutationObserver(function () {
+    if (document.getElementById("sager-customer-section")) {
+      actualizar();
+      observador.disconnect();
+    }
+  });
+
+  observador.observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
+
+  actualizar();
+
+})();
