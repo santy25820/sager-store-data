@@ -94,6 +94,11 @@
       const original = Number(window.sagerSubtotalPedido || 0);
       const net = Math.max(0, Math.round((original - state.discount) * 100) / 100);
       state.commission = state.creator ? Math.round(net * 100) / 10000 : 0;
+      const shipping = window.sagerCostoEnvio;
+      window.sagerTotalPedido =
+        shipping === null || shipping === undefined
+          ? null
+          : Number((net + Number(shipping)).toFixed(2));
       window.sagerDescuentoCupon = state.discount;
       window.sagerSubtotalNetoPedido = net;
       window.sagerCodigoCupon = state.coupon;
@@ -124,9 +129,19 @@
           netBottom.querySelector("strong").textContent = money(net);
         }
         const total = bottom.querySelector("#sager-grand-total-bottom");
-        if (total && window.sagerTotalPedido != null) {
-          const esTarjeta = !!bottom.querySelector('input[name="sager-payment-method"]:checked');
-          total.textContent = money(Number(window.sagerTotalPedido));
+        const payphoneRow = bottom.querySelector("#sager-payphone-fee-row");
+        const payphoneValue = bottom.querySelector("#sager-payphone-fee");
+        const payment = bottom.querySelector('input[name="sager-payment-method"]:checked');
+        const card = payment && payment.value === "tarjeta";
+        if (payphoneRow) payphoneRow.hidden = !card;
+        if (window.sagerTotalPedido == null) {
+          if (total) total.textContent = "Por confirmar";
+          if (payphoneValue) payphoneValue.textContent = "Por confirmar";
+        } else if (total) {
+          const base = Number(window.sagerTotalPedido);
+          const fee = card ? Math.round(base * 0.0575 * 100) / 100 : 0;
+          if (payphoneValue) payphoneValue.textContent = money(fee);
+          total.textContent = money(base + fee);
         }
       }
 
@@ -191,7 +206,8 @@
       input.value = code;
       const net = Math.max(0, Number(window.sagerSubtotalPedido || 0) - state.discount);
       state.commission = Math.round(net * 100) / 10000;
-      message.textContent = "Código aplicado. No cambia el precio; se atribuirá una comisión al creador.";
+      const comisionEstimada = Math.round(net * 100) / 10000;
+      message.textContent = "Código aplicado. No cambia el precio; comisión atribuida estimada: " + money(comisionEstimada) + ".";
       message.dataset.state = "success";
       updateTotals();
     }
