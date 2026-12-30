@@ -90,7 +90,7 @@ window.SAGER_TEST_PROMOTIONS = {
 <script>
 (function () {
   "use strict";
-  if (location.pathname.replace(/\\/+$/, "") !== "/finalizar-pedido") return;
+  if (location.pathname.replace(/\/+$/, "") !== "/finalizar-pedido") return;
 
   function money(cents) {
     return new Intl.NumberFormat("es-EC", {style:"currency",currency:"USD"}).format(cents / 100);
