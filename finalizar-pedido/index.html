@@ -13,6 +13,21 @@
 .test-footnote{max-width:760px;margin:18px auto;color:#aaa;font-size:12px;line-height:1.5}
 @media(max-width:480px){body{padding:14px 8px 32px}}
 </style>
+<style>
+.sager-promo-card{margin-top:18px}
+.sager-promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sager-promo-field{min-width:0}
+.sager-promo-field label{display:block;margin-bottom:7px;font-size:13px;font-weight:650;color:#333}
+.sager-promo-entry{display:flex;gap:8px}
+.sager-promo-entry input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font:inherit;text-transform:uppercase}
+.sager-promo-entry button{border:0;border-radius:6px;background:#f59e0b;color:#171717;padding:0 16px;font-weight:700;cursor:pointer}
+.sager-promo-message{min-height:18px;margin:7px 0 0;font-size:12px;color:#777}
+.sager-promo-message[data-state="success"]{color:#167044}
+.sager-promo-message[data-state="error"]{color:#b42318}
+.sager-promo-disclaimer{margin:14px 0 0;color:#8a6a38;font-size:11px;line-height:1.5}
+#sager-coupon-discount-line strong,#sager-coupon-discount-bottom strong{color:#167044}
+@media(max-width:600px){.sager-promo-grid{grid-template-columns:1fr}.sager-promo-entry button{padding:0 12px}}
+</style>
 </head>
 <body>
 <section class="test-banner">
@@ -42,5 +57,19 @@ window.LS={currency:{code:"USD"},cart:{id:9000000001,hash:"SAGER-LOCAL-TEST",sub
 var active=document.getElementById("scenario-"+(scenarios[scenario]?scenario:"carrito"));if(active)active.classList.add("active");
 })();
 </script>
-<script src="../destinos.js"></script><script src="../checkout/footer.test.js"></script>
+<script>
+window.SAGER_TEST_PROMOTIONS = {
+  localTestOnly: true,
+  coupons: [
+    { codigo: "DEMO10", activo: true, tipo: "porcentaje", valor: 10, subtotalMinimo: 0 },
+    { codigo: "DEMO5", activo: true, tipo: "fijo", valor: 5, subtotalMinimo: 0 },
+    { codigo: "DEMO15", activo: true, tipo: "porcentaje", valor: 15, subtotalMinimo: 50, descuentoMaximo: 10 }
+  ],
+  creators: [
+    { codigo: "CREADORTEST", nombre: "Creador de prueba", activo: true },
+    { codigo: "CREADOR2", nombre: "Segundo creador de prueba", activo: true }
+  ]
+};
+</script>
+<script src="../destinos.js"></script><script src="../checkout/footer.test.js"></script><script src="../checkout/promociones.test.js"></script>
 </body></html>
