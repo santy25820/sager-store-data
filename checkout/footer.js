@@ -1089,12 +1089,33 @@ function actualizarResumenTotal(costoEnvio) {
       }
 
       if (prov === "Galápagos" && subtotalNumero > 100) return null;
-      if (prov === "Galápagos") return 15;
 
       var articulos = window.LS && window.LS.cart &&
         Array.isArray(window.LS.cart.items)
           ? window.LS.cart.items
           : [];
+
+      if (!articulos.length) return NaN;
+
+      // Validar todas las líneas en todos los tramos, no solo sobre $1.500.
+      // Así el checkout no acepta cantidades fraccionarias ni omite productos.
+      var agrupacion;
+
+      try {
+        agrupacion = agruparArticulosCompacto(articulos, 150000);
+      } catch (error) {
+        console.error("SAGER | No se pudo validar el detalle del carrito:", error);
+        return NaN;
+      }
+
+      if (agrupacion.totalCentavos !== subtotalCentavos) {
+        console.error(
+          "SAGER | El detalle de productos no coincide con el subtotal del carrito."
+        );
+        return NaN;
+      }
+
+      if (prov === "Galápagos") return 15;
 
       var base;
 
@@ -1102,25 +1123,7 @@ function actualizarResumenTotal(costoEnvio) {
         // Hasta $1.500 se conserva una sola tarifa sobre el subtotal completo.
         base = tarifaPorValor(subtotalNumero, prov, can);
       } else {
-        // Sobre $1.500 el detalle debe ser íntegro: no truncar ni omitir líneas.
-        if (!articulos.length) return NaN;
-
-        var agrupacion;
-
-        try {
-          agrupacion = agruparArticulosCompacto(articulos, 150000);
-        } catch (error) {
-          console.error("SAGER | No se pudo validar el detalle del carrito:", error);
-          return NaN;
-        }
-
-        if (agrupacion.totalCentavos !== subtotalCentavos) {
-          console.error(
-            "SAGER | El detalle de productos no coincide con el subtotal del carrito."
-          );
-          return NaN;
-        }
-
+        // Sobre $1.500 se aplica First Fit Decreasing en grupos de hasta $1.500.
         var totalTarifaCentavos = 0;
 
         try {
