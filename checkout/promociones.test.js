@@ -92,6 +92,20 @@
 
     function updateTotals() {
       const original = Number(window.sagerSubtotalPedido || 0);
+      if (state.coupon) {
+        const currentCoupon = (config.coupons || []).find(item => normalize(item.codigo) === state.coupon);
+        try {
+          state.discount = calculateCoupon(currentCoupon, original);
+        } catch (error) {
+          state.coupon = "";
+          state.discount = 0;
+          const couponMessage = document.getElementById("sager-coupon-message");
+          if (couponMessage) {
+            couponMessage.textContent = "El cupón dejó de ser aplicable al cambiar el carrito: " + error.message;
+            couponMessage.dataset.state = "error";
+          }
+        }
+      }
       const net = Math.max(0, Math.round((original - state.discount) * 100) / 100);
       state.commission = state.creator ? Math.round(net * 100) / 10000 : 0;
       const shipping = window.sagerCostoEnvio;
