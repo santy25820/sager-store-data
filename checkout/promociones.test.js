@@ -134,8 +134,8 @@
           if (!discountBottom) {
             discountBottom = makeLine("sager-coupon-discount-bottom", "Descuento promocional");
             netBottom = makeLine("sager-net-subtotal-bottom", "Subtotal con descuento");
-            subtotal.parentElement.insertBefore(discountBottom, shipping);
-            subtotal.parentElement.insertBefore(netBottom, shipping);
+            subtotal.parentElement.insertAdjacentElement("afterend", discountBottom);
+            discountBottom.insertAdjacentElement("afterend", netBottom);
           }
           discountBottom.querySelector("strong").textContent = state.discount
             ? "−" + money(state.discount)
@@ -160,8 +160,10 @@
       }
 
       const topTotal = document.getElementById("sager-grand-total");
-      if (topTotal && window.sagerTotalPedido != null) {
-        topTotal.textContent = money(Number(window.sagerTotalPedido));
+      if (topTotal) {
+        topTotal.textContent = window.sagerTotalPedido == null
+          ? "Por confirmar"
+          : money(Number(window.sagerTotalPedido));
       }
       document.dispatchEvent(new Event("sager:promo-actualizado"));
     }
@@ -180,8 +182,11 @@
       }
       const matches = (config.coupons || []).filter(item => normalize(item.codigo) === code);
       if (matches.length !== 1) {
+        state.coupon = "";
+        state.discount = 0;
         message.textContent = "El cupón no existe o no está disponible.";
         message.dataset.state = "error";
+        updateTotals();
         return;
       }
       try {
@@ -212,8 +217,11 @@
       }
       const matches = (config.creators || []).filter(item => normalize(item.codigo) === code && item.activo === true);
       if (matches.length !== 1) {
+        state.creator = "";
+        state.commission = 0;
         message.textContent = "El código de creador no existe o no está disponible.";
         message.dataset.state = "error";
+        updateTotals();
         return;
       }
       state.creator = code;
