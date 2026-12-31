@@ -1001,3 +1001,26 @@ body:has(#sager-order-summary) #sager-order-summary-bottom {
     width: calc(100% - 24px);
   }
 }
+
+
+/* Ajuste final: centrar bloques principales y mejorar contraste de Turnstile. */
+body:has(#sager-order-summary) #sager-order-summary,
+body:has(#sager-order-summary) #sager-order-summary-bottom {
+  display: block;
+  align-self: center;
+  position: relative;
+  left: auto;
+  right: auto;
+  transform: none;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+body:has(#sager-order-summary) #sager-turnstile-container h3,
+body:has(#sager-order-summary) #sager-turnstile-container p {
+  color: #f5f5f5 !important;
+}
+
+body:has(#sager-order-summary) #sager-turnstile-container {
+  color: #f5f5f5;
+}
