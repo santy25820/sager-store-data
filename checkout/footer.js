@@ -1477,12 +1477,12 @@ function actualizarResumenTotal(costoEnvio) {
 
     resumenInferior.innerHTML = `
       <div class="sager-summary-card">
-        <h2>Revisa tu pedido</h2>
+        <h2>Resumen de tu pedido</h2>
 
         <div id="sager-products-bottom"></div>
 
         <div class="sager-summary-line">
-          <span>Subtotal de productos</span>
+          <span>Subtotal</span>
           <strong id="sager-subtotal-bottom">Por confirmar</strong>
         </div>
 
@@ -1497,7 +1497,7 @@ function actualizarResumenTotal(costoEnvio) {
         </div>
 
         <div class="sager-summary-line">
-          <span>Costo de entrega</span>
+          <span>Envío</span>
           <strong id="sager-shipping-cost-bottom">Por confirmar</strong>
         </div>
 
@@ -1507,13 +1507,119 @@ function actualizarResumenTotal(costoEnvio) {
         </div>
 
         <div class="sager-summary-total">
-          <span>Total a pagar</span>
+          <span>Total de tu pedido</span>
           <strong id="sager-grand-total-bottom">Por confirmar</strong>
         </div>
       </div>
     `;
 
     section.appendChild(resumenInferior);
+
+    // MANTENER EL RESUMEN ORIGINAL Y EL INFERIOR CON LOS MISMOS IMPORTES.
+    function prepararResumenSuperior() {
+      const resumen = document.getElementById("sager-order-summary");
+      const subtotal = document.getElementById("sager-subtotal");
+      const envio = document.getElementById("sager-shipping-cost");
+      const total = document.getElementById("sager-grand-total");
+
+      if (!resumen || !subtotal || !envio || !total) return null;
+
+      function crearFila(id, etiqueta, clase) {
+        let fila = document.getElementById(id);
+        if (fila) return fila;
+
+        fila = document.createElement("div");
+        fila.id = id;
+        fila.className = clase || "sager-summary-line";
+
+        const texto = document.createElement("span");
+        texto.textContent = etiqueta;
+        const valor = document.createElement("strong");
+        valor.id = id + "-value";
+
+        fila.appendChild(texto);
+        fila.appendChild(valor);
+        return fila;
+      }
+
+      const filaEnvio = envio.closest(".sager-summary-line") || envio.parentElement;
+      const filaTotal = total.closest(".sager-summary-total") || total.parentElement;
+      if (!filaEnvio || !filaTotal) return null;
+
+      const descuento = crearFila(
+        "sager-discount-row-top",
+        "Descuento promocional"
+      );
+      const neto = crearFila(
+        "sager-net-subtotal-row-top",
+        "Subtotal neto"
+      );
+      const recargo = crearFila(
+        "sager-payphone-fee-row-top",
+        "Recargo por pago con tarjeta (PayPhone 5,75 %)"
+      );
+
+      resumen.insertBefore(descuento, filaEnvio);
+      resumen.insertBefore(neto, filaEnvio);
+      resumen.insertBefore(recargo, filaTotal);
+
+      const titulo = resumen.querySelector("h2");
+      if (titulo) titulo.textContent = "Resumen de tu pedido";
+
+      return {
+        subtotal: subtotal,
+        descuentoFila: descuento,
+        descuento: descuento.querySelector("strong"),
+        neto: neto.querySelector("strong"),
+        envio: envio,
+        recargoFila: recargo,
+        recargo: recargo.querySelector("strong"),
+        total: total
+      };
+    }
+
+    const resumenSuperior = prepararResumenSuperior();
+
+    function actualizarResumenSuperior(datos) {
+      if (!resumenSuperior) return;
+
+      const formato = datos.formato;
+      resumenSuperior.subtotal.textContent = datos.subtotalDisponible
+        ? formato.format(datos.subtotal)
+        : "Por confirmar";
+      resumenSuperior.descuentoFila.hidden = !(datos.descuento > 0);
+      resumenSuperior.descuento.textContent = "-" + formato.format(datos.descuento);
+      resumenSuperior.neto.textContent = datos.subtotalDisponible
+        ? formato.format(datos.subtotalNeto)
+        : "Por confirmar";
+      resumenSuperior.envio.textContent =
+        datos.costoEnvio === null || datos.costoEnvio === undefined
+          ? "Por confirmar"
+          : formato.format(Number(datos.costoEnvio));
+
+      resumenSuperior.recargoFila.hidden = !datos.esTarjeta;
+
+      if (
+        !datos.subtotalDisponible ||
+        datos.costoEnvio === null ||
+        datos.costoEnvio === undefined ||
+        datos.totalBase === null ||
+        datos.totalBase === undefined
+      ) {
+        resumenSuperior.recargo.textContent = "Por confirmar";
+        resumenSuperior.total.textContent = "Por confirmar";
+        return;
+      }
+
+      const base = Number(datos.totalBase);
+      if (datos.esTarjeta) {
+        const recargo = Math.round(base * 0.0575 * 100) / 100;
+        resumenSuperior.recargo.textContent = formato.format(recargo);
+        resumenSuperior.total.textContent = formato.format(base + recargo);
+      } else {
+        resumenSuperior.total.textContent = formato.format(base);
+      }
+    }
 
     
     const transferPanel = section.querySelector("#sager-transfer-panel");
@@ -1629,6 +1735,17 @@ const totalBase = window.sagerTotalPedido;
       );
 
       const esTarjeta = metodoPago && metodoPago.value === "tarjeta";
+
+      actualizarResumenSuperior({
+        formato: formato,
+        subtotalDisponible: subtotalDisponible,
+        subtotal: subtotal,
+        descuento: descuento,
+        subtotalNeto: subtotalNeto,
+        costoEnvio: costoEnvio,
+        totalBase: totalBase,
+        esTarjeta: !!esTarjeta
+      });
 
       recargoFila.hidden = !esTarjeta;
 
