@@ -1559,9 +1559,9 @@ function actualizarResumenTotal(costoEnvio) {
         "Recargo por pago con tarjeta (PayPhone 5,75 %)"
       );
 
-      resumen.insertBefore(descuento, filaEnvio);
-      resumen.insertBefore(neto, filaEnvio);
-      resumen.insertBefore(recargo, filaTotal);
+      filaEnvio.parentElement.insertBefore(descuento, filaEnvio);
+      filaEnvio.parentElement.insertBefore(neto, filaEnvio);
+      filaTotal.parentElement.insertBefore(recargo, filaTotal);
 
       const titulo = resumen.querySelector("h2");
       if (titulo) titulo.textContent = "Resumen de tu pedido";
