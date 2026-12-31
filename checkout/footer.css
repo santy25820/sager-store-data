@@ -1024,3 +1024,12 @@ body:has(#sager-order-summary) #sager-turnstile-container p {
 body:has(#sager-order-summary) #sager-turnstile-container {
   color: #f5f5f5;
 }
+
+/* Centrado de la columna principal de Tienda Nube en escritorio.
+   El checkout vive dentro de .row > .col-md-8; centrar solo las
+   tarjetas no corrige la alineación de esa columna de Bootstrap. */
+@media (min-width: 768px) {
+  body:has(#sager-order-summary) .row:has(> .col-md-8:has(#sager-order-summary)) {
+    justify-content: center !important;
+  }
+}
