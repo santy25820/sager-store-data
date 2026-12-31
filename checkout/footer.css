@@ -967,3 +967,37 @@ body:has(#sager-order-summary) #sager-custom-checkout .sager-checkout-button:hov
     font-size: 13px;
   }
 }
+
+
+/* ==========================================================
+   SAGER STORE | AJUSTE DE ESTRUCTURA NATIVA DE TIENDA NUBE
+   Oculta el título duplicado de la plantilla y conserva
+   separación visual respecto al menú superior.
+   ========================================================== */
+body:has(#sager-order-summary) .container:has(> section.page-header[data-store="page-title"]) {
+  display: none !important;
+}
+
+body:has(#sager-order-summary) #sager-order-summary {
+  width: min(100% - 28px, 900px);
+  max-width: 900px;
+  margin: 52px auto 30px;
+}
+
+body:has(#sager-order-summary) #sager-order-summary-bottom {
+  width: min(100% - 28px, 900px);
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 600px) {
+  body:has(#sager-order-summary) #sager-order-summary {
+    width: calc(100% - 24px);
+    margin: 38px auto 20px;
+  }
+
+  body:has(#sager-order-summary) #sager-order-summary-bottom {
+    width: calc(100% - 24px);
+  }
+}
