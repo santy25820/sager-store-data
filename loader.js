@@ -564,6 +564,18 @@
   }
 
 
+
+  // Página Programa de Creadores: presentación visual inicial, sin formulario ni lógica de postulaciones.
+  if (window.location.pathname.replace(/\\/+$/, "") === "/programa-de-creadores") {
+    ready().then(function () {
+      return loadCSS("sager-creators-page-css-v1", "pagina-creadores/creadores.css");
+    }).then(function () {
+      return loadJS("sager-creators-page-js-v1", "pagina-creadores/creadores.js");
+    }).catch(function (error) {
+      console.warn("SAGER | No se pudo cargar la página Programa de Creadores.", error);
+    });
+  }
+
   // Página de Contacto: utiliza el mismo cargador general, sin una segunda etiqueta script.
   if ((window.location.pathname === "/contacto" || window.location.pathname === "/contacto/")) {
     ready().then(function () {
