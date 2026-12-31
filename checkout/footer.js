@@ -1542,9 +1542,16 @@ function actualizarResumenTotal(costoEnvio) {
         return fila;
       }
 
+      const filaSubtotal = subtotal.closest(".sager-summary-line") || subtotal.parentElement;
       const filaEnvio = envio.closest(".sager-summary-line") || envio.parentElement;
       const filaTotal = total.closest(".sager-summary-total") || total.parentElement;
-      if (!filaEnvio || !filaTotal) return null;
+      if (!filaSubtotal || !filaEnvio || !filaTotal) return null;
+
+      // Aplicar a la tarjeta superior las mismas clases y estructura visual
+      // que utiliza el resumen inferior, sin modificar el HTML base.
+      filaSubtotal.classList.add("sager-summary-line");
+      filaEnvio.classList.add("sager-summary-line");
+      filaTotal.classList.add("sager-summary-total");
 
       const descuento = crearFila(
         "sager-discount-row-top",
@@ -1559,7 +1566,7 @@ function actualizarResumenTotal(costoEnvio) {
         "Recargo por pago con tarjeta (PayPhone 5,75 %)"
       );
 
-      filaEnvio.parentElement.insertBefore(descuento, filaEnvio);
+      filaSubtotal.parentElement.insertBefore(descuento, filaEnvio);
       filaEnvio.parentElement.insertBefore(neto, filaEnvio);
       filaTotal.parentElement.insertBefore(recargo, filaTotal);
 
