@@ -26,21 +26,7 @@
           </div>
           <div class="sager-creators__art" aria-hidden="true">
             <div class="sager-creators__brick">
-              <svg viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <g stroke="#E4B85F" stroke-width="4" stroke-linejoin="round">
-                  <path d="M36 76 120 34l84 42-84 42L36 76Z" fill="#D9A441" fill-opacity=".2"/>
-                  <path d="M36 76v78l84 42v-78L36 76Z" fill="#D9A441" fill-opacity=".12"/>
-                  <path d="M204 76v78l-84 42v-78l84-42Z" fill="#D9A441" fill-opacity=".24"/>
-                  <path d="m74 57 84 42M120 34v84" opacity=".8"/>
-                  <path d="M72 96v26m96-26v26" stroke-linecap="round" opacity=".55"/>
-                  <path d="M88 145h64" stroke-linecap="round" opacity=".7"/>
-                </g>
-                <g fill="#E4B85F" stroke="#171717" stroke-width="2">
-                  <ellipse cx="79" cy="48" rx="15" ry="8"/>
-                  <ellipse cx="120" cy="28" rx="15" ry="8"/>
-                  <ellipse cx="161" cy="48" rx="15" ry="8"/>
-                </g>
-              </svg>
+              <span class="sager-creators__lego-icon"></span>
             </div>
             <span class="sager-creators__art-label">CREA · COMPARTE · CONSTRUYE</span>
           </div>
