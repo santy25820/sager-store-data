@@ -705,3 +705,265 @@
     font-size: 13px;
   }
 }
+
+
+
+/* ==========================================================
+   SAGER STORE | REDISEÑO VISUAL DEL CHECKOUT
+   Inspirado en la guía BrickLink: negro, paneles carbón y dorado.
+   Solo presentación; no modifica campos, cálculos ni procesos.
+   ========================================================== */
+body:has(#sager-order-summary) {
+  background: #101010 !important;
+  color: #f5f5f5;
+}
+body:has(#sager-order-summary) #sager-order-summary,
+body:has(#sager-order-summary) #sager-order-summary-bottom {
+  width: min(100% - 28px, 900px);
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 0;
+  color: #f5f5f5;
+}
+body:has(#sager-order-summary) .sager-summary-header {
+  margin-bottom: 22px;
+  padding: clamp(28px, 5vw, 54px) clamp(20px, 4vw, 42px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 88% 12%, rgba(217,164,65,.18), transparent 43%),
+    linear-gradient(135deg,#202020,#111);
+}
+body:has(#sager-order-summary) .sager-eyebrow {
+  color: #d9a441;
+  letter-spacing: .16em;
+}
+body:has(#sager-order-summary) .sager-summary-header h1 {
+  margin: 9px 0 12px;
+  color: #fff;
+  font-size: clamp(28px,4vw,40px);
+  letter-spacing: -.03em;
+}
+body:has(#sager-order-summary) .sager-summary-header p {
+  margin: 0;
+  color: #c9c9c9;
+  line-height: 1.65;
+}
+body:has(#sager-order-summary) .sager-summary-card,
+body:has(#sager-order-summary) .sager-form-card,
+body:has(#sager-order-summary) .sager-delivery-card,
+body:has(#sager-order-summary) #sager-payment-section {
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 17px;
+  background: #171717;
+  color: #f5f5f5;
+  box-shadow: 0 12px 34px rgba(0,0,0,.16);
+}
+body:has(#sager-order-summary) .sager-summary-card,
+body:has(#sager-order-summary) .sager-form-card,
+body:has(#sager-order-summary) .sager-delivery-card,
+body:has(#sager-order-summary) #sager-payment-section {
+  padding: clamp(18px,3vw,26px);
+}
+body:has(#sager-order-summary) .sager-summary-card h2,
+body:has(#sager-order-summary) .sager-form-heading h2,
+body:has(#sager-order-summary) .sager-delivery-card h2,
+body:has(#sager-order-summary) #sager-payment-section h2 {
+  color: #fff;
+  font-size: clamp(19px,2.5vw,23px);
+  letter-spacing: -.015em;
+}
+body:has(#sager-order-summary) .sager-form-heading p,
+body:has(#sager-order-summary) .sager-delivery-intro,
+body:has(#sager-order-summary) #sager-payment-section .sager-payment-intro {
+  color: #bdbdbd;
+  line-height: 1.65;
+}
+body:has(#sager-order-summary) .sager-product {
+  border-color: rgba(255,255,255,.1);
+}
+body:has(#sager-order-summary) .sager-product-name,
+body:has(#sager-order-summary) .sager-product-price {
+  color: #fff;
+}
+body:has(#sager-order-summary) .sager-product-name:hover {
+  color: #e7c27c;
+}
+body:has(#sager-order-summary) .sager-product-detail,
+body:has(#sager-order-summary) .sager-summary-note {
+  color: #aaa;
+}
+body:has(#sager-order-summary) .sager-summary-line,
+body:has(#sager-order-summary) #sager-order-summary-bottom .sager-summary-line {
+  border-color: rgba(255,255,255,.1);
+  color: #d7d7d7;
+}
+body:has(#sager-order-summary) .sager-summary-line strong,
+body:has(#sager-order-summary) #sager-order-summary-bottom .sager-summary-line strong {
+  color: #fff;
+}
+body:has(#sager-order-summary) .sager-summary-total strong {
+  color: #d9a441;
+}
+body:has(#sager-order-summary) .sager-empty {
+  color: #bbb;
+}
+body:has(#sager-order-summary) .sager-empty a {
+  color: #e7c27c;
+}
+body:has(#sager-order-summary) .sager-field label,
+body:has(#sager-order-summary) .sager-delivery-field label,
+body:has(#sager-order-summary) .sager-receipt-label {
+  color: #e8e8e8;
+}
+body:has(#sager-order-summary) .sager-field label span,
+body:has(#sager-order-summary) .sager-form-required {
+  color: #999;
+}
+body:has(#sager-order-summary) .sager-field input,
+body:has(#sager-order-summary) .sager-delivery-field select,
+body:has(#sager-order-summary) .sager-delivery-field input,
+body:has(#sager-order-summary) #sager-bank-select,
+body:has(#sager-order-summary) #sager-payment-receipt {
+  min-height: 46px;
+  border: 1px solid #454545;
+  border-radius: 9px;
+  background: #202020;
+  color: #f5f5f5;
+  color-scheme: dark;
+}
+body:has(#sager-order-summary) .sager-field input::placeholder,
+body:has(#sager-order-summary) .sager-delivery-field input::placeholder {
+  color: #888;
+}
+body:has(#sager-order-summary) .sager-field input:focus,
+body:has(#sager-order-summary) .sager-delivery-field select:focus,
+body:has(#sager-order-summary) .sager-delivery-field input:focus,
+body:has(#sager-order-summary) #sager-bank-select:focus {
+  border-color: #d9a441;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(217,164,65,.13);
+}
+body:has(#sager-order-summary) .sager-delivery-option,
+body:has(#sager-order-summary) .sager-payment-option {
+  border: 1px solid #393939;
+  border-radius: 12px;
+  background: #1d1d1d;
+  color: #eee;
+  transition: border-color .18s ease, background .18s ease;
+}
+body:has(#sager-order-summary) .sager-delivery-option:has(input:checked),
+body:has(#sager-order-summary) .sager-payment-option:has(input:checked) {
+  border-color: #d9a441;
+  background: linear-gradient(120deg,rgba(217,164,65,.12),rgba(255,255,255,.025));
+}
+body:has(#sager-order-summary) .sager-delivery-option input,
+body:has(#sager-order-summary) .sager-payment-option input {
+  accent-color: #d9a441;
+}
+body:has(#sager-order-summary) .sager-delivery-option small,
+body:has(#sager-order-summary) .sager-payment-option small,
+body:has(#sager-order-summary) .sager-delivery-help,
+body:has(#sager-order-summary) #sager-delivery-cost-note {
+  color: #aaa;
+}
+body:has(#sager-order-summary) .sager-delivery-details {
+  border-color: rgba(255,255,255,.1);
+}
+body:has(#sager-order-summary) .sager-delivery-price {
+  border-color: rgba(255,255,255,.1);
+  color: #eee;
+}
+body:has(#sager-order-summary) .sager-delivery-price strong {
+  color: #d9a441;
+}
+body:has(#sager-order-summary) .sager-pickup-place,
+body:has(#sager-order-summary) .sager-bank-details,
+body:has(#sager-order-summary) .sager-card-message {
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 11px;
+  background: #202020;
+  color: #e5e5e5;
+}
+body:has(#sager-order-summary) .sager-bank-row {
+  border-color: rgba(255,255,255,.1);
+}
+body:has(#sager-order-summary) .sager-bank-label,
+body:has(#sager-order-summary) #sager-receipt-name {
+  color: #aaa;
+}
+body:has(#sager-order-summary) .sager-bank-value {
+  color: #fff;
+}
+body:has(#sager-order-summary) .sager-copy-button {
+  border: 1px solid #555;
+  border-radius: 7px;
+  background: #292929;
+  color: #f5f5f5;
+}
+body:has(#sager-order-summary) .sager-copy-button:hover {
+  border-color: #d9a441;
+  background: #333;
+}
+body:has(#sager-order-summary) .sager-payment-warning {
+  border: 1px solid rgba(217,164,65,.28);
+  border-left: 3px solid #d9a441;
+  border-radius: 9px;
+  background: rgba(217,164,65,.1);
+  color: #e8d8b8;
+}
+body:has(#sager-order-summary) .sager-info-dialog {
+  border: 1px solid #444;
+  background: #171717;
+  color: #f5f5f5;
+}
+body:has(#sager-order-summary) .sager-info-dialog h2,
+body:has(#sager-order-summary) .sager-info-dialog h3 {
+  color: #fff;
+}
+body:has(#sager-order-summary) .sager-info-dialog p {
+  color: #c5c5c5;
+}
+body:has(#sager-order-summary) .sager-info-close {
+  background: #292929;
+  color: #fff;
+}
+body:has(#sager-order-summary) .sager-whatsapp-float {
+  box-shadow: 0 8px 26px rgba(0,0,0,.4);
+}
+body:has(#sager-order-summary) #sager-custom-checkout .sager-checkout-content {
+  border: 1px solid rgba(217,164,65,.3);
+  border-radius: 13px;
+  background: linear-gradient(135deg,#202020,#151515);
+}
+body:has(#sager-order-summary) #sager-custom-checkout .sager-checkout-title {
+  color: #fff;
+}
+body:has(#sager-order-summary) #sager-custom-checkout .sager-checkout-description {
+  color: #bbb;
+}
+body:has(#sager-order-summary) #sager-custom-checkout .sager-checkout-button {
+  border-radius: 999px;
+  background: #d9a441;
+  color: #171717;
+  font-weight: 800;
+}
+body:has(#sager-order-summary) #sager-custom-checkout .sager-checkout-button:hover {
+  background: #e7bd68;
+}
+@media (max-width: 600px) {
+  body:has(#sager-order-summary) #sager-order-summary,
+  body:has(#sager-order-summary) #sager-order-summary-bottom {
+    width: calc(100% - 24px);
+    margin: 20px auto;
+  }
+  body:has(#sager-order-summary) .sager-summary-header {
+    border-radius: 16px;
+  }
+  body:has(#sager-order-summary) .sager-summary-line,
+  body:has(#sager-order-summary) #sager-order-summary-bottom .sager-summary-line {
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+  }
+}
