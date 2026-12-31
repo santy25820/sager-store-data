@@ -57,6 +57,30 @@
   box-sizing: border-box;
 }
 
+/* Las filas del primer resumen comparten el mismo diseño que el resumen inferior. */
+#sager-order-summary .sager-summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ededed;
+  font-size: 14px;
+}
+
+#sager-order-summary .sager-summary-line strong {
+  text-align: right;
+  white-space: nowrap;
+}
+
+#sager-order-summary [hidden] {
+  display: none !important;
+}
+
+#sager-order-summary .sager-summary-total {
+  margin-top: 4px;
+}
+
 .sager-summary-header {
   margin-bottom: 25px;
 }
