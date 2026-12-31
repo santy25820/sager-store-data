@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "coupons": [
+    {
+      "codigo": "DEMO10",
+      "activo": true,
+      "tipo": "porcentaje",
+      "valor": 10,
+      "subtotalMinimo": 0
+    }
+  ]
+}
