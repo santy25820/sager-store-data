@@ -566,7 +566,7 @@
 
 
   // Página Programa de Creadores: presentación visual inicial, sin formulario ni lógica de postulaciones.
-  if (window.location.pathname.replace(/\\/+$/, "") === "/programa-de-creadores") {
+  if (window.location.pathname.split("/").filter(Boolean).join("/") === "/programa-de-creadores") {
     ready().then(function () {
       return loadCSS("sager-creators-page-css-v1", "pagina-creadores/creadores.css");
     }).then(function () {
