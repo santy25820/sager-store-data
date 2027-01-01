@@ -17,6 +17,10 @@ Configurar en Cloudflare, sin escribir valores secretos en el repositorio:
 
 El secreto de Turnstile se guarda exclusivamente en las Script Properties de Apps Script como \`SAGER_CREATORS_TURNSTILE_SECRET\`.
 
+## Conexión con la página
+
+La interfaz solo activa el formulario cuando existe una URL HTTPS configurada en la variable pública `window.SAGER_CREATORS_API_URL`. Después de desplegar y probar el Worker, definir esa variable antes de cargar `pagina-creadores/creadores.js`, por ejemplo en el bloque de configuración del loader. No insertar secretos en la página.
+
 ## Despliegue
 
 No se incluye workflow de despliegue automático en esta fase. Configurar y probar el Worker manualmente primero. No activar el formulario público hasta completar las pruebas integrales.
