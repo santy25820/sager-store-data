@@ -272,7 +272,7 @@ async function forgotPassword(request, env, ctx) {
   const email = String(body.email || "").trim().toLowerCase();
   if (!validEmail(email)) return json(generic);
 
-  const apiSecret = String(env.SAGER_API_SECRET || "");
+  const apiSecret = String(env.SAGER_PORTAL_APPS_SCRIPT_SECRET || "");
   const appsScriptUrl = String(env.SAGER_APPS_SCRIPT_URL || "");
   if (apiSecret.length < 32 || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(appsScriptUrl)) {
     return json(generic);
