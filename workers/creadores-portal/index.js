@@ -1,3 +1,7 @@
+import portalHtml from "./public/index.html";
+import portalCss from "./public/portal.css";
+import portalJs from "./public/portal.js";
+
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store, max-age=0"
@@ -14,6 +18,33 @@ function json(data, status = 200, extra = {}) {
   const headers = new Headers(JSON_HEADERS);
   for (const [key, value] of Object.entries(extra)) headers.set(key, value);
   return new Response(JSON.stringify(data), { status, headers });
+}
+
+function staticAsset(request, pathname) {
+  let body;
+  let contentType;
+  if (["/", "/login", "/activar", "/restablecer"].includes(pathname)) {
+    body = portalHtml;
+    contentType = "text/html; charset=utf-8";
+  } else if (pathname === "/portal.css") {
+    body = portalCss;
+    contentType = "text/css; charset=utf-8";
+  } else if (pathname === "/portal.js") {
+    body = portalJs;
+    contentType = "text/javascript; charset=utf-8";
+  } else {
+    return null;
+  }
+  const headers = new Headers({
+    "Content-Type": contentType,
+    "Cache-Control": "no-store, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+  });
+  return new Response(request.method === "HEAD" ? null : body, { status: 200, headers });
 }
 
 function b64url(bytes) {
@@ -350,6 +381,10 @@ async function resetPassword(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "GET" || request.method === "HEAD") {
+      const asset = staticAsset(request, url.pathname);
+      if (asset) return asset;
+    }
     if (!env.DB) return json({ success: false, message: "Servicio no configurado." }, 503);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "Allow": "GET, POST, OPTIONS" } });
     if (request.method === "POST" && !url.pathname.startsWith("/internal/") && !originAllowed(request, env)) {
