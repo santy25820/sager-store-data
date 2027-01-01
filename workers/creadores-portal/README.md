@@ -60,11 +60,18 @@ Las comisiones generadas se separan del saldo disponible. El portal permite regi
 | Método | Ruta | Uso |
 |---|---|---|
 | POST | `/api/portal/bank` | Guarda datos bancarios desde una sesión autenticada. |
-| GET | `/api/portal/payouts` | Consulta saldo y solicitudes del creador autenticado. |
+| GET | `/api/portal/payouts` | Consulta saldo y solicitudes del creador autenticado. |\n| GET | `/api/portal/payouts/proof?requestId=...` | Descarga el comprobante de una solicitud pagada propia, con sesión válida. |
 | POST | `/api/portal/payouts` | Crea una solicitud mensual con identificador idempotente. |
 
 El Worker obtiene el identificador de creador desde la sesión D1 y no acepta un identificador enviado por el navegador. Apps Script verifica el secreto servidor-servidor, valida la postulación y el requisito de representante legal para menores, y guarda los datos bancarios únicamente en el libro privado de creadores. Los números de cuenta y documentos no se devuelven al navegador.
 
 La reserva de saldo se ejecuta bajo `ScriptLock` durante la lectura, verificación de saldo y escritura de la solicitud. Las solicitudes rechazadas liberan el saldo; las recibidas, pendientes de transferencia y que requieren corrección permanecen reservadas. El portal mantiene la clave de idempotencia durante reintentos de red.
 
-La administración de transferencias, adjuntos de comprobantes en Drive privado y reintentos de notificación siguen pendientes. Estos endpoints y pantallas están en la rama de pruebas; no hay D1, hojas ni servicios reales configurados o modificados.
+La administración de transferencias y los comprobantes ya están conectados en la rama de pruebas:
+- El panel privado registra la transferencia neta, la comisión bancaria real y el comprobante PDF/PNG/JPG (máximo 1,5 MB). El neto más la comisión debe coincidir exactamente con la solicitud.
+- El comprobante se guarda en la carpeta privada de Drive del programa, sin enlaces públicos ni cambios de permisos.
+- El correo de pago adjunta el comprobante y usa el outbox existente. Si falla, el pago permanece registrado y la notificación puede reintentarse desde el panel.
+- La ruta autenticada `GET /api/portal/payouts/proof?requestId=...` permite al creador dueño de la solicitud pagada obtener su comprobante. El Worker valida la sesión y transmite el archivo; no devuelve ID de Drive ni URL pública.
+- El historial del portal muestra importe neto transferido, comisión bancaria y el acceso autenticado al comprobante.
+
+Estos endpoints y pantallas están en ramas de pruebas; no hay D1, hojas ni servicios reales configurados o modificados.
