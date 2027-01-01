@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Portal de Creadores | Sager Store</title>
+  <link rel="stylesheet" href="/portal.css">
+  <script src="/portal.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="brand">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span>SAGER STORE</span>
+      <small>PROGRAMA DE CREADORES</small>
+    </header>
+
+    <section class="auth-card" id="auth-card" aria-live="polite">
+      <p class="eyebrow" id="eyebrow">PORTAL PRIVADO</p>
+      <h1 id="page-title">Iniciar sesión</h1>
+      <p class="intro" id="page-intro">Accede a tu espacio personal del Programa de Creadores.</p>
+
+      <form id="login-form" hidden>
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="submit" id="login-submit">Iniciar sesión</button>
+      </form>
+
+      <form id="activate-form" hidden>
+        <label for="activate-password">Crear contraseña</label>
+        <input id="activate-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <label for="activate-confirm">Confirmar contraseña</label>
+        <input id="activate-confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <p class="hint">Utiliza al menos 12 caracteres. No reutilices una contraseña de otra cuenta.</p>
+        <button type="submit" id="activate-submit">Activar mi cuenta</button>
+      </form>
+
+      <form id="reset-form" hidden>
+        <label for="reset-password">Nueva contraseña</label>
+        <input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <label for="reset-confirm">Confirmar contraseña</label>
+        <input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+        <p class="hint">Utiliza al menos 12 caracteres. Al guardar, se cerrarán las demás sesiones.</p>
+        <button type="submit" id="reset-submit">Actualizar contraseña</button>
+      </form>
+
+      <section id="account-panel" hidden>
+        <p class="success-mark">Acceso verificado</p>
+        <p id="account-email" class="account-email"></p>
+        <p class="intro">Tu cuenta está autenticada. El contenido del portal se habilitará cuando finalice la conexión de las funciones del programa.</p>
+        <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
+      </section>
+
+      <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+      <p class="support" id="support-text">Si necesitas ayuda con el acceso, contacta a Sager Store.</p>
+    </section>
+
+    <footer>© Sager Store Ecuador</footer>
+  </main>
+</body>
+</html>
