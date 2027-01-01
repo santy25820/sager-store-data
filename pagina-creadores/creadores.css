@@ -285,3 +285,35 @@ body:has(#sager-creators-page) #sager-creators-page {
 body.sager-creators-modal-open{overflow:hidden}
 @media(max-width:760px){.sager-creators__intro,.sager-creators__rules-grid,.sager-creators__documents{grid-template-columns:1fr}.sager-creators__rule--wide{grid-column:auto}.sager-creators__modal{padding:10px}.sager-creators__modal-card{max-height:94vh;border-radius:15px}.sager-creators__modal-header,.sager-creators__modal-footer{padding:15px}.sager-creators__modal-content{padding:17px}}
 @media(max-width:420px){.sager-creators__rule{padding:21px}.sager-creators__document-button{padding:12px}.sager-creators__document-button small{line-height:1.4}.sager-creators__modal-footer{align-items:flex-start;flex-direction:column}.sager-creators__modal-done{width:100%}}
+
+
+/* Formulario de postulación — vista previa no conectada */
+.sager-creators__application{margin-top:54px;scroll-margin-top:28px}
+.sager-creators__form{max-width:850px;margin:0 auto;padding:clamp(18px,3vw,32px);border:1px solid var(--sager-creator-border);border-radius:20px;background:linear-gradient(145deg,#1d1d1d,#121212)}
+.sager-creators__form-note{margin-bottom:24px;padding:13px 15px;border:1px solid rgba(217,164,65,.3);border-radius:11px;background:rgba(217,164,65,.08);color:#e8d4ad;font-size:12px;line-height:1.6}
+.sager-creators__form-group{min-width:0;margin:0 0 23px;padding:0 0 23px;border:0;border-bottom:1px solid var(--sager-creator-border)}
+.sager-creators__form-group:last-of-type{margin-bottom:20px}
+.sager-creators__form-group legend{width:100%;margin-bottom:15px;color:#fff;font-size:17px;font-weight:850}
+.sager-creators__form-group legend span{display:inline-grid;width:27px;height:27px;margin-right:9px;place-items:center;border:1px solid rgba(217,164,65,.4);border-radius:8px;color:var(--sager-creator-accent);font-size:10px}
+.sager-creators__form-help{margin:-5px 0 16px;font-size:12px}
+.sager-creators__form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.sager-creators__form-grid label{display:flex;min-width:0;flex-direction:column;gap:7px;color:#e8e8e8;font-size:12px;font-weight:750}
+.sager-creators__form-grid input,.sager-creators__form-grid select,.sager-creators__form-grid textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid rgba(255,255,255,.14);border-radius:9px;outline:none;background:#101010;color:#f5f5f5;font:inherit;font-size:13px}
+.sager-creators__form-grid textarea{min-height:100px;resize:vertical}
+.sager-creators__form-grid input:focus,.sager-creators__form-grid select:focus,.sager-creators__form-grid textarea:focus{border-color:var(--sager-creator-accent);box-shadow:0 0 0 2px rgba(217,164,65,.12)}
+.sager-creators__form-grid input::placeholder,.sager-creators__form-grid textarea::placeholder{color:#777}
+.sager-creators__form-grid small{color:#aaa;font-size:11px;font-weight:400;line-height:1.55}
+.sager-creators__field-wide{grid-column:1/-1}
+.sager-creators__optional{margin-left:5px;color:#aaa;font-size:10px;font-weight:500}
+.sager-creators__social-list{display:grid;gap:12px}
+.sager-creators__social-card{padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#181818}
+.sager-creators__social-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;color:#f1d49b;font-size:12px}
+.sager-creators__remove-social{padding:5px 9px;border:1px solid rgba(255,255,255,.15);border-radius:7px;background:#242424;color:#ccc;font-size:11px;cursor:pointer}
+.sager-creators__add-social{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:10px 14px;border:1px solid rgba(217,164,65,.4);border-radius:9px;background:rgba(217,164,65,.08);color:#f1d49b;font-size:12px;font-weight:800;cursor:pointer}
+.sager-creators__add-social span{font-size:17px;line-height:1}
+.sager-creators__check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;color:#d2d2d2;font-size:12px;line-height:1.6}
+.sager-creators__check input{flex:0 0 auto;width:16px;height:16px;margin-top:2px;accent-color:var(--sager-creator-accent)}
+.sager-creators__guardian-fields{margin-top:14px;padding:16px;border:1px solid rgba(217,164,65,.22);border-radius:11px;background:rgba(217,164,65,.045)}
+.sager-creators__guardian-fields[hidden],.sager-creators__check[hidden]{display:none!important}
+.sager-creators__submit{width:100%;min-height:47px;border:0;border-radius:999px;background:#555;color:#bbb;font-size:13px;font-weight:900;cursor:not-allowed;opacity:.85}
+@media(max-width:600px){.sager-creators__form{padding:18px 14px;border-radius:15px}.sager-creators__form-grid{grid-template-columns:1fr;gap:13px}.sager-creators__field-wide{grid-column:auto}.sager-creators__social-card{padding:13px}.sager-creators__form-group legend{font-size:15px}}
