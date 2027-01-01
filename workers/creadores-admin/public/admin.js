@@ -514,7 +514,8 @@
       else td.textContent=row[key] == null || row[key]===""?"—":String(row[key]);tr.appendChild(td);});
       const actions=document.createElement("td");
       const review=document.createElement("button");review.className="button button-secondary";review.type="button";review.textContent="Registrar revisión";
-      review.addEventListener("click",()=>recordCreatorFollowup(row,"Revisión trimestral"));
+      review.textContent="Abrir evaluación";
+      review.addEventListener("click",()=>openQuarterlyReview(row));
       const warning=document.createElement("button");warning.className="button button-secondary";warning.type="button";warning.textContent="Registrar advertencia";
       warning.addEventListener("click",()=>recordCreatorFollowup(row,"Advertencia"));
       const history=document.createElement("button");history.className="button button-secondary";history.type="button";history.textContent="Ver historial";
@@ -522,6 +523,83 @@
       actions.append(review,warning,history);tr.appendChild(actions);tbody.appendChild(tr);});
     table.append(thead,tbody);root.appendChild(table);
     const count=document.createElement("p");count.className="result-count";count.textContent="Mostrando "+rows.length+" creadores. Las revisiones y advertencias son registros manuales; los conteos de publicaciones se calculan con evidencias verificadas, sin sanciones automáticas.";root.appendChild(count);
+  }
+
+  function localIsoDate(date) {
+    const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+    return y+"-"+m+"-"+d;
+  }
+
+  function openQuarterlyReview(row) {
+    const overlay=document.createElement("div");overlay.className="modal-backdrop";
+    const modal=document.createElement("div");modal.className="detail-modal";
+    const header=document.createElement("div");header.className="detail-header";
+    const heading=document.createElement("div");const title=document.createElement("h2");title.textContent="Evaluación trimestral";
+    const subtitle=document.createElement("p");subtitle.textContent=row.displayName+" · Código "+row.code;
+    heading.append(title,subtitle);
+    const close=document.createElement("button");close.type="button";close.className="modal-close";close.textContent="×";close.setAttribute("aria-label","Cerrar");
+    close.addEventListener("click",()=>overlay.remove());header.append(heading,close);
+    const body=document.createElement("div");body.className="detail-body";
+    const metrics=document.createElement("section");const mh=document.createElement("h3");mh.textContent="Indicadores de los últimos 90 días";metrics.appendChild(mh);
+    const metricRows=[
+      ["Ventas confirmadas",money(row.sales90)],["Comisión generada",money(row.commission90)],
+      ["Pedidos / unidades",String(row.orders90??"—")+" / "+String(row.units90??"—")],
+      ["Publicaciones generales verificadas",String(row.verifiedGeneralPosts90??0)],
+      ["Publicaciones Sager verificadas",String(row.verifiedSagerPosts90??0)],
+      ["Colaboraciones",String(row.collaborationsCompleted??0)+" cumplidas · "+String(row.collaborationsOpen??0)+" abiertas"],
+      ["Advertencias históricas",String(row.warningCount??0)],
+      ["Última revisión",row.lastReviewDate?String(row.lastReviewDate)+" · "+String(row.lastReviewResult||"Sin resultado"):"Sin revisiones anteriores"]
+    ];
+    metricRows.forEach(([label,value])=>{const item=document.createElement("div");item.className="detail-item";const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value;item.append(l,v);metrics.appendChild(item);});
+    body.appendChild(metrics);
+    const form=document.createElement("form");const section=document.createElement("section");const sh=document.createElement("h3");sh.textContent="Registro de evaluación";section.appendChild(sh);
+    const makeField=(label,type,name,value,options)=>{
+      const wrap=document.createElement("div");wrap.className="form-group";const l=document.createElement("label");l.textContent=label;l.htmlFor="review-"+name;
+      let control;
+      if(type==="textarea"){control=document.createElement("textarea");control.rows=3;}
+      else if(type==="select"){control=document.createElement("select");(options||[]).forEach(option=>{const o=document.createElement("option");o.value=option;o.textContent=option;control.appendChild(o);});}
+      else {control=document.createElement("input");control.type=type;}
+      control.id="review-"+name;control.name=name;control.value=value||"";
+      control.className="form-control";wrap.append(l,control);return {wrap,control};
+    };
+    const today=new Date();const from=new Date(today);from.setDate(from.getDate()-89);
+    const start=makeField("Desde (período de 90 días)","date","periodFrom",localIsoDate(from));
+    const end=makeField("Hasta","date","periodTo",localIsoDate(today));
+    const activity=makeField("Actividad general y publicaciones semanales","textarea","generalActivity","");
+    const quality=makeField("Calidad y originalidad del contenido","textarea","contentQuality","");
+    const collabs=makeField("Colaboraciones y compromisos","textarea","collaborationsReviewed","");
+    const behavior=makeField("Comportamiento y cumplimiento","textarea","behavior","");
+    const result=makeField("Resultado de la revisión","select","result","Seguimiento",["Cumple","Seguimiento","Requiere atención"]);
+    const notes=makeField("Observaciones de la evaluación (obligatorio)","textarea","notes","");
+    [start,end,activity,quality,collabs,behavior,result,notes].forEach(field=>section.appendChild(field.wrap));
+    form.appendChild(section);
+    const footer=document.createElement("div");footer.className="detail-footer";
+    const help=document.createElement("span");help.textContent="La revisión se guarda en el historial. No aplica sanciones ni cambia el estado del creador.";
+    const save=document.createElement("button");save.type="submit";save.className="primary-button";save.textContent="Guardar evaluación";
+    footer.append(help,save);form.appendChild(footer);
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(!notes.control.value.trim()){showAlert("Escribe las observaciones antes de guardar.");notes.control.focus();return;}
+      if(end.control.value<start.control.value){showAlert("El período de revisión no es válido.");return;}
+      save.disabled=true;
+      const data={creatorId:row.creatorId,type:"Revisión trimestral",requestId:crypto.randomUUID(),
+        periodFrom:start.control.value,periodTo:end.control.value,generalActivity:activity.control.value,
+        contentQuality:quality.control.value,salesReviewed:Number(row.sales90||0),
+        collaborationsReviewed:collabs.control.value,behavior:behavior.control.value,
+        result:result.control.value,notes:notes.control.value.trim()};
+      try{
+        const response=await api("followup/record",{method:"POST",body:data});
+        overlay.remove();
+        if(response.data?.reason==="period-already-reviewed")showAlert("Ya existe una evaluación para ese creador y período. Consulta su historial para evitar duplicados.");
+        else showAlert(response.data?.duplicate?"Esta evaluación ya estaba registrada.":"Evaluación trimestral guardada en el historial privado.");
+        await loadSection("performance");
+      }catch(error){save.disabled=false;showAlert(error.message);}
+    });
+    modal.append(header,body,form);overlay.appendChild(modal);
+    overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();});
+    document.body.appendChild(overlay);document.body.classList.add("modal-open");
+    overlay.addEventListener("remove",()=>document.body.classList.remove("modal-open"));
+    close.focus();
   }
 
   async function recordCreatorFollowup(row,type) {
