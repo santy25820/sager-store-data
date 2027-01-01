@@ -7,6 +7,7 @@ on:
     paths:
       - "workers/creadores-admin/**"
       - "workers/creadores-portal/**"
+      - "workers/creadores-portal/migrations/**"
       - "tests/test_creator_portal_schema.py"
       - ".github/workflows/test-creators-admin.yml"
 
