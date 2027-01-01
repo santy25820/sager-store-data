@@ -88,3 +88,9 @@
 
 .creator-history-card { margin-top: 10px; }
 .creator-history-card .detail-about { margin: 10px 0 0; }
+
+.payment-bank-details { min-width: 180px; margin-bottom: 8px; color: var(--muted, #a7a7a7); font-size: 12px; }
+.payment-bank-details summary { color: #f5a623; cursor: pointer; font-weight: 700; }
+.payment-bank-details p { margin: 6px 0; overflow-wrap: anywhere; }
+.payments-table td { vertical-align: top; }
+.payments-table .creator-actions { min-width: 220px; }
