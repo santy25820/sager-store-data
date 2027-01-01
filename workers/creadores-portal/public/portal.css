@@ -194,3 +194,14 @@ select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px r
 }
 .payout-item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .payout-item-top strong { font-size: 17px; }
+
+
+.proof-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.proof-link:hover { text-decoration: underline; }
