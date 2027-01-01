@@ -10,13 +10,14 @@ database_id = "CONFIGURAR_AL_CREAR_D1"
 migrations_dir = "migrations"
 
 [vars]
-# Sustituir por el origen HTTPS real cuando se apruebe el dominio del portal.
-SAGER_PORTAL_ORIGIN = "https://TU-DOMINIO-PORTAL"
-SAGER_PORTAL_BASE_URL = "https://TU-DOMINIO-PORTAL"
+# Cloudflare asigna el hostname workers.dev de la cuenta tras el primer despliegue.
+# Reemplazar ambos valores por la URL HTTPS exacta asignada, sin barra final.
+SAGER_PORTAL_ORIGIN = "https://CONFIGURAR-TRAS-PRIMER-DEPLOY.workers.dev"
+SAGER_PORTAL_BASE_URL = "https://CONFIGURAR-TRAS-PRIMER-DEPLOY.workers.dev"
 # URL /exec del Apps Script que recibe el flujo de recuperación.
 SAGER_APPS_SCRIPT_URL = "https://script.google.com/macros/s/ID_DEL_DEPLOYMENT/exec"
 
-# Configurar como secret al preparar el entorno real:
+# Configurar como secrets independientes en Cloudflare:
 # wrangler secret put SAGER_PORTAL_SERVICE_SECRET
 # wrangler secret put SAGER_PORTAL_APPS_SCRIPT_SECRET
 
