@@ -84,3 +84,7 @@
 .creator-active { background:#1e3a2a; color:#a8e0b9; border:1px solid #315b40; }
 .creator-suspended { background:#3a2524; color:#e8aaa2; border:1px solid #69413c; }
 .creator-reserved { background:#3a3422; color:#f1d18b; border:1px solid #69552c; }
+
+
+.creator-history-card { margin-top: 10px; }
+.creator-history-card .detail-about { margin: 10px 0 0; }
