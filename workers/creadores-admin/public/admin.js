@@ -291,7 +291,7 @@
     const body = $("detail-body"); body.textContent = "";
     const personal = document.createElement("section");
     personal.innerHTML = '<h3>Información personal</h3>';
-    [["Correo",row.email],["País",row.country],["Fecha de nacimiento",row.birthDate],["Estado",row.status],["Tipo de contenido",row.contentType],["Frecuencia de publicación",row.postingFrequency],["Código propuesto",row.preferredCode],["Código asignado",row.assignedCode],["Fecha de decisión",row.decisionDate],["Fecha para volver a postular",row.reapplyDate]].forEach(([label,value])=>addDetailRow(personal,label,value));
+    [["Correo",row.email],["País",row.country],["Fecha de nacimiento",row.birthDate],["Estado",row.status],["Tipo de contenido",row.contentType],["Frecuencia de publicación",row.postingFrequency],["Código propuesto",row.preferredCode],["Código asignado",row.assignedCode],["Fecha de decisión",row.decisionDate],["Tipo de rechazo",row.rejectionType],["Fecha para volver a postular",row.reapplyDate],["Motivo interno",row.internalDecisionReason]].forEach(([label,value])=>addDetailRow(personal,label,value));
     body.appendChild(personal);
 
     const socials = document.createElement("section");
