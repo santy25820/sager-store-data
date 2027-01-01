@@ -122,6 +122,6 @@ export default {
       "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
     });
-    return new Response(asset, { status: 200, headers });
+    return new Response(request.method === "HEAD" ? null : asset, { status: 200, headers });
   }
 };
