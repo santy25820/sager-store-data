@@ -304,6 +304,32 @@ async function forgotPassword(request, env, ctx) {
   return json(generic);
 }
 
+async function syncActivatedCreatorRegistry(env, creatorId) {
+  const secret = String(env.SAGER_PORTAL_APPS_SCRIPT_SECRET || "");
+  const url = String(env.SAGER_APPS_SCRIPT_URL || "");
+  if (secret.length < 32 ||
+      !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) {
+    return false;
+  }
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "creators.portal.account.activated",
+        creatorId,
+        _sagerAuth: secret
+      }),
+      redirect: "follow"
+    });
+    const raw = await response.text();
+    const result = JSON.parse(raw || "{}");
+    return response.ok && result.success === true;
+  } catch {
+    return false;
+  }
+}
+
 async function activate(request, env) {
   const body = await readJson(request);
   const token = String(body.token || "");
@@ -335,6 +361,10 @@ async function activate(request, env) {
     return json({ success: false, message: "El enlace ya fue utilizado o ha vencido." }, 409);
   }
   await event(env.DB, invite.creator_id, "account_activated", "creator");
+  const registrySynced = await syncActivatedCreatorRegistry(env, invite.creator_id);
+  if (!registrySynced) {
+    await event(env.DB, invite.creator_id, "account_registry_sync_pending", "system");
+  }
   return json({ success: true, message: "Cuenta activada. Ya puedes iniciar sesión." });
 }
 
@@ -373,6 +403,7 @@ async function login(request, env) {
       .bind(crypto.randomUUID(), account.creator_id, await sha256(token), createdAt, expiresAt)
   ]);
   await event(env.DB, account.creator_id, "login_succeeded", "creator");
+  await syncActivatedCreatorRegistry(env, account.creator_id);
   return json({ success: true }, 200, { "Set-Cookie": sessionCookie(token) });
 }
 
@@ -392,6 +423,7 @@ async function me(request, env) {
   if (!account) return json({ success: false, authenticated: false }, 401);
   await env.DB.prepare("UPDATE creator_sessions SET last_seen_at=? WHERE id=?")
     .bind(new Date().toISOString(), account.session_id).run();
+  await syncActivatedCreatorRegistry(env, account.creator_id);
   return json({ success: true, authenticated: true, account: { email: account.email } });
 }
 
