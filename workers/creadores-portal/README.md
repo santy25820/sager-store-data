@@ -44,3 +44,12 @@ Aplicar todas las migraciones `migrations/*.sql` en orden a una base D1 nueva. `
 
 ## Configuración adicional de recuperación\n\n- `SAGER_APPS_SCRIPT_URL`: URL HTTPS `/exec` del Apps Script integrado.\n- `SAGER_PORTAL_APPS_SCRIPT_SECRET`: secreto compartido con Apps Script para autenticar la llamada interna del Worker.\n- `SAGER_PORTAL_SERVICE_SECRET`: secreto que Apps Script usa para solicitar al Worker la creación del enlace de recuperación.\n\nLos dos secretos (`SAGER_PORTAL_APPS_SCRIPT_SECRET` y `SAGER_PORTAL_SERVICE_SECRET`) deben ser independientes y tener al menos 32 caracteres. Nunca se incluyen en variables versionadas.\n\n## Estado\n
 El Worker y su configuración de ejemplo son código de rama de pruebas. No hay D1 real, no se han emitido invitaciones, no se han enviado correos ni se ha desplegado. No ejecutar migraciones ni crear recursos reales sin autorización expresa.
+
+
+## Panel individual: métricas iniciales
+
+La ruta autenticada `GET /api/portal/dashboard` obtiene la identidad desde la cookie de sesión validada en D1 y consulta Apps Script con el identificador interno de creador. El navegador no puede seleccionar otro creador ni enviar un código para consultar.
+
+La pantalla muestra ventas netas atribuidas, comisiones generadas, pedidos y unidades de los últimos 90 días, junto con acumulados históricos. La fuente es `Registro financiero` y solo contiene líneas incorporadas después del correo de confirmación de pago. No se devuelven datos de clientes y la consulta no modifica hojas.
+
+Las comisiones se etiquetan como generadas, no como disponibles para retiro. Las solicitudes de pago, estados de transferencia, comprobantes, recompensas y colaboraciones todavía no están conectados.
