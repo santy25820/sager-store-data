@@ -183,6 +183,80 @@
   }
 
 
+
+  async function loadCollaborations() {
+    const container = $("creator-collaborations");
+    container.textContent = "Cargando colaboraciones…";
+    try {
+      const response = await fetch("/api/portal/collaborations", {
+        method: "GET", credentials: "same-origin", cache: "no-store",
+        headers: { "Accept": "application/json" }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true || !Array.isArray(result.data?.collaborations)) {
+        throw new Error(result.message || "No se pudieron cargar tus colaboraciones.");
+      }
+      container.replaceChildren();
+      if (!result.data.collaborations.length) {
+        const empty = document.createElement("p");
+        empty.className = "dashboard-note";
+        empty.textContent = "Todavía no tienes colaboraciones registradas. Cuando Sager Store apruebe una, aparecerá aquí.";
+        container.append(empty);
+        return;
+      }
+      result.data.collaborations.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "payout-item";
+        const top = document.createElement("div");
+        top.className = "payout-item-top";
+        const title = document.createElement("strong");
+        title.textContent = item.productName || "Colaboración Sager Store";
+        const status = document.createElement("span");
+        status.className = "status-pill";
+        status.textContent = item.status || "En revisión";
+        top.append(title, status);
+        card.append(top);
+        if (item.setNumber) {
+          const set = document.createElement("p");
+          set.className = "dashboard-note";
+          set.textContent = "Set LEGO: " + item.setNumber;
+          card.append(set);
+        }
+        const dates = [];
+        for (const [label, value] of [["Aprobada", item.createdAt], ["Enviada", item.shippedAt], ["Entregada", item.deliveredAt], ["Cumplida", item.completedAt]]) {
+          if (!value) continue;
+          const date = new Date(value);
+          dates.push(label + ": " + (Number.isNaN(date.getTime()) ? "Fecha no disponible" :
+            new Intl.DateTimeFormat("es-EC", { dateStyle: "medium" }).format(date)));
+        }
+        if (dates.length) {
+          const dateLine = document.createElement("p");
+          dateLine.className = "dashboard-note";
+          dateLine.textContent = dates.join(" · ");
+          card.append(dateLine);
+        }
+        if (item.trackingNumber) {
+          const tracking = document.createElement("p");
+          tracking.className = "dashboard-note";
+          tracking.textContent = "Guía de envío: " + item.trackingNumber;
+          card.append(tracking);
+        }
+        if (item.evidenceUrl) {
+          const evidence = document.createElement("a");
+          evidence.className = "proof-link";
+          evidence.href = item.evidenceUrl;
+          evidence.target = "_blank";
+          evidence.rel = "noopener noreferrer";
+          evidence.textContent = "Ver evidencia de contenido";
+          card.append(evidence);
+        }
+        container.append(card);
+      });
+    } catch (error) {
+      container.textContent = error.message || "No se pudieron cargar tus colaboraciones.";
+    }
+  }
+
   async function loadPayouts() {
     const container = $("payout-history");
     container.textContent = "Cargando historial…";
@@ -320,7 +394,7 @@
       $("page-intro").textContent = "Tu acceso al portal está verificado.";
       $("account-email").textContent = result.account?.email || "";
       initPayoutControls();
-      await Promise.all([loadDashboard(), loadPayouts()]);
+      await Promise.all([loadDashboard(), loadPayouts(), loadCollaborations()]);
     } catch {
       selectMode("login");
       showMessage("No se pudo verificar la sesión. Intenta nuevamente.", "error");
