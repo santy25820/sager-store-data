@@ -275,8 +275,55 @@
     actions.appendChild(reviewButton);
     body.appendChild(actions);
 
+    const historySection = document.createElement("section");
+    historySection.className = "application-history";
+    const historyHeading = document.createElement("h3");
+    historyHeading.textContent = "Historial interno";
+    historySection.appendChild(historyHeading);
+    const historyList = document.createElement("div");
+    historyList.className = "history-list";
+    historyList.textContent = "Cargando historial…";
+    historySection.appendChild(historyList);
+    body.appendChild(historySection);
+
     $("application-modal").hidden = false;
     document.body.classList.add("modal-open");
+    loadApplicationHistory(row.id, historyList);
+  }
+
+
+  async function loadApplicationHistory(applicationId, root) {
+    root.textContent = "Cargando historial…";
+    try {
+      const result = await api("applications/history?applicationId=" + encodeURIComponent(applicationId));
+      const items = Array.isArray(result.data?.items) ? result.data.items : [];
+      root.textContent = "";
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "detail-about";
+        empty.textContent = "Todavía no hay movimientos internos registrados para esta postulación.";
+        root.appendChild(empty);
+        return;
+      }
+      items.forEach(item => {
+        const entry = document.createElement("article");
+        entry.className = "history-entry";
+        const heading = document.createElement("strong");
+        heading.textContent = item.newStatus
+          ? (item.previousStatus ? item.previousStatus + " → " : "") + item.newStatus
+          : "Nota interna";
+        const meta = document.createElement("p");
+        meta.className = "history-meta";
+        meta.textContent = [item.date, item.actor].filter(Boolean).join(" · ");
+        const detail = document.createElement("p");
+        detail.className = "history-detail";
+        detail.textContent = item.detail || "Sin detalle adicional.";
+        entry.append(heading, meta, detail);
+        root.appendChild(entry);
+      });
+    } catch (error) {
+      root.textContent = "No se pudo cargar el historial. " + (error.message || "Intenta nuevamente.");
+    }
   }
 
   function closeModal() {
