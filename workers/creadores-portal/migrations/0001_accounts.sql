@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS creator_invitations (
   revoked_at TEXT,
   request_id TEXT NOT NULL UNIQUE,
   requested_by TEXT NOT NULL,
-  FOREIGN KEY (creator_id) REFERENCES creator_accounts(id)
+  FOREIGN KEY (creator_id) REFERENCES creator_accounts(creator_id)
 );
 
 CREATE TABLE IF NOT EXISTS creator_sessions (
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS creator_sessions (
   expires_at TEXT NOT NULL,
   last_seen_at TEXT,
   revoked_at TEXT,
-  FOREIGN KEY (creator_id) REFERENCES creator_accounts(id)
+  FOREIGN KEY (creator_id) REFERENCES creator_accounts(creator_id)
 );
 
 CREATE TABLE IF NOT EXISTS creator_password_resets (
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS creator_password_resets (
   used_at TEXT,
   revoked_at TEXT,
   request_id TEXT NOT NULL UNIQUE,
-  FOREIGN KEY (creator_id) REFERENCES creator_accounts(id)
+  FOREIGN KEY (creator_id) REFERENCES creator_accounts(creator_id)
 );
 
 CREATE TABLE IF NOT EXISTS creator_security_events (
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS creator_security_events (
   occurred_at TEXT NOT NULL,
   actor_type TEXT NOT NULL CHECK (actor_type IN ('creator', 'admin', 'system')),
   detail TEXT,
-  FOREIGN KEY (creator_id) REFERENCES creator_accounts(id)
+  FOREIGN KEY (creator_id) REFERENCES creator_accounts(creator_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_creator_invitations_creator ON creator_invitations(creator_id, created_at);
