@@ -35,10 +35,15 @@
     $("sidebar").classList.remove("open");
   }
 
-  async function api(path) {
+  async function api(path, options = {}) {
+    const method = options.method || "GET";
     const response = await fetch("/api/admin/" + path, {
-      method: "GET", credentials: "same-origin", cache: "no-store",
-      headers: { "Accept": "application/json" }
+      method, credentials: "same-origin", cache: "no-store",
+      headers: {
+        "Accept": "application/json",
+        ...(method === "POST" ? { "Content-Type": "application/json" } : {})
+      },
+      ...(method === "POST" ? { body: JSON.stringify(options.body || {}) } : {})
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.success !== true) throw new Error(result.message || "No se pudo cargar la información.");
@@ -228,6 +233,48 @@
     const legal = document.createElement("section"); legal.innerHTML = '<h3>Consentimientos y registro</h3>';
     [["Términos aceptados",row.termsVersion],["Privacidad aceptada",row.privacyVersion],["Fecha de aceptación",row.acceptedAt]].forEach(([label,value])=>addDetailRow(legal,label,value));
     body.appendChild(legal);
+
+    const actions = document.createElement("section");
+    actions.className = "application-actions";
+    const actionTitle = document.createElement("h3");
+    actionTitle.textContent = "Gestión de la postulación";
+    actions.appendChild(actionTitle);
+    const actionHelp = document.createElement("p");
+    actionHelp.className = "detail-about";
+    actionHelp.textContent = "Las notas son internas y no se envían al postulante.";
+    actions.appendChild(actionHelp);
+    const reviewButton = document.createElement("button");
+    reviewButton.type = "button";
+    reviewButton.className = "primary-button";
+    reviewButton.textContent = row.status === "En revisión" ? "Añadir nota interna" : "Marcar como En revisión";
+    reviewButton.disabled = !["Pendiente", "En revisión"].includes(row.status);
+    reviewButton.addEventListener("click", async () => {
+      const note = window.prompt("Escribe la nota interna de revisión (no se enviará al postulante):");
+      if (note == null) return;
+      if (!note.trim() || note.trim().length > 2000) {
+        showAlert("La nota debe tener entre 1 y 2000 caracteres.");
+        return;
+      }
+      reviewButton.disabled = true;
+      try {
+        const requestId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "review-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        await api("applications/review", {
+          method: "POST",
+          body: { applicationId: row.id, note: note.trim(), requestId }
+        });
+        closeModal();
+        await loadSection("applications");
+        showAlert("La postulación quedó En revisión y la nota se guardó en el historial interno.");
+      } catch (error) {
+        showAlert(error.message || "No se pudo actualizar la postulación.");
+        reviewButton.disabled = false;
+      }
+    });
+    actions.appendChild(reviewButton);
+    body.appendChild(actions);
+
     $("application-modal").hidden = false;
     document.body.classList.add("modal-open");
   }
