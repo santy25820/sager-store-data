@@ -72,3 +72,15 @@
 .notification-sending { background:#3a3422; color:#f1d18b; border:1px solid #69552c; }
 .notification-action-note { color:var(--muted); font-size:10px; white-space:nowrap; }
 .row-action:disabled { opacity:.5; cursor:wait; }
+
+
+.creators-table { min-width: 850px; }
+.creator-actions { display:flex; flex-wrap:wrap; gap:7px; min-width:250px; }
+.creator-actions .row-action { margin:0; }
+.creator-activate { border-color:#416c4d; color:#a8e0b9; }
+.creator-activate:hover { border-color:#6eae7d; color:#d0f3d9; }
+.creator-suspend { border-color:#70433e; color:#e8aaa2; }
+.creator-suspend:hover { border-color:#a45e55; color:#ffd0ca; }
+.creator-active { background:#1e3a2a; color:#a8e0b9; border:1px solid #315b40; }
+.creator-suspended { background:#3a2524; color:#e8aaa2; border:1px solid #69413c; }
+.creator-reserved { background:#3a3422; color:#f1d18b; border:1px solid #69552c; }
