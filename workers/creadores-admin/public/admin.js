@@ -434,6 +434,31 @@
         proofNote.className = "notification-action-note";
         proofNote.textContent = "Comprobante guardado en Drive privado";
         actions.appendChild(proofNote);
+        if (row.notificationStatus !== "Enviada") {
+          const recover = document.createElement("button");
+          recover.type = "button";
+          recover.className = "row-action";
+          recover.textContent = "Recuperar notificación";
+          recover.title = "Reconstruye el registro pendiente si hace falta y reintenta el correo sin modificar el pago.";
+          recover.addEventListener("click", async () => {
+            if (!window.confirm("El pago ya está registrado. Se intentará recuperar y enviar únicamente su notificación pendiente, sin repetir la transferencia. Si un envío anterior quedó bloqueado, podría duplicarse el correo.")) return;
+            recover.disabled = true;
+            try {
+              const result = await api("payments/complete", {
+                method: "POST",
+                body: { requestId: row.requestId }
+              });
+              await Promise.all([loadSection("payments"), loadSection("notifications")]);
+              showAlert(result.data?.notificationStatus === "Enviada"
+                ? "Notificación de pago recuperada y enviada."
+                : "El pago permanece registrado; la notificación sigue pendiente de reintento.");
+            } catch (error) {
+              recover.disabled = false;
+              showAlert(error.message || "No se pudo recuperar la notificación.");
+            }
+          });
+          actions.appendChild(recover);
+        }
       }
       const bank = row.bank;
       if (bank) {
