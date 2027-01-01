@@ -283,6 +283,193 @@
       guardianConsent.hidden = !minorCheckbox.checked;
     });
 
+    // La conexión permanece desactivada hasta configurar la URL pública del Worker.
+    var applicationForm = document.getElementById("sager-creators-form");
+    var submitButton = applicationForm.querySelector('[type="submit"]');
+    var formNote = document.getElementById("sager-creators-form-note");
+    var submitStatus = document.getElementById("sager-creators-submit-status");
+    var turnstileContainer = document.getElementById("sager-creators-turnstile");
+    var creatorsApi = String(window.SAGER_CREATORS_API_URL || "").replace(/\/+$/, "");
+    var turnstileWidgetId = null;
+    var turnstileToken = "";
+    var activeRequestId = "";
+
+    function setRequiredFields() {
+      ["fullName", "birthDate", "email", "country", "contentType", "postingFrequency", "about"]
+        .forEach(function (name) {
+          var field = applicationForm.querySelector('[name="' + name + '"]');
+          if (field) field.required = true;
+        });
+      applicationForm.querySelectorAll("[data-social-card]").forEach(function (card) {
+        card.querySelectorAll('[name="socialPlatform"], [name="socialHandle"], [name="socialUrl"], [name="socialFollowers"]')
+          .forEach(function (field) { field.required = true; });
+      });
+      applicationForm.querySelector('[name="acceptTerms"]').required = true;
+      applicationForm.querySelector('[name="acceptPrivacy"]').required = true;
+      applicationForm.querySelector('[name="guardianName"]').required = minorCheckbox.checked;
+      applicationForm.querySelector('[name="guardianEmail"]').required = minorCheckbox.checked;
+      applicationForm.querySelector('[name="guardianRelationship"]').required = minorCheckbox.checked;
+      applicationForm.querySelector('[name="guardianConsent"]').required = minorCheckbox.checked;
+    }
+
+    function setSubmitReady(ready) {
+      submitButton.disabled = !ready;
+      submitButton.textContent = ready ? "Enviar postulación" : "Postulaciones próximamente";
+    }
+
+    function loadTurnstileScript() {
+      return new Promise(function (resolve, reject) {
+        if (window.turnstile) return resolve();
+        var existing = document.querySelector('script[data-sager-turnstile]');
+        if (existing) {
+          existing.addEventListener("load", resolve, { once: true });
+          existing.addEventListener("error", reject, { once: true });
+          return;
+        }
+        var script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.dataset.sagerTurnstile = "true";
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    function serializeApplication() {
+      var socials = Array.from(applicationForm.querySelectorAll("[data-social-card]")).map(function (card) {
+        return {
+          platform: card.querySelector('[name="socialPlatform"]').value,
+          handle: card.querySelector('[name="socialHandle"]').value.trim(),
+          url: card.querySelector('[name="socialUrl"]').value.trim(),
+          followers: Number(card.querySelector('[name="socialFollowers"]').value)
+        };
+      });
+      return {
+        fullName: applicationForm.querySelector('[name="fullName"]').value.trim(),
+        birthDate: applicationForm.querySelector('[name="birthDate"]').value,
+        email: applicationForm.querySelector('[name="email"]').value.trim(),
+        country: applicationForm.querySelector('[name="country"]').value.trim(),
+        socials: socials,
+        contentType: applicationForm.querySelector('[name="contentType"]').value,
+        postingFrequency: applicationForm.querySelector('[name="postingFrequency"]').value,
+        about: applicationForm.querySelector('[name="about"]').value.trim(),
+        preferredCode: applicationForm.querySelector('[name="preferredCode"]').value.trim(),
+        isMinor: minorCheckbox.checked,
+        guardianName: applicationForm.querySelector('[name="guardianName"]').value.trim(),
+        guardianEmail: applicationForm.querySelector('[name="guardianEmail"]').value.trim(),
+        guardianRelationship: applicationForm.querySelector('[name="guardianRelationship"]').value.trim(),
+        acceptTerms: applicationForm.querySelector('[name="acceptTerms"]').checked,
+        acceptPrivacy: applicationForm.querySelector('[name="acceptPrivacy"]').checked,
+        guardianConsent: applicationForm.querySelector('[name="guardianConsent"]').checked
+      };
+    }
+
+    function createRequestId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + "-" + Math.random().toString(36).slice(2);
+    }
+
+    function initializeCreatorApplication() {
+      if (!/^https:\/\//i.test(creatorsApi)) return;
+      setRequiredFields();
+      fetch(creatorsApi + "/v1/config", { method: "GET", cache: "no-store", credentials: "omit" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Servicio todavía no disponible.");
+          return response.json();
+        })
+        .then(function (config) {
+          if (!config || config.success !== true || !config.turnstileSiteKey) {
+            throw new Error("Configuración de seguridad incompleta.");
+          }
+          return loadTurnstileScript().then(function () { return config; });
+        })
+        .then(function (config) {
+          turnstileContainer.hidden = false;
+          turnstileWidgetId = window.turnstile.render(turnstileContainer, {
+            sitekey: config.turnstileSiteKey,
+            action: "sager_creators_apply",
+            theme: "dark",
+            callback: function (token) {
+              turnstileToken = token;
+              setSubmitReady(true);
+            },
+            "expired-callback": function () {
+              turnstileToken = "";
+              setSubmitReady(false);
+            },
+            "error-callback": function () {
+              turnstileToken = "";
+              setSubmitReady(false);
+              submitStatus.textContent = "No se pudo completar la verificación. Intenta nuevamente.";
+            }
+          });
+          formNote.innerHTML = "<strong>Postulación segura.</strong> Completa los campos, acepta los documentos y verifica que eres una persona.";
+          submitStatus.textContent = "";
+          setSubmitReady(false);
+        })
+        .catch(function () {
+          setSubmitReady(false);
+          formNote.innerHTML = "<strong>Postulaciones próximamente.</strong> El sistema todavía no está habilitado para recibir solicitudes.";
+        });
+    }
+
+    minorCheckbox.addEventListener("change", setRequiredFields);
+    applicationForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      setRequiredFields();
+      if (!applicationForm.reportValidity()) return;
+      if (!creatorsApi || !turnstileToken) {
+        submitStatus.textContent = "El servicio de postulaciones todavía no está disponible.";
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Enviando postulación…";
+      submitStatus.textContent = "Estamos registrando tu solicitud de forma segura.";
+      if (!activeRequestId) activeRequestId = createRequestId();
+
+      fetch(creatorsApi + "/v1/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "omit",
+        body: JSON.stringify({
+          requestId: activeRequestId,
+          application: serializeApplication(),
+          turnstileToken: turnstileToken
+        })
+      })
+        .then(function (response) {
+          return response.json().then(function (result) {
+            if (!response.ok || !result || result.success !== true) {
+              throw new Error(result && result.message ? result.message : "No se pudo registrar la postulación.");
+            }
+            return result;
+          });
+        })
+        .then(function (result) {
+          submitStatus.textContent = "Tu postulación fue recibida. Número de solicitud: " + result.applicationId + ". Te enviaremos una confirmación por correo.";
+          formNote.innerHTML = "<strong>Postulación recibida.</strong> No necesitas enviar otra solicitud.";
+          applicationForm.querySelectorAll("input, select, textarea, button").forEach(function (field) {
+            field.disabled = true;
+          });
+          turnstileContainer.hidden = true;
+        })
+        .catch(function (error) {
+          submitStatus.textContent = error.message || "No se pudo completar el envío. Intenta nuevamente.";
+          turnstileToken = "";
+          if (window.turnstile && turnstileWidgetId !== null) {
+            window.turnstile.reset(turnstileWidgetId);
+          }
+          setSubmitReady(false);
+        });
+    });
+
+    initializeCreatorApplication();
+
     var modal = document.getElementById("sager-creators-modal");
     var modalCard = modal.querySelector(".sager-creators__modal-card");
     var modalTitle = document.getElementById("sager-creators-modal-title");
