@@ -33,3 +33,6 @@ La interfaz inicial y la capa de protección de identidad están preparadas. La 
 - Activar Cloudflare Access para todo el Worker, no únicamente para una ruta.
 - Probar acceso permitido con la cuenta autorizada y denegado con cualquier otra identidad.
 - Confirmar que el Worker público de postulaciones continúa funcionando de manera independiente.
+
+
+La compilación de Wrangler se valida mediante `deploy --dry-run`; el flujo no publica el Worker ni requiere credenciales de Cloudflare.
