@@ -102,6 +102,45 @@
           <p class="dashboard-note">Las cifras se calculan únicamente con pedidos cuyo pago fue confirmado y registrado. Las comisiones mostradas son acumuladas generadas; todavía no representan un saldo disponible para retiro.</p>
           <p class="dashboard-note">El historial de pagos, las solicitudes de cobro y las colaboraciones se incorporarán en las siguientes etapas.</p>
         </div>
+        <section id="payout-panel" class="portal-section">
+          <h3>Datos para recibir pagos</h3>
+          <p class="dashboard-note">Registra una cuenta bancaria a tu nombre. Si eres menor de edad, debe pertenecer a tu representante legal. Estos datos solo son visibles para Sager Store.</p>
+          <form id="bank-form" class="bank-form">
+            <label for="bank-holder">Nombre legal del titular</label>
+            <input id="bank-holder" name="holderName" maxlength="120" autocomplete="name" required>
+            <label for="bank-identification">Cédula o identificación</label>
+            <input id="bank-identification" name="identification" maxlength="40" autocomplete="off" required>
+            <label for="bank-name">Banco</label>
+            <input id="bank-name" name="bank" maxlength="100" autocomplete="organization" required>
+            <label for="bank-type">Tipo de cuenta</label>
+            <select id="bank-type" name="accountType" required>
+              <option value="">Selecciona una opción</option>
+              <option value="Ahorros">Ahorros</option>
+              <option value="Corriente">Corriente</option>
+            </select>
+            <label for="bank-number">Número de cuenta</label>
+            <input id="bank-number" name="accountNumber" maxlength="50" inputmode="numeric" autocomplete="off" required>
+            <label for="bank-phone">Teléfono de contacto</label>
+            <input id="bank-phone" name="phone" maxlength="30" autocomplete="tel" required>
+            <label class="check-label"><input id="bank-guardian" type="checkbox" name="holderIsGuardian"> La cuenta pertenece a mi representante legal</label>
+            <button type="submit" id="bank-submit">Guardar datos bancarios</button>
+          </form>
+          <p id="bank-saved" class="dashboard-note" hidden></p>
+        </section>
+        <section id="payout-panel" class="portal-section">
+          <h3>Saldo y solicitudes de pago</h3>
+          <div class="metric-grid two">
+            <article class="metric-card"><span>Comisiones generadas</span><strong id="payout-generated">$0,00</strong></article>
+            <article class="metric-card"><span>Saldo reservado</span><strong id="payout-reserved">$0,00</strong></article>
+            <article class="metric-card"><span>Pagos realizados</span><strong id="payout-paid">$0,00</strong></article>
+            <article class="metric-card"><span>Saldo disponible</span><strong id="payout-available">$0,00</strong></article>
+          </div>
+          <p class="dashboard-note">Puedes solicitar el pago cuando tu saldo disponible alcance $10. Las solicitudes se procesan durante los primeros diez días hábiles del mes siguiente.</p>
+          <button type="button" id="payout-request" disabled>Solicitar pago</button>
+          <p id="payout-eligibility" class="dashboard-note"></p>
+          <h3>Historial de solicitudes</h3>
+          <div id="payout-history" class="payout-history"><p class="dashboard-note">Cargando historial…</p></div>
+        </section>
         <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
       </section>
 
