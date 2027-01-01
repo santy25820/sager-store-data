@@ -110,7 +110,7 @@
     try {
       const result = await api(section);
       state.sectionRows = Array.isArray(result.data?.items) ? result.data.items : [];
-      if (section === "applications" || section === "notifications" || section === "creators") {
+      if (section === "applications" || section === "notifications" || section === "creators" || section === "payments") {
         const statuses = [...new Set(state.sectionRows.map(row => row.status).filter(Boolean))].sort();
         statuses.forEach(status => {
           const option = document.createElement("option");
