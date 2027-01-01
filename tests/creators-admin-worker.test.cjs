@@ -80,3 +80,9 @@ test("admin Worker forwards authenticated requests server-to-server without expo
   assert.equal(forwarded._sagerAuth,env.SAGER_API_SECRET);
   assert.deepEqual(forwarded.data,{filter:"pending"});
 });
+
+
+test("portal proxy always binds the creator identity from the authenticated D1 session",()=>{
+  const portal=fs.readFileSync(path.join(__dirname,"..","workers/creadores-portal/index.js"),"utf8");
+  assert.match(portal,/JSON\.stringify\(\{ action, \.\.\.body, creatorId: account\.creator_id, _sagerAuth: apiSecret \}\)/);
+});
