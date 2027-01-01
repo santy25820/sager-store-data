@@ -63,3 +63,12 @@
   outline-offset: 1px;
 }
 .primary-button:disabled { opacity: .5; cursor: not-allowed; }
+
+
+.notification-table { min-width: 1120px; }
+.notification-table td { vertical-align: top; }
+.notification-table td:nth-child(8) { min-width: 190px; white-space: pre-wrap; }
+.notification-sent { background:#1e3a2a; color:#a8e0b9; border:1px solid #315b40; }
+.notification-sending { background:#3a3422; color:#f1d18b; border:1px solid #69552c; }
+.notification-action-note { color:var(--muted); font-size:10px; white-space:nowrap; }
+.row-action:disabled { opacity:.5; cursor:wait; }
