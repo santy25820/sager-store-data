@@ -8,6 +8,7 @@
     payments: ["Pagos", "Gestiona solicitudes, transferencias y comprobantes."],
     collaborations: ["Colaboraciones", "Administra productos, presupuestos, envíos y evidencias."],
     performance: ["Rendimiento", "Supervisa metas, actividad, evaluaciones y logros."],
+    publications: ["Publicaciones", "Registra enlaces y verifica manualmente el contenido de los creadores."],
     notifications: ["Notificaciones", "Consulta correos enviados, pendientes y fallidos."],
     settings: ["Configuración", "Administra los parámetros operativos del programa."]
   };
@@ -29,7 +30,7 @@
     document.querySelectorAll(".nav-item").forEach(item =>
       item.classList.toggle("active", item.dataset.view === view));
     $("overview-view").hidden = view !== "overview";
-    $("data-view").hidden = !["applications","creators","sales","payments","collaborations","performance","notifications"].includes(view);
+    $("data-view").hidden = !["applications","creators","sales","payments","collaborations","performance","publications","notifications"].includes(view);
     $("settings-view").hidden = view !== "settings";
     if (view !== "overview" && view !== "settings") loadSection(view);
     $("sidebar").classList.remove("open");
@@ -144,6 +145,7 @@
     root.textContent = "";
     if (state.view === "collaborations") { renderCollaborationsTable(root, rows); return; }
     if (state.view === "performance") { renderPerformanceTable(root, rows); return; }
+    if (state.view === "publications") { renderPublicationsTable(root, rows); return; }
     if (!rows.length) {
       root.innerHTML = '<div class="empty-state"><strong>No hay registros para mostrar</strong><p>Prueba cambiando los filtros o revisa nuevamente más tarde.</p></div>';
       return;
@@ -556,6 +558,60 @@
       const summary=items.map(item=>[item.createdAt,item.type,item.warningLevel,item.result,item.notes].filter(Boolean).join(" · ")).join("\\n\\n");
       alert("Historial de "+row.displayName+"\\n\\n"+summary);
     }catch(error){showAlert(error.message);}
+  }
+
+  function renderPublicationsTable(root,rows) {
+    const toolbar=document.createElement("div");toolbar.className="creator-actions";
+    const add=document.createElement("button");add.type="button";add.className="primary-button";add.textContent="Registrar publicación";
+    add.addEventListener("click",async()=>{
+      const code=prompt("Código del creador:");
+      if(code===null||!code.trim())return;
+      const creators=await api("creators");
+      const creator=(creators.data?.items||[]).find(x=>String(x.code||"").toLowerCase()===code.trim().toLowerCase());
+      if(!creator){showAlert("No se encontró el código del creador.");return;}
+      const platform=prompt("Plataforma (TikTok, Instagram, Facebook, YouTube u otra):","");
+      if(platform===null||!platform.trim())return;
+      const category=prompt("Categoría: General o Sager","General");
+      if(category===null)return;
+      const url=prompt("Enlace público HTTPS de la publicación:");
+      if(url===null)return;
+      const publishedAt=prompt("Fecha de publicación (AAAA-MM-DD):","");
+      if(publishedAt===null)return;
+      const requestId=crypto.randomUUID();
+      try{
+        await api("publications/record",{method:"POST",body:{creatorId:creator.id,type:"",platform:platform.trim(),category:category.trim(),url:url.trim(),publishedAt,requestId}});
+        await loadSection("publications");showAlert("Publicación registrada para verificación.");
+      }catch(error){showAlert(error.message);}
+    });
+    toolbar.appendChild(add);root.appendChild(toolbar);
+    if(!rows.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Todavía no hay publicaciones registradas.";root.appendChild(empty);return;}
+    const table=document.createElement("table"),thead=document.createElement("thead"),head=document.createElement("tr");
+    ["Fecha","Creador","Plataforma","Categoría","Enlace","Estado","Verificación"].forEach(label=>{const th=document.createElement("th");th.textContent=label;head.appendChild(th);});
+    thead.appendChild(head);const tbody=document.createElement("tbody");
+    rows.forEach(row=>{
+      const tr=document.createElement("tr");
+      [row.publishedAt,row.code,row.platform,row.category].forEach(value=>{const td=document.createElement("td");td.textContent=value||"—";tr.appendChild(td);});
+      const linkCell=document.createElement("td"),link=document.createElement("a");link.href=row.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir publicación";linkCell.appendChild(link);tr.appendChild(linkCell);
+      const status=document.createElement("td");status.textContent=row.status||"Pendiente de verificación";tr.appendChild(status);
+      const action=document.createElement("td");
+      if(row.status==="Pendiente de verificación"){
+        const verify=document.createElement("button");verify.type="button";verify.className="button button-secondary";verify.textContent="Verificar";
+        verify.addEventListener("click",async()=>{
+          const choice=prompt("Escribe Verificada o Rechazada:");
+          if(choice===null)return;
+          if(!["Verificada","Rechazada"].includes(choice.trim())){showAlert("La opción no es válida.");return;}
+          const note=prompt(choice.trim()==="Rechazada"?"Motivo del rechazo:":"Observación (opcional):","")||"";
+          if(choice.trim()==="Rechazada"&&!note.trim())return;
+          if(!confirm("¿Confirmas marcar esta publicación como "+choice.trim()+"?"))return;
+          try{await api("publications/verify",{method:"POST",body:{id:row.id,status:choice.trim(),note}});await loadSection("publications");showAlert("Verificación guardada.");}
+          catch(error){showAlert(error.message);}
+        });
+        action.appendChild(verify);
+      }else action.textContent=row.adminNote||"—";
+      tr.appendChild(action);tbody.appendChild(tr);
+    });
+    table.append(thead,tbody);root.appendChild(table);
+    const note=document.createElement("p");note.className="result-count";note.textContent="Las publicaciones se registran como pendientes y requieren revisión humana. Solo las verificadas cuentan para el seguimiento.";root.appendChild(note);
   }
 
   function renderSalesTable(root, rows) {
