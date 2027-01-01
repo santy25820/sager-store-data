@@ -80,7 +80,8 @@ Mantener `SAGER_MODO_PRUEBAS = true`. En esta fase, los correos se simulan y no 
 
 Desplegar el Worker `sager-creadores-admin` con `workers_dev = true`. Configurar:
 - Variable `SAGER_ADMIN_EMAIL = santy25820@gmail.com`.
-- URL del Apps Script y secreto administrativo en los campos de secreto que espera el Worker.
+- Variable o secreto `SAGER_APPS_SCRIPT_URL`: URL `/exec` del Web App de Apps Script.
+- Secret `SAGER_API_SECRET`: el mismo valor que Apps Script valida en su propiedad `SAGER_API_SECRET`.
 - Cloudflare Access como aplicación que proteja **todo el hostname** del panel.
 - Política Allow con una única identidad: `santy25820@gmail.com`.
 
