@@ -527,7 +527,7 @@ async function portalAppsScriptAction(request, env, action, body = {}) {
   const response = await fetch(appsScriptUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, creatorId: account.creator_id, ...body, _sagerAuth: apiSecret }),
+    body: JSON.stringify({ action, ...body, creatorId: account.creator_id, _sagerAuth: apiSecret }),
     redirect: "follow"
   });
   const raw = await response.text();
