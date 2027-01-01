@@ -1,0 +1,12 @@
+name = "sager-creadores-admin"
+main = "index.js"
+compatibility_date = "2026-12-31"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+# Email administrativo autorizado. Debe coincidir con la política de Cloudflare Access.
+SAGER_ADMIN_EMAIL = "TU_CORREO_ADMINISTRADOR"
