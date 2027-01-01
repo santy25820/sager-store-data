@@ -162,6 +162,70 @@
           </div>
         </section>
 
+        <section class="sager-creators__application" id="sager-creators-application" aria-labelledby="sager-creators-application-title">
+          <div class="sager-creators__section-heading">
+            <p class="sager-creators__panel-kicker">DA EL SIGUIENTE PASO</p>
+            <h2 id="sager-creators-application-title">Formulario de postulación</h2>
+            <p>Comparte tu información y cuéntanos sobre tu comunidad y el contenido que creas.</p>
+          </div>
+          <form class="sager-creators__form" id="sager-creators-form" novalidate>
+            <div class="sager-creators__form-note"><strong>Vista previa del formulario.</strong> Las postulaciones todavía no están habilitadas y esta versión no envía ni almacena información.</div>
+            <fieldset class="sager-creators__form-group">
+              <legend><span>01</span> Tus datos</legend>
+              <div class="sager-creators__form-grid">
+                <label>Nombre completo<input type="text" name="fullName" autocomplete="name" placeholder="Como aparece en tu documento"></label>
+                <label>Fecha de nacimiento<input type="date" name="birthDate" autocomplete="bday"></label>
+                <label>Correo electrónico<input type="email" name="email" autocomplete="email" placeholder="tu@correo.com"></label>
+                <label>País de residencia<input type="text" name="country" autocomplete="country-name" placeholder="Ej. Ecuador"></label>
+              </div>
+            </fieldset>
+            <fieldset class="sager-creators__form-group">
+              <legend><span>02</span> Tus redes sociales</legend>
+              <p class="sager-creators__form-help">Registra al menos una cuenta. Solo necesitas cumplir el mínimo de seguidores en una de tus redes; puedes agregar otras si quieres compartir más de un perfil.</p>
+              <div class="sager-creators__social-list" id="sager-creators-social-list">
+                <div class="sager-creators__social-card" data-social-card>
+                  <div class="sager-creators__social-card-head"><strong>Red social 1</strong><button type="button" class="sager-creators__remove-social" data-remove-social hidden>Eliminar</button></div>
+                  <div class="sager-creators__form-grid">
+                    <label>Plataforma<select name="socialPlatform"><option value="">Selecciona una red</option><option>TikTok</option><option>Instagram</option><option>Facebook</option><option>YouTube</option><option>Otra</option></select></label>
+                    <label>Usuario o nombre de cuenta<input type="text" name="socialHandle" placeholder="@tuusuario"></label>
+                    <label class="sager-creators__field-wide">Enlace a tu perfil<input type="url" name="socialUrl" placeholder="https://..."></label>
+                    <label>Seguidores o suscriptores<input type="number" name="socialFollowers" min="0" step="1" placeholder="Ej. 3500"></label>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="sager-creators__add-social" id="sager-creators-add-social"><span aria-hidden="true">＋</span> Agregar otra red</button>
+            </fieldset>
+            <fieldset class="sager-creators__form-group">
+              <legend><span>03</span> Tu contenido y tu propuesta</legend>
+              <div class="sager-creators__form-grid">
+                <label>¿Qué tipo de contenido creas?<select name="contentType"><option value="">Selecciona una opción</option><option>Construcciones y exhibiciones LEGO</option><option>Reseñas y novedades</option><option>Unboxing y coleccionismo</option><option>Entretenimiento y contenido variado</option><option>Otro</option></select></label>
+                <label>¿Con qué frecuencia publicas?<select name="postingFrequency"><option value="">Selecciona una opción</option><option>Varias veces por semana</option><option>Una vez por semana</option><option>Varias veces al mes</option><option>Ocasionalmente</option></select></label>
+                <label class="sager-creators__field-wide">Cuéntanos brevemente sobre ti y tu comunidad<textarea name="about" rows="4" placeholder="¿Qué compartes y qué te gustaría aportar al programa?"></textarea></label>
+                <label class="sager-creators__field-wide">¿Qué nombre te gustaría para tu código de creador? <span class="sager-creators__optional">Opcional</span><input type="text" name="preferredCode" maxlength="24" placeholder="Ej. SANTI10"><small>Es una propuesta, no una asignación definitiva. Sager Store revisará su disponibilidad y adecuación, y tendrá la aprobación final.</small></label>
+              </div>
+            </fieldset>
+            <fieldset class="sager-creators__form-group">
+              <legend><span>04</span> Información adicional</legend>
+              <label class="sager-creators__check"><input type="checkbox" name="isMinor"> Soy menor de 18 años.</label>
+              <div class="sager-creators__guardian-fields" id="sager-creators-guardian-fields" hidden>
+                <p class="sager-creators__form-help">Si eres menor, tu representante legal deberá participar y autorizar tu postulación.</p>
+                <div class="sager-creators__form-grid">
+                  <label>Nombre completo del representante<input type="text" name="guardianName" placeholder="Nombre y apellidos"></label>
+                  <label>Correo del representante<input type="email" name="guardianEmail" placeholder="representante@correo.com"></label>
+                  <label class="sager-creators__field-wide">Relación con el postulante<input type="text" name="guardianRelationship" placeholder="Madre, padre o representante legal"></label>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="sager-creators__form-group">
+              <legend><span>05</span> Aceptaciones</legend>
+              <label class="sager-creators__check"><input type="checkbox" name="acceptTerms"> He leído y acepto los Términos y condiciones del Programa de Creadores.</label>
+              <label class="sager-creators__check"><input type="checkbox" name="acceptPrivacy"> He leído la Política de privacidad y autorizo el tratamiento de mis datos para gestionar esta postulación.</label>
+              <label class="sager-creators__check" id="sager-creators-guardian-consent" hidden><input type="checkbox" name="guardianConsent"> Mi representante legal autoriza esta postulación y acepta las condiciones en mi nombre.</label>
+            </fieldset>
+            <button type="submit" class="sager-creators__submit" disabled>Postulaciones próximamente</button>
+          </form>
+        </section>
+
         <footer class="sager-creators__footer">
           <p>¿Te gustaría formar parte de esta comunidad? La postulación se habilitará cuando el programa esté listo.</p>
           <span class="sager-creators__status"><span class="sager-creators__status-dot" aria-hidden="true"></span>Postulaciones próximamente</span>
@@ -179,6 +243,43 @@
           </section>
         </div>
       </main>`;
+
+    var socialList = document.getElementById("sager-creators-social-list");
+    var addSocialButton = document.getElementById("sager-creators-add-social");
+    var socialCount = 1;
+    function refreshSocialCards() {
+      var cards = socialList.querySelectorAll("[data-social-card]");
+      cards.forEach(function (card, index) {
+        card.querySelector(".sager-creators__social-card-head strong").textContent = "Red social " + (index + 1);
+        var remove = card.querySelector("[data-remove-social]");
+        remove.hidden = cards.length === 1;
+      });
+    }
+    addSocialButton.addEventListener("click", function () {
+      socialCount += 1;
+      var first = socialList.querySelector("[data-social-card]");
+      var clone = first.cloneNode(true);
+      clone.querySelectorAll("input, select").forEach(function (field) { field.value = ""; });
+      clone.querySelector("[data-remove-social]").hidden = false;
+      socialList.appendChild(clone);
+      refreshSocialCards();
+    });
+    socialList.addEventListener("click", function (event) {
+      var remove = event.target.closest("[data-remove-social]");
+      if (!remove) return;
+      var card = remove.closest("[data-social-card]");
+      if (card && socialList.querySelectorAll("[data-social-card]").length > 1) {
+        card.remove();
+        refreshSocialCards();
+      }
+    });
+    var minorCheckbox = document.querySelector('#sager-creators-form [name="isMinor"]');
+    var guardianFields = document.getElementById("sager-creators-guardian-fields");
+    var guardianConsent = document.getElementById("sager-creators-guardian-consent");
+    minorCheckbox.addEventListener("change", function () {
+      guardianFields.hidden = !minorCheckbox.checked;
+      guardianConsent.hidden = !minorCheckbox.checked;
+    });
 
     var modal = document.getElementById("sager-creators-modal");
     var modalCard = modal.querySelector(".sager-creators__modal-card");
