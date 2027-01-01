@@ -110,7 +110,7 @@
     try {
       const result = await api(section);
       state.sectionRows = Array.isArray(result.data?.items) ? result.data.items : [];
-      if (section === "applications" || section === "notifications") {
+      if (section === "applications" || section === "notifications" || section === "creators") {
         const statuses = [...new Set(state.sectionRows.map(row => row.status).filter(Boolean))].sort();
         statuses.forEach(status => {
           const option = document.createElement("option");
@@ -148,6 +148,10 @@
     }
     if (state.view === "notifications") {
       renderNotificationsTable(root, rows);
+      return;
+    }
+    if (state.view === "creators") {
+      renderCreatorsTable(root, rows);
       return;
     }
     if (state.view !== "applications") {
@@ -195,6 +199,117 @@
     root.appendChild(count);
   }
 
+
+  async function updateCreator(row, changes, button, successMessage) {
+    if (button) button.disabled = true;
+    try {
+      const requestId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "creator-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      await api("creators/update", {
+        method: "POST",
+        body: { codigo: row.codigo, ...changes, requestId }
+      });
+      await loadSection("creators");
+      showAlert(successMessage);
+    } catch (error) {
+      if (button) button.disabled = false;
+      showAlert(error.message || "No se pudo actualizar el creador.");
+    }
+  }
+
+  function renderCreatorsTable(root, rows) {
+    const table = document.createElement("table");
+    table.className = "data-table creators-table";
+    const columns = [
+      ["codigo", "Código"], ["nombre", "Nombre visible"],
+      ["status", "Estado"], ["applicationStatus", "Postulación"]
+    ];
+    const thead = document.createElement("thead");
+    const header = document.createElement("tr");
+    columns.forEach(([, label]) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      header.appendChild(th);
+    });
+    const actionHead = document.createElement("th");
+    actionHead.textContent = "Administrar";
+    header.appendChild(actionHead);
+    thead.appendChild(header);
+
+    const tbody = document.createElement("tbody");
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      columns.forEach(([key]) => {
+        const td = document.createElement("td");
+        td.textContent = row[key] == null || row[key] === "" ? "—" : String(row[key]);
+        if (key === "status") {
+          const badge = document.createElement("span");
+          badge.className = "status-pill " + (
+            row.status === "Activo" ? "creator-active" :
+            row.status === "Suspendido" ? "creator-suspended" : "creator-reserved"
+          );
+          badge.textContent = row.status || "Reservado";
+          td.textContent = "";
+          td.appendChild(badge);
+        }
+        tr.appendChild(td);
+      });
+
+      const actions = document.createElement("td");
+      actions.className = "creator-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "row-action";
+      edit.textContent = "Editar nombre";
+      edit.addEventListener("click", async () => {
+        const name = window.prompt("Nombre visible del creador (máximo 40 caracteres):", row.nombre || row.codigo);
+        if (name == null || name.trim() === row.nombre) return;
+        if (!name.trim() || name.trim().length > 40) {
+          showAlert("El nombre visible debe tener entre 1 y 40 caracteres.");
+          return;
+        }
+        await updateCreator(row, { nombre: name.trim() }, edit, "Nombre visible actualizado.");
+      });
+      actions.appendChild(edit);
+
+      if (row.canActivate) {
+        const activate = document.createElement("button");
+        activate.type = "button";
+        activate.className = "row-action creator-activate";
+        activate.textContent = "Activar código";
+        activate.addEventListener("click", async () => {
+          if (!window.confirm("¿Activar el código " + row.codigo + "? Desde ese momento podrá atribuir ventas y generar comisiones.")) return;
+          await updateCreator(row, { activo: true }, activate, "Código activado correctamente.");
+        });
+        actions.appendChild(activate);
+      } else if (row.canSuspend) {
+        const suspend = document.createElement("button");
+        suspend.type = "button";
+        suspend.className = "row-action creator-suspend";
+        suspend.textContent = "Suspender";
+        suspend.addEventListener("click", async () => {
+          if (!window.confirm("¿Suspender el código " + row.codigo + "? Dejará de aceptar nuevas atribuciones.")) return;
+          await updateCreator(row, { activo: false }, suspend, "Código suspendido correctamente.");
+        });
+        actions.appendChild(suspend);
+      } else {
+        const note = document.createElement("span");
+        note.className = "notification-action-note";
+        note.textContent = row.applicationStatus === "Aceptada"
+          ? "Pendiente de activación" : "Requiere postulación aceptada";
+        actions.appendChild(note);
+      }
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    root.appendChild(table);
+    const count = document.createElement("p");
+    count.className = "result-count";
+    count.textContent = "Mostrando " + rows.length + " de " + state.sectionRows.length + " códigos registrados";
+    root.appendChild(count);
+  }
 
   function renderNotificationsTable(root, rows) {
     const table = document.createElement("table");
