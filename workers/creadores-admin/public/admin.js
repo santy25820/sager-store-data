@@ -2,9 +2,9 @@
   "use strict";
   const titles = {
     overview: ["Resumen general", "Una vista completa de la actividad del Programa de Creadores."],
-    applications: ["Postulaciones", "Revisa perfiles, evalúa requisitos y gestiona cada solicitud."],
-    creators: ["Creadores", "Consulta fichas individuales, códigos, actividad y estado de cada participante."],
-    sales: ["Ventas y comisiones", "Revisa ventas atribuidas, comisiones generadas y movimientos."],
+    applications: ["Postulaciones", "Revisa perfiles, requisitos y antecedentes de cada solicitud."],
+    creators: ["Creadores", "Consulta fichas individuales, códigos, actividad y estado."],
+    sales: ["Ventas y comisiones", "Revisa ventas atribuidas y comisiones generadas."],
     payments: ["Pagos", "Gestiona solicitudes, transferencias y comprobantes."],
     collaborations: ["Colaboraciones", "Administra productos, presupuestos, envíos y evidencias."],
     performance: ["Rendimiento", "Supervisa metas, actividad, evaluaciones y logros."],
@@ -12,7 +12,7 @@
     settings: ["Configuración", "Administra los parámetros operativos del programa."]
   };
   const state = { view: "overview", data: null, sectionRows: [] };
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   function showAlert(message) {
     const alert = $("alert");
@@ -26,9 +26,8 @@
     $("page-title").textContent = titles[view][0];
     $("page-description").textContent = titles[view][1];
     $("breadcrumb-current").textContent = titles[view][0];
-    document.querySelectorAll(".nav-item").forEach((item) => {
-      item.classList.toggle("active", item.dataset.view === view);
-    });
+    document.querySelectorAll(".nav-item").forEach(item =>
+      item.classList.toggle("active", item.dataset.view === view));
     $("overview-view").hidden = view !== "overview";
     $("data-view").hidden = !["applications","creators","sales","payments","collaborations","performance","notifications"].includes(view);
     $("settings-view").hidden = view !== "settings";
@@ -36,13 +35,10 @@
     $("sidebar").classList.remove("open");
   }
 
-  async function api(path, options = {}) {
+  async function api(path) {
     const response = await fetch("/api/admin/" + path, {
-      method: options.method || "GET",
-      headers: { "Content-Type": "application/json" },
-      body: options.body ? JSON.stringify(options.body) : undefined,
-      credentials: "same-origin",
-      cache: "no-store"
+      method: "GET", credentials: "same-origin", cache: "no-store",
+      headers: { "Accept": "application/json" }
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.success !== true) throw new Error(result.message || "No se pudo cargar la información.");
@@ -51,7 +47,8 @@
 
   function money(value) {
     const number = Number(value);
-    return value == null || value === "" || !Number.isFinite(number) ? "—" : number.toLocaleString("es-EC", { style: "currency", currency: "USD" });
+    return value == null || value === "" || !Number.isFinite(number)
+      ? "—" : number.toLocaleString("es-EC", { style: "currency", currency: "USD" });
   }
 
   async function loadOverview() {
@@ -60,7 +57,7 @@
       state.data = result.data || {};
       $("stat-active").textContent = state.data.activeCreators == null ? "—" : state.data.activeCreators;
       $("stat-pending").textContent = state.data.pendingApplications == null ? "—" : state.data.pendingApplications;
-      $("stat-commissions").textContent = money(state.data.commissionsAccrued ?? 0);
+      $("stat-commissions").textContent = money(state.data.commissionsAccrued);
       $("stat-payments").textContent = state.data.pendingPayments == null ? "—" : state.data.pendingPayments;
       $("pending-count").textContent = state.data.pendingApplications ? String(state.data.pendingApplications) : "";
       renderActivity(state.data.recentActivity || []);
@@ -68,7 +65,7 @@
       showAlert("");
     } catch (error) {
       ["stat-active","stat-pending","stat-commissions","stat-payments"].forEach(id => $(id).textContent = "—");
-      $("recent-activity").innerHTML = '<strong>No se pudo cargar el resumen</strong><p>Comprueba la conexión del servicio administrativo. No se han mostrado datos de ejemplo.</p>';
+      $("recent-activity").textContent = "No se pudo cargar el resumen. Comprueba la conexión administrativa.";
       $("attention-list").textContent = "Información no disponible.";
       showAlert(error.message);
     }
@@ -76,11 +73,11 @@
 
   function renderActivity(items) {
     const root = $("recent-activity");
+    root.textContent = "";
     if (!items.length) {
-      root.innerHTML = '<span class="empty-icon">⌁</span><strong>Sin movimientos registrados</strong><p>Cuando existan acciones en el programa, aparecerán en este espacio.</p>';
+      root.innerHTML = '<span class="empty-icon">⌁</span><strong>Sin movimientos registrados</strong><p>Los movimientos aparecerán aquí cuando existan registros.</p>';
       return;
     }
-    root.textContent = "";
     items.forEach(item => {
       const row = document.createElement("div");
       row.className = "activity-row";
@@ -91,8 +88,8 @@
 
   function renderAttention(items) {
     const root = $("attention-list");
-    if (!items.length) { root.textContent = "No hay tareas pendientes."; return; }
     root.textContent = "";
+    if (!items.length) { root.textContent = "No hay tareas pendientes."; return; }
     items.forEach(item => {
       const row = document.createElement("p");
       row.textContent = item.label + (item.count != null ? " · " + item.count : "");
@@ -108,36 +105,136 @@
     try {
       const result = await api(section);
       state.sectionRows = Array.isArray(result.data?.items) ? result.data.items : [];
-      renderTable(state.sectionRows);
+      if (section === "applications") {
+        const statuses = [...new Set(state.sectionRows.map(row => row.status).filter(Boolean))].sort();
+        statuses.forEach(status => {
+          const option = document.createElement("option");
+          option.value = status; option.textContent = status;
+          $("status-filter").appendChild(option);
+        });
+      }
+      renderTable();
       showAlert("");
     } catch (error) {
-      root.innerHTML = '<div class="empty-state"><strong>No se pudo cargar esta sección</strong><p>La conexión administrativa aún puede estar en preparación.</p></div>';
+      state.sectionRows = [];
+      root.innerHTML = '<div class="empty-state"><strong>Sección todavía no conectada</strong><p>La interfaz está preparada; la lectura de esta sección se incorporará junto con su módulo de datos.</p></div>';
       showAlert(error.message);
     }
   }
 
-  function renderTable(items) {
+  function visibleRows() {
+    const query = $("search-input").value.trim().toLocaleLowerCase("es");
+    const status = $("status-filter").value;
+    return state.sectionRows.filter(row => {
+      if (status && row.status !== status) return false;
+      return !query || Object.values(row).some(value =>
+        (typeof value === "string" || typeof value === "number") &&
+        String(value).toLocaleLowerCase("es").includes(query));
+    });
+  }
+
+  function renderTable() {
     const root = $("table-container");
-    if (!items.length) {
-      root.innerHTML = '<div class="empty-state"><strong>No hay registros para mostrar</strong><p>Cuando existan registros, podrás consultarlos y gestionarlos desde aquí.</p></div>';
+    const rows = visibleRows();
+    root.textContent = "";
+    if (!rows.length) {
+      root.innerHTML = '<div class="empty-state"><strong>No hay registros para mostrar</strong><p>Prueba cambiando los filtros o revisa nuevamente más tarde.</p></div>';
       return;
     }
-    const columns = Object.keys(items[0]);
+    if (state.view !== "applications") {
+      root.innerHTML = '<div class="empty-state"><strong>Datos no disponibles</strong><p>Esta sección todavía no tiene una fuente de datos conectada.</p></div>';
+      return;
+    }
+
     const table = document.createElement("table");
     table.className = "data-table";
+    const columns = [
+      ["receivedAt","Recibida"],["fullName","Nombre"],["email","Correo"],
+      ["country","País"],["socials","Redes y seguidores"],["status","Estado"]
+    ];
     const thead = document.createElement("thead");
-    const header = document.createElement("tr");
-    columns.forEach(key => { const th = document.createElement("th"); th.textContent = key; header.appendChild(th); });
-    thead.appendChild(header);
-    const tbody = document.createElement("tbody");
-    items.forEach(item => {
-      const tr = document.createElement("tr");
-      columns.forEach(key => { const td = document.createElement("td"); td.textContent = item[key] == null ? "" : String(item[key]); tr.appendChild(td); });
-      tbody.appendChild(tr);
+    const trHead = document.createElement("tr");
+    columns.forEach(([,label]) => {
+      const th = document.createElement("th"); th.textContent = label; trHead.appendChild(th);
     });
-    table.append(thead, tbody);
-    root.textContent = "";
-    root.appendChild(table);
+    const actionHead = document.createElement("th"); actionHead.textContent = "Detalle"; trHead.appendChild(actionHead);
+    thead.appendChild(trHead);
+    const tbody = document.createElement("tbody");
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      columns.forEach(([key]) => {
+        const td = document.createElement("td");
+        td.textContent = row[key] == null ? "—" : String(row[key]);
+        if (key === "status") {
+          const badge = document.createElement("span");
+          badge.className = "status-pill " + (row.status === "Pendiente" ? "pending" : "neutral");
+          badge.textContent = row.status || "—";
+          td.textContent = ""; td.appendChild(badge);
+        }
+        tr.appendChild(td);
+      });
+      const action = document.createElement("td");
+      const button = document.createElement("button");
+      button.className = "row-action"; button.type = "button"; button.textContent = "Ver ficha";
+      button.addEventListener("click", () => openApplication(row.id));
+      action.appendChild(button); tr.appendChild(action); tbody.appendChild(tr);
+    });
+    table.append(thead,tbody); root.appendChild(table);
+    const count = document.createElement("p");
+    count.className = "result-count";
+    count.textContent = "Mostrando " + rows.length + " de " + state.sectionRows.length + " postulaciones";
+    root.appendChild(count);
+  }
+
+  function addDetailRow(root, label, value) {
+    const item = document.createElement("div"); item.className = "detail-item";
+    const name = document.createElement("span"); name.textContent = label;
+    const content = document.createElement("strong"); content.textContent = value == null || value === "" ? "—" : String(value);
+    item.append(name,content); root.appendChild(item);
+  }
+
+  function openApplication(id) {
+    const row = state.sectionRows.find(item => item.id === id);
+    if (!row) return;
+    $("detail-title").textContent = row.fullName || "Postulación";
+    $("detail-subtitle").textContent = row.id + " · Recibida " + (row.receivedAt || "—");
+    const body = $("detail-body"); body.textContent = "";
+    const personal = document.createElement("section");
+    personal.innerHTML = '<h3>Información personal</h3>';
+    [["Correo",row.email],["País",row.country],["Fecha de nacimiento",row.birthDate],["Estado",row.status],["Tipo de contenido",row.contentType],["Frecuencia de publicación",row.postingFrequency],["Código propuesto",row.preferredCode]].forEach(([label,value])=>addDetailRow(personal,label,value));
+    body.appendChild(personal);
+
+    const socials = document.createElement("section");
+    socials.innerHTML = '<h3>Redes sociales</h3>';
+    (row.socialProfiles || []).forEach(profile => {
+      const card = document.createElement("article"); card.className = "social-card";
+      addDetailRow(card,"Plataforma",profile.platform);
+      addDetailRow(card,"Usuario",profile.handle);
+      addDetailRow(card,"Seguidores",Number(profile.followers || 0).toLocaleString("es-EC"));
+      const link = document.createElement("a"); link.href = profile.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir perfil ↗";
+      card.appendChild(link); socials.appendChild(card);
+    });
+    if (!(row.socialProfiles || []).length) addDetailRow(socials,"Perfiles","No registrados");
+    body.appendChild(socials);
+
+    const about = document.createElement("section"); about.innerHTML = '<h3>Presentación</h3>';
+    const paragraph = document.createElement("p"); paragraph.className = "detail-about"; paragraph.textContent = row.about || "—"; about.appendChild(paragraph); body.appendChild(about);
+
+    if (row.isMinor) {
+      const guardian = document.createElement("section"); guardian.innerHTML = '<h3>Representante legal</h3>';
+      [["Nombre",row.guardianName],["Correo",row.guardianEmail],["Relación",row.guardianRelationship]].forEach(([label,value])=>addDetailRow(guardian,label,value));
+      body.appendChild(guardian);
+    }
+    const legal = document.createElement("section"); legal.innerHTML = '<h3>Consentimientos y registro</h3>';
+    [["Términos aceptados",row.termsVersion],["Privacidad aceptada",row.privacyVersion],["Fecha de aceptación",row.acceptedAt]].forEach(([label,value])=>addDetailRow(legal,label,value));
+    body.appendChild(legal);
+    $("application-modal").hidden = false;
+    document.body.classList.add("modal-open");
+  }
+
+  function closeModal() {
+    $("application-modal").hidden = true;
+    document.body.classList.remove("modal-open");
   }
 
   document.addEventListener("click", event => {
@@ -146,10 +243,10 @@
   });
   $("refresh-button").addEventListener("click", () => state.view === "overview" ? loadOverview() : loadSection(state.view));
   $("mobile-menu").addEventListener("click", () => $("sidebar").classList.toggle("open"));
-  $("search-input").addEventListener("input", () => {
-    const query = $("search-input").value.trim().toLocaleLowerCase("es");
-    const filtered = state.sectionRows.filter(row => Object.values(row).some(value => String(value ?? "").toLocaleLowerCase("es").includes(query)));
-    renderTable(filtered);
-  });
+  $("search-input").addEventListener("input", renderTable);
+  $("status-filter").addEventListener("change", renderTable);
+  $("detail-close").addEventListener("click", closeModal);
+  $("application-modal").addEventListener("click", event => { if (event.target === $("application-modal")) closeModal(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
   loadOverview();
 })();
