@@ -480,6 +480,42 @@ async function portalPayoutHistory(request, env) {
   return portalAppsScriptAction(request, env, "creators.portal.payout.history");
 }
 
+async function portalPayoutProof(request, env) {
+  const requestId = String(new URL(request.url).searchParams.get("requestId") || "");
+  if (!/^[a-f0-9-]{36}$/i.test(requestId)) {
+    return json({ success: false, message: "Solicitud de comprobante no válida." }, 400);
+  }
+  const proxy = await portalAppsScriptAction(request, env, "creators.portal.payout.proof", { requestId });
+  const result = await proxy.json().catch(() => ({}));
+  if (!proxy.ok || result.success !== true || !result.data) {
+    return json({ success: false, message: result.message || "No se pudo obtener el comprobante." }, proxy.status || 502);
+  }
+  const mime = String(result.data.mimeType || "").toLowerCase();
+  if (!["application/pdf", "image/png", "image/jpeg"].includes(mime) ||
+      typeof result.data.base64 !== "string" || result.data.base64.length > 2 * 1024 * 1024) {
+    return json({ success: false, message: "El comprobante no tiene un formato válido." }, 502);
+  }
+  let binary;
+  try { binary = atob(result.data.base64); } catch {
+    return json({ success: false, message: "No se pudo leer el comprobante." }, 502);
+  }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const name = String(result.data.name || "comprobante").replace(/[\\r\\n"\\\\]/g, "_").slice(0, 100);
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": mime,
+      "Content-Length": String(bytes.length),
+      "Content-Disposition": "attachment; filename=\\"" + name + "\\"",
+      "Cache-Control": "private, no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer"
+    }
+  });
+}
+
+
 async function logout(request, env) {
   const token = cookieValue(request);
   if (token) {
@@ -549,6 +585,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/portal/bank") return await savePortalBankDetails(request, env);
       if (request.method === "POST" && url.pathname === "/api/portal/payouts") return await createPortalPayout(request, env);
       if (request.method === "GET" && url.pathname === "/api/portal/payouts") return await portalPayoutHistory(request, env);
+      if (request.method === "GET" && url.pathname === "/api/portal/payouts/proof") return await portalPayoutProof(request, env);
       if (request.method === "POST" && url.pathname === "/auth/logout") return await logout(request, env);
       if (request.method === "POST" && url.pathname === "/auth/reset") return await resetPassword(request, env);
       if (request.method === "GET" && url.pathname === "/health") return json({ success: true, service: "creator-portal-auth" });
