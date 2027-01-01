@@ -111,7 +111,7 @@
     try {
       const result = await api(section);
       state.sectionRows = Array.isArray(result.data?.items) ? result.data.items : [];
-      if (section === "applications" || section === "notifications" || section === "creators" || section === "payments" || section === "collaborations") {
+      if (section === "applications" || section === "notifications" || section === "creators" || section === "payments" || section === "collaborations" || section === "publications") {
         const statuses = [...new Set(state.sectionRows.map(row => row.status).filter(Boolean))].sort();
         statuses.forEach(status => {
           const option = document.createElement("option");
@@ -521,7 +521,7 @@
       history.addEventListener("click",()=>showCreatorFollowup(row));
       actions.append(review,warning,history);tr.appendChild(actions);tbody.appendChild(tr);});
     table.append(thead,tbody);root.appendChild(table);
-    const count=document.createElement("p");count.className="result-count";count.textContent="Mostrando "+rows.length+" creadores. Las revisiones y advertencias son registros manuales; no se aplican sanciones automáticamente.";root.appendChild(count);
+    const count=document.createElement("p");count.className="result-count";count.textContent="Mostrando "+rows.length+" creadores. Las revisiones y advertencias son registros manuales; los conteos de publicaciones se calculan con evidencias verificadas, sin sanciones automáticas.";root.appendChild(count);
   }
 
   async function recordCreatorFollowup(row,type) {
@@ -535,7 +535,6 @@
       data.periodTo=prompt("Fecha final del período (AAAA-MM-DD):","");
       if(data.periodTo===null)return;
       data.generalActivity=prompt("Actividad general / publicaciones semanales:","")||"";
-      data.sagerPosts=Number(prompt("Cantidad de publicaciones Sager del período (0–100):","0"));
       data.contentQuality=prompt("Calidad y originalidad del contenido:","")||"";
       data.salesReviewed=Number(row.sales90||0);
       data.collaborationsReviewed=prompt("Estado de colaboraciones y compromisos:","")||"";
@@ -555,7 +554,7 @@
       const result=await api("followup");
       const items=(result.data?.items||[]).filter(item=>item.creatorId===row.creatorId);
       if(!items.length){showAlert("Este creador todavía no tiene revisiones ni advertencias registradas.");return;}
-      const summary=items.map(item=>[item.createdAt,item.type,item.warningLevel,item.result,item.notes].filter(Boolean).join(" · ")).join("\\n\\n");
+      const summary=items.map(item=>[item.createdAt,item.type,item.warningLevel,item.result,item.type==="Revisión trimestral"?"Publicaciones generales: "+item.generalPosts+" · Sager: "+item.sagerPosts:"",item.notes].filter(Boolean).join(" · ")).join("\\n\\n");
       alert("Historial de "+row.displayName+"\\n\\n"+summary);
     }catch(error){showAlert(error.message);}
   }
