@@ -18,7 +18,7 @@ SAGER_APPS_SCRIPT_URL = "https://script.google.com/macros/s/ID_DEL_DEPLOYMENT/ex
 
 # Configurar como secret al preparar el entorno real:
 # wrangler secret put SAGER_PORTAL_SERVICE_SECRET
-# wrangler secret put SAGER_API_SECRET
+# wrangler secret put SAGER_PORTAL_APPS_SCRIPT_SECRET
 
 [[rules]]
 type = "Text"
