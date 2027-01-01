@@ -475,8 +475,18 @@
           } catch(error){button.disabled=false;showAlert(error.message);}
         });
         actions.appendChild(button);
-      } else {
-        const note=document.createElement("span"); note.className="notification-action-note"; note.textContent=row.status==="Cumplida"?"Finalizada":"Sin acciones"; actions.appendChild(note);
+      }
+      if (!["Cumplida","Cancelada"].includes(row.status)) {
+        const cancel=document.createElement("button"); cancel.type="button"; cancel.className="row-action creator-suspend"; cancel.textContent="Cancelar";
+        cancel.addEventListener("click", async()=>{
+          const note=window.prompt("Motivo administrativo de cancelación:"); if(note==null || !note.trim()) return;
+          if(!window.confirm("¿Cancelar esta colaboración?")) return;
+          cancel.disabled=true;
+          try { await api("collaborations/update",{method:"POST",body:{id:row.id,status:"Cancelada",trackingNumber:row.trackingNumber||"",evidenceUrl:row.evidenceUrl||"",note:note.trim()}});
+            await loadSection("collaborations"); showAlert("Colaboración cancelada.");
+          } catch(error){cancel.disabled=false;showAlert(error.message);}
+        });
+        actions.appendChild(cancel);
       }
       tr.appendChild(actions); tbody.appendChild(tr);
     });
@@ -492,11 +502,11 @@
     root.appendChild(note);
     if(!rows.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="No hay creadores registrados para evaluar.";root.appendChild(empty);return;}
     const table=document.createElement("table");table.className="data-table payments-table";
-    const columns=[["displayName","Creador"],["code","Código"],["status","Estado"],["sales90","Ventas 90 días"],["commission90","Comisión 90 días"],["orders90","Pedidos"],["units90","Unidades"],["collaborationsTotal","Colaboraciones"],["collaborationsCompleted","Cumplidas"],["collaborationsOpen","Abiertas"],["lastSale","Última venta"],["contentReview","Contenido"]];
+    const columns=[["displayName","Creador"],["code","Código"],["status","Estado"],["sales90","Ventas 90 días"],["commission90","Comisión 90 días"],["salesAllTime","Ventas históricas"],["commissionAllTime","Comisión histórica"],["orders90","Pedidos"],["units90","Unidades"],["collaborationsTotal","Colaboraciones"],["collaborationsCompleted","Cumplidas"],["collaborationsOpen","Abiertas"],["lastSale","Última venta"],["contentReview","Contenido"]];
     const head=document.createElement("tr");columns.forEach(([,label])=>{const th=document.createElement("th");th.textContent=label;head.appendChild(th);});
     const thead=document.createElement("thead");thead.appendChild(head);const tbody=document.createElement("tbody");
     rows.forEach(row=>{const tr=document.createElement("tr");columns.forEach(([key])=>{const td=document.createElement("td");
-      if(["sales90","commission90"].includes(key))td.textContent=money(row[key]);
+      if(["sales90","commission90","salesAllTime","commissionAllTime"].includes(key))td.textContent=money(row[key]);
       else if(key==="lastSale"&&row[key]){const d=new Date(row[key]);td.textContent=Number.isNaN(d.getTime())?"—":d.toLocaleDateString("es-EC");}
       else td.textContent=row[key] == null || row[key]===""?"—":String(row[key]);tr.appendChild(td);});tbody.appendChild(tr);});
     table.append(thead,tbody);root.appendChild(table);
