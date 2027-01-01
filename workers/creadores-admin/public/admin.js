@@ -424,6 +424,17 @@
       });
       const actions = document.createElement("td");
       actions.className = "creator-actions";
+      if (row.status === "Pagada") {
+        const settlement = document.createElement("p");
+        settlement.className = "notification-action-note";
+        settlement.textContent = "Transferido: " + money(row.transferredAmount) +
+          " · Comisión bancaria: " + money(row.bankFee);
+        actions.appendChild(settlement);
+        const proofNote = document.createElement("p");
+        proofNote.className = "notification-action-note";
+        proofNote.textContent = "Comprobante guardado en Drive privado";
+        actions.appendChild(proofNote);
+      }
       const bank = row.bank;
       if (bank) {
         const details = document.createElement("details");
