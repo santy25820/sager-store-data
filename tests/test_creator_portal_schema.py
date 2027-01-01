@@ -1,0 +1,38 @@
+import pathlib
+import sqlite3
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+MIGRATION = ROOT / "workers/creadores-portal/migrations/0001_accounts.sql"
+
+class CreatorPortalSchemaTest(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.db.execute("PRAGMA foreign_keys = ON")
+        self.db.executescript(MIGRATION.read_text(encoding="utf-8"))
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_expected_tables_exist(self):
+        names = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        self.assertTrue({"creator_accounts", "creator_invitations", "creator_sessions", "creator_password_resets", "creator_security_events"}.issubset(names))
+
+    def test_account_status_is_constrained(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO creator_accounts (id, creator_id, email, email_normalized, status, created_at) VALUES ('a', 'CRE-1', 'a@example.com', 'a@example.com', 'unknown', '2027-01-01')")
+
+    def test_creator_id_is_unique(self):
+        self.db.execute("INSERT INTO creator_accounts (id, creator_id, email, email_normalized, status, created_at) VALUES ('a', 'CRE-1', 'a@example.com', 'a@example.com', 'invited', '2027-01-01')")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO creator_accounts (id, creator_id, email, email_normalized, status, created_at) VALUES ('b', 'CRE-1', 'b@example.com', 'b@example.com', 'invited', '2027-01-01')")
+
+    def test_invitation_token_hash_is_unique(self):
+        self.db.execute("INSERT INTO creator_accounts (id, creator_id, email, email_normalized, status, created_at) VALUES ('a', 'CRE-1', 'a@example.com', 'a@example.com', 'invited', '2027-01-01')")
+        row = ("i1", "CRE-1", "hash-1", "a@example.com", "2027-01-01", "2027-01-02", None, None, "req-1", "admin")
+        self.db.execute("INSERT INTO creator_invitations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", row)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO creator_invitations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", ("i2", "CRE-1", "hash-1", "a@example.com", "2027-01-01", "2027-01-02", None, None, "req-2", "admin"))
+
+if __name__ == "__main__":
+    unittest.main()
