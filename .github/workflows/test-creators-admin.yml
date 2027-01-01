@@ -1,0 +1,22 @@
+name: Validate Creator Admin Panel
+
+on:
+  push:
+    branches:
+      - "feat/creators-admin-panel-20270101"
+    paths:
+      - "workers/creadores-admin/**"
+      - ".github/workflows/test-creators-admin.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check admin Worker and browser JavaScript
+        run: |
+          node --check workers/creadores-admin/index.js
+          node --check workers/creadores-admin/public/admin.js
