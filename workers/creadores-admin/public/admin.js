@@ -142,6 +142,8 @@
     const root = $("table-container");
     const rows = visibleRows();
     root.textContent = "";
+    if (state.view === "collaborations") { renderCollaborationsTable(root, rows); return; }
+    if (state.view === "performance") { renderPerformanceTable(root, rows); return; }
     if (!rows.length) {
       root.innerHTML = '<div class="empty-state"><strong>No hay registros para mostrar</strong><p>Prueba cambiando los filtros o revisa nuevamente más tarde.</p></div>';
       return;
@@ -396,6 +398,107 @@
 
 
 
+
+
+  function renderCollaborationsTable(root, rows) {
+    const toolbar = document.createElement("div");
+    toolbar.className = "creator-actions";
+    const add = document.createElement("button");
+    add.type = "button"; add.className = "primary-button"; add.textContent = "Aprobar colaboración";
+    add.addEventListener("click", async () => {
+      const code = window.prompt("Código activo del creador:");
+      if (code == null) return;
+      const productName = window.prompt("Producto LEGO aprobado:");
+      if (productName == null) return;
+      const setNumber = window.prompt("Número de set (opcional):", "");
+      if (setNumber == null) return;
+      const retailPrice = Number(window.prompt("Precio de venta Sager Store (USD):", ""));
+      const approvedBudget = Number(window.prompt("Presupuesto aprobado (USD):", ""));
+      if (!Number.isFinite(retailPrice) || !Number.isFinite(approvedBudget)) {
+        showAlert("Los importes deben ser números válidos."); return;
+      }
+      const note = window.prompt("Observación administrativa (opcional):", "") || "";
+      if (!window.confirm("Confirma que revisaste las metas del creador y que esta colaboración adicional está autorizada. El sistema solo permite una colaboración abierta por creador.")) return;
+      add.disabled = true;
+      try {
+        const result = await api("collaborations/create", { method: "POST", body: {
+          code: code.trim(), productName: productName.trim(), setNumber: setNumber.trim(),
+          retailPrice, approvedBudget, note, goalsReviewed: true,
+          requestId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "collab-" + Date.now()
+        }});
+        await loadSection("collaborations");
+        showAlert(result.data?.duplicate ? "La colaboración ya estaba registrada." : "Colaboración aprobada y registrada.");
+      } catch (error) { add.disabled = false; showAlert(error.message); }
+    });
+    toolbar.appendChild(add); root.appendChild(toolbar);
+    if (!rows.length) {
+      const empty = document.createElement("div"); empty.className = "empty-state";
+      empty.textContent = "No hay colaboraciones registradas. Puedes aprobar una desde este bloque.";
+      root.appendChild(empty); return;
+    }
+    const table = document.createElement("table"); table.className = "data-table payments-table";
+    const columns = [["createdAt","Creada"],["displayName","Creador"],["code","Código"],["productName","Producto"],["setNumber","Set"],["approvedBudget","Presupuesto"],["status","Estado"],["trackingNumber","Guía"],["evidenceUrl","Evidencia"]];
+    const head = document.createElement("tr");
+    columns.forEach(([,label]) => { const th=document.createElement("th"); th.textContent=label; head.appendChild(th); });
+    const actionHead=document.createElement("th"); actionHead.textContent="Gestión"; head.appendChild(actionHead);
+    const thead=document.createElement("thead"); thead.appendChild(head);
+    const tbody=document.createElement("tbody");
+    rows.forEach(row => {
+      const tr=document.createElement("tr");
+      columns.forEach(([key]) => {
+        const td=document.createElement("td");
+        if(key==="approvedBudget") td.textContent=money(row[key]);
+        else if(key==="evidenceUrl" && row[key]) {
+          const link=document.createElement("a"); link.href=row[key]; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent="Abrir evidencia ↗"; td.appendChild(link);
+        } else td.textContent=row[key] == null || row[key]==="" ? "—" : String(row[key]);
+        tr.appendChild(td);
+      });
+      const actions=document.createElement("td"); actions.className="creator-actions";
+      const next={"Aprobada":"Producto solicitado","Producto solicitado":"En tránsito","En tránsito":"Entregada","Entregada":"Contenido pendiente","Contenido pendiente":"Cumplida"};
+      const target=next[row.status];
+      if(target) {
+        const button=document.createElement("button"); button.type="button"; button.className="row-action"; button.textContent="Pasar a: "+target;
+        button.addEventListener("click", async()=>{
+          const trackingNumber=target==="En tránsito" ? (window.prompt("Número de guía de envío:") || "") : (row.trackingNumber || "");
+          if(target==="En tránsito" && !trackingNumber.trim()) return;
+          const evidenceUrl=target==="Cumplida" ? (window.prompt("Enlace HTTPS al contenido publicado:") || "") : (row.evidenceUrl || "");
+          if(target==="Cumplida" && !evidenceUrl.trim()) return;
+          const note=window.prompt("Observación administrativa (opcional):","") || "";
+          if(!window.confirm("¿Cambiar el estado a "+target+"?")) return;
+          button.disabled=true;
+          try {
+            await api("collaborations/update",{method:"POST",body:{id:row.id,status:target,trackingNumber,evidenceUrl,note}});
+            await loadSection("collaborations"); showAlert("Colaboración actualizada: "+target+".");
+          } catch(error){button.disabled=false;showAlert(error.message);}
+        });
+        actions.appendChild(button);
+      } else {
+        const note=document.createElement("span"); note.className="notification-action-note"; note.textContent=row.status==="Cumplida"?"Finalizada":"Sin acciones"; actions.appendChild(note);
+      }
+      tr.appendChild(actions); tbody.appendChild(tr);
+    });
+    table.append(thead,tbody); root.appendChild(table);
+    const note=document.createElement("p"); note.className="result-count";
+    note.textContent="Una colaboración abierta por creador. Una nueva colaboración requiere cierre de la anterior y revisión manual de metas. El sistema no aprueba recompensas automáticamente.";
+    root.appendChild(note);
+  }
+
+  function renderPerformanceTable(root, rows) {
+    const note=document.createElement("p"); note.className="result-count";
+    note.textContent="Indicadores calculados con ventas confirmadas de los últimos 90 días y el historial financiero. La actividad de contenido, calidad y cumplimiento editorial requieren evaluación manual; estos datos no generan sanciones automáticas.";
+    root.appendChild(note);
+    if(!rows.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="No hay creadores registrados para evaluar.";root.appendChild(empty);return;}
+    const table=document.createElement("table");table.className="data-table payments-table";
+    const columns=[["displayName","Creador"],["code","Código"],["status","Estado"],["sales90","Ventas 90 días"],["commission90","Comisión 90 días"],["orders90","Pedidos"],["units90","Unidades"],["collaborationsTotal","Colaboraciones"],["collaborationsCompleted","Cumplidas"],["collaborationsOpen","Abiertas"],["lastSale","Última venta"],["contentReview","Contenido"]];
+    const head=document.createElement("tr");columns.forEach(([,label])=>{const th=document.createElement("th");th.textContent=label;head.appendChild(th);});
+    const thead=document.createElement("thead");thead.appendChild(head);const tbody=document.createElement("tbody");
+    rows.forEach(row=>{const tr=document.createElement("tr");columns.forEach(([key])=>{const td=document.createElement("td");
+      if(["sales90","commission90"].includes(key))td.textContent=money(row[key]);
+      else if(key==="lastSale"&&row[key]){const d=new Date(row[key]);td.textContent=Number.isNaN(d.getTime())?"—":d.toLocaleDateString("es-EC");}
+      else td.textContent=row[key] == null || row[key]===""?"—":String(row[key]);tr.appendChild(td);});tbody.appendChild(tr);});
+    table.append(thead,tbody);root.appendChild(table);
+    const count=document.createElement("p");count.className="result-count";count.textContent="Mostrando "+rows.length+" creadores. Comisiones mostradas como generadas, no como saldo disponible.";root.appendChild(count);
+  }
 
   function renderSalesTable(root, rows) {
     const table = document.createElement("table");
