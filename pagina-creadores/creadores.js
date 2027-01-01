@@ -10,7 +10,7 @@
 
     document.querySelectorAll("h1").forEach(function (heading) {
       if (content.contains(heading)) return;
-      if ((heading.textContent || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("es") === "programa de creadores") {
+      if ((heading.textContent || "").replace(/\\s+/g, " ").trim().toLocaleLowerCase("es") === "programa de creadores") {
         heading.remove();
       }
     });
@@ -21,35 +21,233 @@
           <div class="sager-creators__copy">
             <p class="sager-creators__eyebrow">Sager Store Ecuador · Comunidad</p>
             <h1 id="sager-creators-title">Tu creatividad también puede construir comunidad.</h1>
-            <p class="sager-creators__lead">Estamos preparando un espacio para conectar Sager Store con personas que disfrutan creando contenido y compartiendo su pasión por LEGO.</p>
-            <div class="sager-creators__status"><span class="sager-creators__status-dot" aria-hidden="true"></span>Muy pronto · Programa de Creadores</div>
+            <p class="sager-creators__lead">Comparte tu pasión por LEGO, conecta con nuevos fans y transforma tu creatividad en oportunidades. En Sager Store creemos en las colaboraciones con resultados reales y beneficios para ambas partes.</p>
+            <a class="sager-creators__link" href="#sager-creators-rules">Conoce el programa <span aria-hidden="true">↓</span></a>
           </div>
           <div class="sager-creators__art" aria-hidden="true">
-            <div class="sager-creators__brick">
-              <span class="sager-creators__lego-icon"></span>
-            </div>
+            <div class="sager-creators__brick"><span class="sager-creators__lego-icon"></span></div>
             <span class="sager-creators__art-label">CREA · COMPARTE · CONSTRUYE</span>
           </div>
         </section>
 
-        <section class="sager-creators__bottom" aria-label="Información del programa">
+        <section class="sager-creators__intro" aria-label="Beneficios del programa">
           <article class="sager-creators__panel">
-            <p class="sager-creators__panel-kicker">UNA NUEVA ETAPA</p>
-            <h2>Una comunidad que comparte la pasión por LEGO.</h2>
-            <p>Queremos preparar una propuesta pensada para quienes disfrutan creando, mostrando sus proyectos y conectando con otros fans.</p>
+            <p class="sager-creators__panel-kicker">CRECE CON TU COMUNIDAD</p>
+            <h2>Tu contenido puede generar oportunidades.</h2>
+            <p>Obtén un código personal, recibe comisiones por las ventas que generes y accede a colaboraciones con productos LEGO según tu rendimiento.</p>
           </article>
           <article class="sager-creators__panel sager-creators__panel--highlight">
-            <p class="sager-creators__panel-kicker">PRÓXIMAMENTE</p>
-            <h2>Estamos preparando los detalles.</h2>
-            <p>En esta página anunciaremos la información del programa y cómo participar cuando esté listo.</p>
+            <p class="sager-creators__panel-kicker">UNA COLABORACIÓN CON PROPÓSITO</p>
+            <h2>Resultados que benefician a todos.</h2>
+            <p>Buscamos relaciones transparentes y medibles: Sager Store gana visibilidad y nuevos clientes, y tú recibes reconocimiento por tu trabajo.</p>
           </article>
         </section>
 
+        <section class="sager-creators__section" id="sager-creators-rules" aria-labelledby="sager-creators-rules-title">
+          <div class="sager-creators__section-heading">
+            <p class="sager-creators__panel-kicker">CONOCE LAS CONDICIONES</p>
+            <h2 id="sager-creators-rules-title">Reglamento del Programa de Creadores</h2>
+            <p>Estas son las condiciones generales para participar, generar comisiones y acceder a colaboraciones.</p>
+          </div>
+
+          <div class="sager-creators__rules-grid">
+            <article class="sager-creators__rule">
+              <span class="sager-creators__rule-number">01</span>
+              <h3>Requisitos para participar</h3>
+              <p>Las cuentas deben ser públicas, activas y contar con seguidores e interacciones auténticas. Los mínimos iniciales son:</p>
+              <ul>
+                <li>TikTok: 3.000 seguidores.</li>
+                <li>Instagram: 1.000 seguidores.</li>
+                <li>Facebook: 1.000 seguidores.</li>
+                <li>YouTube: 500 suscriptores.</li>
+              </ul>
+              <p>Se podrán evaluar otras redes aptas para colaboraciones comerciales. El contenido debe ser original y relacionado con LEGO o temáticas afines. Cumplir los requisitos no garantiza la aceptación.</p>
+            </article>
+
+            <article class="sager-creators__rule">
+              <span class="sager-creators__rule-number">02</span>
+              <h3>Beneficios y código personal</h3>
+              <p>Cada creador aceptado recibirá un código único para identificar sus ventas. Podrá proponer el nombre del código, sujeto a disponibilidad y aprobación de Sager Store.</p>
+              <ul>
+                <li>Comisión del 1% por ventas válidamente atribuidas.</li>
+                <li>Posibilidad de aparecer en canales oficiales.</li>
+                <li>Información sobre novedades y lanzamientos.</li>
+                <li>Oportunidad de solicitar productos gratuitos por rendimiento.</li>
+              </ul>
+              <p>El código identifica ventas y no aplica automáticamente un descuento al comprador.</p>
+            </article>
+
+            <article class="sager-creators__rule">
+              <span class="sager-creators__rule-number">03</span>
+              <h3>Comisiones y pagos</h3>
+              <p>La comisión será del 1% sobre el subtotal neto de productos después de descuentos promocionales. No incluye envío ni comisiones de pago.</p>
+              <p>Solo cuentan pedidos atribuidos al código, pagados y no reembolsados. Cada pedido admite un solo código de creador. Si el cliente no lo introduce al comprar, no se atribuirá posteriormente.</p>
+              <p>El saldo mínimo para solicitar un pago es de $10. Las solicitudes se reciben durante el mes y se procesan durante los primeros diez días hábiles del mes siguiente. Los saldos menores se acumulan.</p>
+            </article>
+
+            <article class="sager-creators__rule">
+              <span class="sager-creators__rule-number">04</span>
+              <h3>Actividad y publicaciones</h3>
+              <p>Se requiere al menos una publicación semanal en las redes del creador y dos contenidos mensuales específicos de Sager Store. Las publicaciones de Sager Store también cuentan para la actividad semanal.</p>
+              <p>El contenido debe ser original, honesto y respetuoso. Las publicaciones promocionales deberán permanecer disponibles al menos 90 días e incluir el código cuando corresponda.</p>
+            </article>
+
+            <article class="sager-creators__rule sager-creators__rule--wide">
+              <span class="sager-creators__rule-number">05</span>
+              <h3>Colaboraciones y productos gratuitos</h3>
+              <p>Las recompensas son reconocimientos adicionales por rendimiento, no beneficios garantizados. Se calculan sobre ventas atribuidas válidas de los últimos 90 días.</p>
+              <div class="sager-creators__table-wrap">
+                <table class="sager-creators__table">
+                  <thead><tr><th>Precio del producto en Sager Store</th><th>Ventas atribuidas requeridas</th></tr></thead>
+                  <tbody>
+                    <tr><td>$8–$30</td><td>$500</td></tr>
+                    <tr><td>Más de $30–$50</td><td>$750</td></tr>
+                    <tr><td>Más de $50–$100</td><td>$1.500</td></tr>
+                    <tr><td>Más de $100–$150</td><td>$2.500</td></tr>
+                    <tr><td>Más de $150–$200</td><td>$3.500</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <ul>
+                <li>Producto mínimo: $8; límite ordinario: $100; límite excepcional: $200.</li>
+                <li>El creador podrá elegir cualquier producto del catálogo dentro del presupuesto aprobado.</li>
+                <li>La aprobación depende de disponibilidad, costo real y rentabilidad. Sager Store cubre el envío nacional estándar.</li>
+                <li>Solo puede existir una colaboración gratuita pendiente a la vez.</li>
+                <li>El contenido deberá publicarse dentro de los 30 días posteriores a la recepción y permanecer disponible al menos 90 días.</li>
+                <li>El creador deberá mostrar el producto, mencionar Sager Store, incluir su código e identificar transparentemente la colaboración.</li>
+                <li>Se deberá registrar el enlace de la publicación como evidencia en el portal.</li>
+              </ul>
+            </article>
+
+            <article class="sager-creators__rule">
+              <span class="sager-creators__rule-number">06</span>
+              <h3>Evaluación y permanencia</h3>
+              <p>Sager Store realizará evaluaciones trimestrales considerando actividad, publicaciones, ventas, calidad del contenido, colaboraciones y conducta.</p>
+              <p>Los incumplimientos ordinarios podrán generar hasta tres oportunidades: primera advertencia, segunda advertencia y posible suspensión o expulsión. Las advertencias permanecen en el historial. El fraude o una falta grave podrá causar expulsión inmediata.</p>
+            </article>
+
+            <article class="sager-creators__rule">
+              <span class="sager-creators__rule-number">07</span>
+              <h3>Edad y responsabilidad</h3>
+              <p>Los mayores de 18 años podrán postular directamente. Los menores necesitarán autorización expresa de su representante legal, quien deberá aceptar las condiciones y acompañar las colaboraciones.</p>
+              <p>Las comisiones de menores se transferirán a una cuenta bancaria de su representante legal.</p>
+            </article>
+
+            <article class="sager-creators__rule sager-creators__rule--wide">
+              <span class="sager-creators__rule-number">08</span>
+              <h3>Portal, datos y comunicaciones</h3>
+              <p>Los creadores aceptados tendrán acceso a un portal individual para consultar ventas, comisiones, pagos, metas, colaboraciones y logros. Cada participante podrá consultar únicamente su propia información.</p>
+              <p>Las acciones importantes del programa generarán notificaciones por correo para el creador o para Sager Store, según corresponda. Los datos personales y bancarios se tratarán con acceso restringido.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="sager-creators__documents" aria-labelledby="sager-creators-documents-title">
+          <div>
+            <p class="sager-creators__panel-kicker">INFORMACIÓN Y TRANSPARENCIA</p>
+            <h2 id="sager-creators-documents-title">Documentos del programa</h2>
+            <p>Consulta las condiciones de participación y cómo se tratará tu información.</p>
+          </div>
+          <div class="sager-creators__document-actions">
+            <button type="button" class="sager-creators__document-button" data-sager-document="terms">
+              <span class="sager-creators__document-icon" aria-hidden="true">§</span>
+              <span><strong>Términos y condiciones</strong><small>Reglas de participación y colaboración</small></span>
+              <span class="sager-creators__document-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" class="sager-creators__document-button" data-sager-document="privacy">
+              <span class="sager-creators__document-icon" aria-hidden="true">◈</span>
+              <span><strong>Política de privacidad</strong><small>Uso y protección de tus datos</small></span>
+              <span class="sager-creators__document-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </section>
+
         <footer class="sager-creators__footer">
-          <p>Mientras tanto, puedes seguir explorando el catálogo de Sager Store.</p>
-          <a class="sager-creators__link" href="/">Explorar la tienda <span aria-hidden="true">↗</span></a>
+          <p>¿Te gustaría formar parte de esta comunidad? La postulación se habilitará cuando el programa esté listo.</p>
+          <span class="sager-creators__status"><span class="sager-creators__status-dot" aria-hidden="true"></span>Postulaciones próximamente</span>
         </footer>
+
+        <div class="sager-creators__modal" id="sager-creators-modal" hidden>
+          <div class="sager-creators__modal-backdrop" data-sager-close></div>
+          <section class="sager-creators__modal-card" role="dialog" aria-modal="true" aria-labelledby="sager-creators-modal-title" tabindex="-1">
+            <header class="sager-creators__modal-header">
+              <div><p class="sager-creators__panel-kicker">SAGER STORE ECUADOR</p><h2 id="sager-creators-modal-title"></h2></div>
+              <button type="button" class="sager-creators__modal-close" aria-label="Cerrar documento" data-sager-close>×</button>
+            </header>
+            <div class="sager-creators__modal-content" id="sager-creators-modal-content"></div>
+            <footer class="sager-creators__modal-footer"><span>Documento informativo del Programa de Creadores</span><button type="button" class="sager-creators__modal-done" data-sager-close>Cerrar</button></footer>
+          </section>
+        </div>
       </main>`;
+
+    var modal = document.getElementById("sager-creators-modal");
+    var modalCard = modal.querySelector(".sager-creators__modal-card");
+    var modalTitle = document.getElementById("sager-creators-modal-title");
+    var modalContent = document.getElementById("sager-creators-modal-content");
+    var lastTrigger = null;
+
+    var documents = {
+      terms: {
+        title: "Términos y condiciones",
+        html: `
+          <p class="sager-creators__doc-updated">Programa de Creadores · Sager Store Ecuador</p>
+          <h3>1. Aceptación</h3><p>La postulación y participación en el Programa de Creadores implica la aceptación de estas condiciones. La aceptación definitiva en el programa requiere la aprobación expresa de Sager Store. El envío de una postulación no garantiza el ingreso.</p>
+          <h3>2. Requisitos y evaluación</h3><p>El participante debe cumplir los requisitos de seguidores, mantener cuentas públicas y activas y publicar contenido original y auténtico. Sager Store podrá evaluar cada perfil y rechazar solicitudes que no se ajusten al programa.</p>
+          <h3>3. Código y atribución</h3><p>Cada creador aceptado tendrá un código único. Cada pedido podrá atribuirse a un solo código de creador. El cliente debe introducirlo al realizar la compra; no se admitirán atribuciones posteriores. El código no concede por sí mismo descuentos al comprador.</p>
+          <h3>4. Comisiones</h3><p>La comisión es del 1% del subtotal neto de productos después de descuentos promocionales. Se excluyen envío y comisiones de pago. Solo generan comisión los pedidos atribuidos, pagados y no reembolsados, una vez confirmado el pago mediante el procedimiento de Sager Store.</p>
+          <h3>5. Solicitudes de pago</h3><p>El saldo mínimo para solicitar un pago es de $10. Las solicitudes se reciben durante el mes y se procesan durante los primeros diez días hábiles del mes siguiente. Los saldos inferiores se acumulan. Las comisiones bancarias efectivamente aplicadas por transferencias a otras entidades podrán descontarse y se informarán al participante.</p>
+          <h3>6. Contenido y actividad</h3><p>El creador se compromete a mantener al menos una publicación semanal y dos contenidos mensuales específicos de Sager Store. Las publicaciones promocionales deberán permanecer disponibles durante 90 días. El contenido deberá ser original, honesto y respetuoso, e incluir el código cuando corresponda.</p>
+          <h3>7. Colaboraciones gratuitas</h3><p>Las colaboraciones son beneficios discrecionales sujetos a metas, disponibilidad, aprobación y rentabilidad. Las metas se calculan sobre ventas atribuidas válidas de los últimos 90 días. El producto elegido debe estar dentro del presupuesto aprobado, con un límite ordinario de $100 y excepcional de $200. Sager Store cubre el envío nacional estándar.</p>
+          <p>Solo podrá existir una colaboración gratuita pendiente. El creador tendrá 30 días calendario desde la recepción para publicar el contenido, que deberá permanecer disponible al menos 90 días. Deberá mostrar el producto, mencionar Sager Store, incluir su código e identificar la colaboración. El enlace se registrará como evidencia. Las causas justificadas podrán dar lugar a una extensión.</p>
+          <h3>8. Menores de edad</h3><p>Los menores requieren autorización expresa de su representante legal. El representante acepta las condiciones y las comisiones se pagarán a una cuenta bancaria de su titularidad.</p>
+          <h3>9. Evaluación, advertencias y salida</h3><p>Sager Store evaluará trimestralmente la actividad y el cumplimiento. Los incumplimientos ordinarios podrán generar advertencias y, según el caso, suspensión o expulsión. Las advertencias permanecerán en el historial. El fraude o las faltas graves podrán causar expulsión inmediata. El creador podrá retirarse voluntariamente; su código será desactivado y se revisarán las comisiones legítimamente pendientes.</p>
+          <h3>10. Cambios y consultas</h3><p>Sager Store podrá actualizar las condiciones y comunicará los cambios importantes a los participantes. Las situaciones no contempladas serán evaluadas razonablemente, de acuerdo con la normativa aplicable.</p>
+          <p class="sager-creators__doc-note">Borrador informativo: antes de habilitar postulaciones, esta versión deberá ser revisada y completada con los datos legales y condiciones definitivas de Sager Store.</p>`
+      },
+      privacy: {
+        title: "Política de privacidad",
+        html: `
+          <p class="sager-creators__doc-updated">Programa de Creadores · Sager Store Ecuador</p>
+          <h3>1. Alcance</h3><p>Esta política explica el tratamiento previsto de la información de las personas que postulen o participen en el Programa de Creadores de Sager Store.</p>
+          <h3>2. Información que podrá recopilarse</h3><p>Según la etapa del programa, se podrá solicitar nombre, fecha de nacimiento, correo electrónico, país de residencia, enlaces y métricas públicas de redes sociales, información necesaria para gestionar colaboraciones y, después de la aceptación, datos de cobro. Para menores se requerirá información y autorización de su representante legal.</p>
+          <h3>3. Finalidades</h3><p>La información se utilizará para evaluar postulaciones, administrar cuentas, asignar códigos, calcular ventas y comisiones, coordinar colaboraciones, realizar pagos, enviar notificaciones y atender consultas relacionadas con el programa.</p>
+          <h3>4. Acceso y protección</h3><p>El acceso estará limitado al personal autorizado de Sager Store y a los proveedores tecnológicos que deban intervenir para operar el programa. Se aplicarán controles de acceso y medidas razonables de seguridad. Los creadores solo podrán consultar su propia información.</p>
+          <h3>5. Comprobantes y datos bancarios</h3><p>Los datos bancarios se solicitarán después de la aceptación mediante un formulario privado. Los comprobantes de transferencia y documentos de respaldo se conservarán en almacenamiento privado y no se publicarán mediante enlaces de acceso general.</p>
+          <h3>6. Conservación</h3><p>La información se conservará durante el tiempo necesario para gestionar la participación, cumplir obligaciones legales y contables, resolver reclamos y mantener registros legítimos. Los plazos concretos de conservación se establecerán en la versión definitiva de esta política.</p>
+          <h3>7. Derechos y solicitudes</h3><p>El titular podrá solicitar información sobre el tratamiento de sus datos y ejercer los derechos que reconozca la normativa aplicable, mediante el canal de contacto que Sager Store habilite para privacidad.</p>
+          <h3>8. Menores de edad</h3><p>La participación de menores requerirá intervención y autorización de su representante legal. Los datos se tratarán únicamente para las finalidades relacionadas con la postulación y participación.</p>
+          <h3>9. Actualizaciones</h3><p>Esta política podrá actualizarse. Los cambios relevantes se comunicarán por los medios disponibles del programa.</p>
+          <p class="sager-creators__doc-note">Borrador pendiente de completar: antes de publicar la versión definitiva deberán incorporarse la identidad legal del responsable del tratamiento, canal de privacidad, plazos concretos de conservación, información de proveedores y demás elementos exigidos por la normativa ecuatoriana.</p>`
+      }
+    };
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.classList.remove("sager-creators-modal-open");
+      if (lastTrigger) lastTrigger.focus();
+    }
+
+    content.querySelectorAll("[data-sager-document]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var doc = documents[button.getAttribute("data-sager-document")];
+        if (!doc) return;
+        lastTrigger = button;
+        modalTitle.textContent = doc.title;
+        modalContent.innerHTML = doc.html;
+        modal.hidden = false;
+        document.body.classList.add("sager-creators-modal-open");
+        modalCard.focus();
+      });
+    });
+
+    modal.querySelectorAll("[data-sager-close]").forEach(function (button) {
+      button.addEventListener("click", closeModal);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (modal.hidden) return;
+      if (event.key === "Escape") closeModal();
+    });
   }
 
   if (document.readyState === "loading") {
