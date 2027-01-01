@@ -37,7 +37,8 @@ Aplicar `migrations/0001_accounts.sql` a una base D1 nueva. `creator_accounts.cr
 ## Integración pendiente
 
 - Apps Script todavía debe invocar los endpoints internos, seleccionar el correo autorizado del expediente (para menores, el del representante legal) y enviar los enlaces mediante el sistema de correo/outbox existente.
-- La pantalla del portal debe implementar activación, login y recuperación y consumir estos endpoints.
+- Las pantallas de activación, login y cambio de contraseña ya están incorporadas y consumen los endpoints de autenticación.
+- La página de sesión verificada es todavía una pantalla de acceso; no muestra datos del programa ni ventas.
 - El flujo público de “olvidé mi contraseña” aún no emite correos: debe integrarse con Apps Script para evitar revelar si un correo existe.
 - El dominio definitivo y los valores D1/secretos deben configurarse cuando se autorice el despliegue.
 
