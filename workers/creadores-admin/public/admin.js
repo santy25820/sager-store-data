@@ -158,6 +158,10 @@
       renderPaymentsTable(root, rows);
       return;
     }
+    if (state.view === "sales") {
+      renderSalesTable(root, rows);
+      return;
+    }
     if (state.view !== "applications") {
       root.innerHTML = '<div class="empty-state"><strong>Datos no disponibles</strong><p>Esta sección todavía no tiene una fuente de datos conectada.</p></div>';
       return;
@@ -391,6 +395,52 @@
   }
 
 
+
+
+  function renderSalesTable(root, rows) {
+    const table = document.createElement("table");
+    table.className = "data-table payments-table";
+    const columns = [
+      ["date", "Fecha"], ["orderNumber", "Pedido"], ["creatorName", "Creador"],
+      ["code", "Código"], ["setNumber", "Set"], ["productName", "Producto"],
+      ["quantity", "Unidades"], ["netSales", "Venta neta"], ["commission", "Comisión"]
+    ];
+    const thead = document.createElement("thead");
+    const head = document.createElement("tr");
+    columns.forEach(([, label]) => {
+      const th = document.createElement("th"); th.textContent = label; head.appendChild(th);
+    });
+    thead.appendChild(head);
+    const tbody = document.createElement("tbody");
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      columns.forEach(([key]) => {
+        const td = document.createElement("td");
+        if (key === "netSales" || key === "commission") td.textContent = money(row[key]);
+        else if (key === "date") {
+          const parsed = new Date(row.date);
+          td.textContent = Number.isNaN(parsed.getTime()) ? String(row.date || "—") :
+            parsed.toLocaleDateString("es-EC", { year: "numeric", month: "2-digit", day: "2-digit" });
+        } else td.textContent = row[key] == null ? "—" : String(row[key]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    root.appendChild(table);
+    const totals = rows.reduce((sum, row) => ({
+      netSales: sum.netSales + Number(row.netSales || 0),
+      commission: sum.commission + Number(row.commission || 0),
+      units: sum.units + Number(row.quantity || 0)
+    }), { netSales: 0, commission: 0, units: 0 });
+    const summary = document.createElement("p");
+    summary.className = "result-count";
+    summary.textContent = "Mostrando " + rows.length + " líneas atribuidas · " +
+      totals.units + " unidades · Ventas netas: " + money(totals.netSales) +
+      " · Comisiones registradas: " + money(totals.commission) +
+      ". Importes históricos del registro financiero.";
+    root.appendChild(summary);
+  }
 
   function renderPaymentsTable(root, rows) {
     const table = document.createElement("table");
