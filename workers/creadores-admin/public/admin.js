@@ -51,17 +51,17 @@
 
   function money(value) {
     const number = Number(value);
-    return Number.isFinite(number) ? number.toLocaleString("es-EC", { style: "currency", currency: "USD" }) : "—";
+    return value == null || value === "" || !Number.isFinite(number) ? "—" : number.toLocaleString("es-EC", { style: "currency", currency: "USD" });
   }
 
   async function loadOverview() {
     try {
       const result = await api("overview");
       state.data = result.data || {};
-      $("stat-active").textContent = state.data.activeCreators ?? "0";
-      $("stat-pending").textContent = state.data.pendingApplications ?? "0";
+      $("stat-active").textContent = state.data.activeCreators == null ? "—" : state.data.activeCreators;
+      $("stat-pending").textContent = state.data.pendingApplications == null ? "—" : state.data.pendingApplications;
       $("stat-commissions").textContent = money(state.data.commissionsAccrued ?? 0);
-      $("stat-payments").textContent = state.data.pendingPayments ?? "0";
+      $("stat-payments").textContent = state.data.pendingPayments == null ? "—" : state.data.pendingPayments;
       $("pending-count").textContent = state.data.pendingApplications ? String(state.data.pendingApplications) : "";
       renderActivity(state.data.recentActivity || []);
       renderAttention(state.data.attention || []);
