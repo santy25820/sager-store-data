@@ -202,6 +202,8 @@
 
   async function openCreatorProfile(code) {
     $("detail-title").textContent = "Ficha del creador";
+    const eyebrow = $("application-modal").querySelector(".detail-header .eyebrow");
+    if (eyebrow) eyebrow.textContent = "FICHA PRIVADA DEL CREADOR";
     $("detail-subtitle").textContent = code;
     const body = $("detail-body");
     body.textContent = "";
@@ -522,6 +524,8 @@
     const row = state.sectionRows.find(item => item.id === id);
     if (!row) return;
     $("detail-title").textContent = row.fullName || "Postulación";
+    const eyebrow = $("application-modal").querySelector(".detail-header .eyebrow");
+    if (eyebrow) eyebrow.textContent = "EXPEDIENTE DE POSTULACIÓN";
     $("detail-subtitle").textContent = row.id + " · Recibida " + (row.receivedAt || "—");
     const body = $("detail-body"); body.textContent = "";
     const personal = document.createElement("section");
