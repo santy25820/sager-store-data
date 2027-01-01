@@ -386,6 +386,125 @@
     }
   }
 
+
+
+  function renderPaymentsTable(root, rows) {
+    const table = document.createElement("table");
+    table.className = "data-table payments-table";
+    const columns = [
+      ["requestedAt", "Solicitada"], ["displayName", "Creador"],
+      ["code", "Código"], ["amount", "Importe"], ["status", "Estado"]
+    ];
+    const thead = document.createElement("thead");
+    const head = document.createElement("tr");
+    columns.forEach(([, label]) => {
+      const th = document.createElement("th"); th.textContent = label; head.appendChild(th);
+    });
+    const actionsHead = document.createElement("th"); actionsHead.textContent = "Revisión"; head.appendChild(actionsHead);
+    thead.appendChild(head);
+    const tbody = document.createElement("tbody");
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      columns.forEach(([key]) => {
+        const td = document.createElement("td");
+        td.textContent = key === "amount" ? money(row.amount) : (row[key] || "—");
+        if (key === "status") {
+          const badge = document.createElement("span");
+          badge.className = "status-pill " + (row.status === "Pagada" ? "notification-sent" :
+            row.status === "Rechazada" ? "creator-suspended" : "pending");
+          badge.textContent = row.status || "—";
+          td.textContent = "";
+          td.appendChild(badge);
+        }
+        tr.appendChild(td);
+      });
+      const actions = document.createElement("td");
+      actions.className = "creator-actions";
+      const bank = row.bank;
+      if (bank) {
+        const details = document.createElement("details");
+        details.className = "payment-bank-details";
+        const summary = document.createElement("summary");
+        summary.textContent = "Datos bancarios";
+        details.appendChild(summary);
+        [
+          ["Titular", bank.holderName], ["Identificación", bank.identification],
+          ["Banco", bank.bank], ["Tipo", bank.accountType],
+          ["Cuenta", bank.accountNumber], ["Teléfono", bank.phone],
+          ["Representante legal", bank.holderIsGuardian]
+        ].forEach(([label, value]) => {
+          const line = document.createElement("p");
+          line.textContent = label + ": " + (value || "—");
+          details.appendChild(line);
+        });
+        actions.appendChild(details);
+      } else {
+        const missing = document.createElement("span");
+        missing.className = "notification-action-note";
+        missing.textContent = "Sin datos bancarios";
+        actions.appendChild(missing);
+      }
+
+      if (["Solicitud recibida", "Requiere corrección"].includes(row.status)) {
+        const transfer = document.createElement("button");
+        transfer.type = "button"; transfer.className = "row-action creator-activate";
+        transfer.textContent = "Lista para transferir";
+        transfer.disabled = !bank;
+        transfer.addEventListener("click", () => updatePayout(row, "Transferencia pendiente", transfer));
+        actions.appendChild(transfer);
+
+        const correction = document.createElement("button");
+        correction.type = "button"; correction.className = "row-action";
+        correction.textContent = "Pedir corrección";
+        correction.addEventListener("click", () => updatePayout(row, "Requiere corrección", correction));
+        actions.appendChild(correction);
+
+        const reject = document.createElement("button");
+        reject.type = "button"; reject.className = "row-action creator-suspend";
+        reject.textContent = "Rechazar";
+        reject.addEventListener("click", () => updatePayout(row, "Rechazada", reject));
+        actions.appendChild(reject);
+      }
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    root.appendChild(table);
+    const count = document.createElement("p");
+    count.className = "result-count";
+    count.textContent = "Mostrando " + rows.length + " solicitudes de pago";
+    root.appendChild(count);
+  }
+
+  async function updatePayout(row, status, button) {
+    let note = "";
+    if (status === "Requiere corrección" || status === "Rechazada") {
+      note = window.prompt(status === "Rechazada"
+        ? "Indica el motivo del rechazo:"
+        : "Indica qué debe corregir el creador:");
+      if (note == null) return;
+      note = note.trim();
+      if (!note || note.length > 500) {
+        showAlert("La observación es obligatoria y debe tener hasta 500 caracteres.");
+        return;
+      }
+    } else {
+      note = window.prompt("Observación administrativa (opcional):", row.adminNote || "") || "";
+    }
+    button.disabled = true;
+    try {
+      const result = await api("payments/update", {
+        method: "POST",
+        body: { requestId: row.requestId, status, note }
+      });
+      showAlert(result.data?.duplicate ? "La solicitud ya tenía ese estado." : "Estado de solicitud actualizado: " + status + ".");
+      await loadSection("payments");
+    } catch (error) {
+      button.disabled = false;
+      showAlert(error.message);
+    }
+  }
+
   function renderCreatorsTable(root, rows) {
     const table = document.createElement("table");
     table.className = "data-table creators-table";
