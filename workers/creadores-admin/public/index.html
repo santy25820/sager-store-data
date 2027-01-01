@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Panel de Creadores | Sager Store</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="Sager Store, inicio del panel">
+        <span class="brand-mark">S</span>
+        <span><strong>SAGER STORE</strong><small>CREATOR CONTROL</small></span>
+      </a>
+      <div class="sidebar-label">GESTIÓN</div>
+      <nav class="nav" aria-label="Navegación administrativa">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Resumen</button>
+        <button class="nav-item" data-view="applications"><span>▤</span> Postulaciones <i id="pending-count"></i></button>
+        <button class="nav-item" data-view="creators"><span>♙</span> Creadores</button>
+        <button class="nav-item" data-view="sales"><span>↗</span> Ventas y comisiones</button>
+        <button class="nav-item" data-view="payments"><span>＄</span> Pagos</button>
+        <button class="nav-item" data-view="collaborations"><span>◇</span> Colaboraciones</button>
+        <button class="nav-item" data-view="performance"><span>▥</span> Rendimiento</button>
+      </nav>
+      <div class="sidebar-label secondary-label">SISTEMA</div>
+      <nav class="nav" aria-label="Herramientas">
+        <button class="nav-item" data-view="notifications"><span>♧</span> Notificaciones</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Configuración</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="secure-dot"></span>
+        <span><strong>Acceso privado</strong><small>Sesión protegida por Cloudflare</small></span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumbs"><span>Programa de Creadores</span><b>/</b><strong id="breadcrumb-current">Resumen</strong></div>
+        <div class="top-actions">
+          <span class="live-indicator">SISTEMA PRIVADO</span>
+          <span class="avatar">SS</span>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-heading">
+          <div><p class="eyebrow">CENTRO DE CONTROL</p><h1 id="page-title">Resumen general</h1><p id="page-description">Una vista completa de la actividad del Programa de Creadores.</p></div>
+          <button class="button button-quiet" id="refresh-button">↻ <span>Actualizar</span></button>
+        </div>
+
+        <div id="alert" class="alert" role="status" hidden></div>
+        <section id="overview-view" class="view">
+          <div class="stat-grid">
+            <article class="stat-card"><span>CREADORES ACTIVOS</span><strong id="stat-active">—</strong><small>Participantes aceptados</small></article>
+            <article class="stat-card"><span>POSTULACIONES PENDIENTES</span><strong id="stat-pending">—</strong><small>Solicitudes por revisar</small></article>
+            <article class="stat-card"><span>COMISIONES ACUMULADAS</span><strong id="stat-commissions">—</strong><small>Comisiones generadas</small></article>
+            <article class="stat-card"><span>PAGOS POR PROCESAR</span><strong id="stat-payments">—</strong><small>Solicitudes recibidas</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel panel-wide">
+              <div class="panel-heading"><div><p class="eyebrow">ACTIVIDAD RECIENTE</p><h2>Movimientos del programa</h2></div><span class="panel-tag">EN VIVO</span></div>
+              <div id="recent-activity" class="empty-state"><span class="empty-icon">⌁</span><strong>Conectando con el registro privado</strong><p>La actividad aparecerá aquí cuando se complete la conexión.</p></div>
+            </article>
+            <article class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">PENDIENTES</p><h2>Requieren atención</h2></div></div>
+              <div id="attention-list" class="empty-state compact"><strong>Consultando tareas pendientes…</strong></div>
+            </article>
+          </div>
+          <article class="panel quick-panel">
+            <div class="panel-heading"><div><p class="eyebrow">ACCESO RÁPIDO</p><h2>Administrar el programa</h2></div></div>
+            <div class="quick-actions">
+              <button data-view="applications"><span>▤</span><strong>Revisar postulaciones</strong><small>Evaluar nuevos perfiles</small></button>
+              <button data-view="creators"><span>♙</span><strong>Consultar creadores</strong><small>Ver fichas y actividad</small></button>
+              <button data-view="payments"><span>＄</span><strong>Gestionar pagos</strong><small>Solicitudes y transferencias</small></button>
+              <button data-view="collaborations"><span>◇</span><strong>Controlar colaboraciones</strong><small>Productos y evidencias</small></button>
+            </div>
+          </article>
+        </section>
+
+        <section id="data-view" class="view" hidden>
+          <article class="panel">
+            <div class="toolbar">
+              <div class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Buscar por nombre, correo o código…" autocomplete="off"></div>
+              <select id="status-filter" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select>
+            </div>
+            <div id="table-container" class="table-container">
+              <div class="empty-state"><strong>Selecciona una sección</strong><p>Los registros se cargarán desde el libro privado.</p></div>
+            </div>
+          </article>
+        </section>
+
+        <section id="settings-view" class="view" hidden>
+          <div class="settings-grid">
+            <article class="panel"><p class="eyebrow">SEGURIDAD</p><h2>Acceso administrativo</h2><p>El panel está protegido por Cloudflare Access y una validación adicional de identidad en el Worker.</p><div class="setting-row"><span>Autenticación</span><strong>Cloudflare Access</strong></div><div class="setting-row"><span>Permiso de datos</span><strong>Solo administrador</strong></div></article>
+            <article class="panel"><p class="eyebrow">REGISTROS</p><h2>Almacenamiento</h2><p>Google Sheets conserva los registros operativos y el historial. El panel no publica ni comparte el libro.</p><div class="setting-row"><span>Base de datos</span><strong>Google Sheets privado</strong></div><div class="setting-row"><span>Archivos</span><strong>Google Drive privado</strong></div></article>
+          </div>
+        </section>
+      </section>
+      <footer class="footer"><span>SAGER STORE ECUADOR</span><span>CREATOR CONTROL · ADMINISTRACIÓN PRIVADA</span></footer>
+    </main>
+  </div>
+</body>
+</html>
