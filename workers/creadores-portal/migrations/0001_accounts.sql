@@ -17,8 +17,7 @@ CREATE TABLE IF NOT EXISTS creator_accounts (
   password_changed_at TEXT,
   last_login_at TEXT,
   failed_login_count INTEGER NOT NULL DEFAULT 0,
-  locked_until TEXT,
-  FOREIGN KEY (creator_id) REFERENCES creator_accounts(id) DEFERRABLE INITIALLY DEFERRED
+  locked_until TEXT
 );
 
 CREATE TABLE IF NOT EXISTS creator_invitations (
