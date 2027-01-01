@@ -631,9 +631,34 @@
     try{
       const result=await api("followup");
       const items=(result.data?.items||[]).filter(item=>item.creatorId===row.creatorId);
-      if(!items.length){showAlert("Este creador todavía no tiene revisiones ni advertencias registradas.");return;}
-      const summary=items.map(item=>[item.createdAt,item.type,item.warningLevel,item.result,item.type==="Revisión trimestral"?"Publicaciones generales: "+item.generalPosts+" · Sager: "+item.sagerPosts:"",item.notes].filter(Boolean).join(" · ")).join("\\n\\n");
-      alert("Historial de "+row.displayName+"\\n\\n"+summary);
+      const overlay=document.createElement("div");overlay.className="modal-backdrop";
+      const modal=document.createElement("div");modal.className="detail-modal";
+      const dismiss=()=>{overlay.remove();document.body.classList.remove("modal-open");};
+      const header=document.createElement("div");header.className="detail-header";
+      const heading=document.createElement("div");const title=document.createElement("h2");title.textContent="Historial de seguimiento";
+      const subtitle=document.createElement("p");subtitle.textContent=row.displayName+" · Código "+row.code;
+      heading.append(title,subtitle);const close=document.createElement("button");close.type="button";close.className="modal-close";close.textContent="×";close.setAttribute("aria-label","Cerrar");close.addEventListener("click",dismiss);header.append(heading,close);
+      const body=document.createElement("div");body.className="detail-body";
+      if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Este creador todavía no tiene revisiones ni advertencias registradas.";body.appendChild(empty);}
+      items.forEach((item,index)=>{
+        const section=document.createElement("section");const h=document.createElement("h3");
+        h.textContent=(item.type||"Seguimiento")+" · "+(item.createdAt||"Fecha no disponible");section.appendChild(h);
+        const values=item.type==="Revisión trimestral"?[
+          ["Período",String(item.periodFrom||"—")+" a "+String(item.periodTo||"—")],
+          ["Resultado",item.result],["Ventas revisadas",money(item.salesReviewed)],
+          ["Publicaciones generales verificadas",item.generalPosts],["Publicaciones Sager verificadas",item.sagerPosts],
+          ["Actividad general",item.generalActivity],["Calidad del contenido",item.contentQuality],
+          ["Colaboraciones",item.collaborationsReviewed],["Comportamiento",item.behavior]
+        ]:[
+          ["Nivel",item.warningLevel],["Resultado",item.result]
+        ];
+        values.forEach(([label,value])=>{const div=document.createElement("div");div.className="detail-item";const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value==null||value===""?"—":String(value);div.append(l,v);section.appendChild(div);});
+        const notes=document.createElement("p");notes.className="detail-about";notes.textContent=item.notes||"Sin observaciones adicionales.";section.appendChild(notes);
+        const responsible=document.createElement("p");responsible.className="result-count";responsible.textContent="Registrado por: "+(item.responsible||"Administrador");section.appendChild(responsible);
+        body.appendChild(section);
+      });
+      modal.append(header,body);overlay.appendChild(modal);overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss();});
+      document.body.appendChild(overlay);document.body.classList.add("modal-open");close.focus();
     }catch(error){showAlert(error.message);}
   }
 
