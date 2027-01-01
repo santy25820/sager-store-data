@@ -504,13 +504,14 @@
     root.appendChild(note);
     if(!rows.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="No hay creadores registrados para evaluar.";root.appendChild(empty);return;}
     const table=document.createElement("table");table.className="data-table payments-table";
-    const columns=[["displayName","Creador"],["code","Código"],["status","Estado"],["sales90","Ventas 90 días"],["commission90","Comisión 90 días"],["salesAllTime","Ventas históricas"],["commissionAllTime","Comisión histórica"],["orders90","Pedidos"],["units90","Unidades"],["verifiedGeneralPosts90","Posts generales verificados"],["verifiedSagerPosts90","Posts Sager verificados"],["collaborationsTotal","Colaboraciones"],["collaborationsCompleted","Cumplidas"],["collaborationsOpen","Abiertas"],["warningCount","Advertencias históricas"],["lastReviewDate","Última revisión"],["lastReviewResult","Resultado anterior"],["lastSale","Última venta"]];
+    const columns=[["displayName","Creador"],["code","Código"],["status","Estado"],["sales90","Ventas 90 días"],["commission90","Comisión 90 días"],["salesAllTime","Ventas históricas"],["commissionAllTime","Comisión histórica"],["orders90","Pedidos"],["units90","Unidades"],["verifiedGeneralPosts90","Posts generales verificados"],["verifiedSagerPosts90","Posts Sager verificados"],["collaborationsTotal","Colaboraciones"],["collaborationsCompleted","Cumplidas"],["collaborationsOpen","Abiertas"],["warningCount","Advertencias históricas"],["lastReviewDate","Última revisión"],["lastReviewResult","Resultado anterior"],["reviewDue","Estado de revisión"],["nextReviewDate","Próxima revisión"],["lastSale","Última venta"]];
     const head=document.createElement("tr");columns.forEach(([,label])=>{const th=document.createElement("th");th.textContent=label;head.appendChild(th);});
     const actionHead=document.createElement("th");actionHead.textContent="Seguimiento";head.appendChild(actionHead);
     const thead=document.createElement("thead");thead.appendChild(head);const tbody=document.createElement("tbody");
     rows.forEach(row=>{const tr=document.createElement("tr");columns.forEach(([key])=>{const td=document.createElement("td");
       if(["sales90","commission90","salesAllTime","commissionAllTime"].includes(key))td.textContent=money(row[key]);
-      else if(key==="lastSale"&&row[key]){const d=new Date(row[key]);td.textContent=Number.isNaN(d.getTime())?"—":d.toLocaleDateString("es-EC");}
+      else if(key==="reviewDue")td.textContent=row.status!=="Activo"?"No aplica":(row.reviewDue?"Pendiente":"Al día");
+      else if(["lastReviewDate","nextReviewDate","lastSale"].includes(key)&&row[key]){const d=new Date(row[key]);td.textContent=Number.isNaN(d.getTime())?"—":d.toLocaleDateString("es-EC");}
       else td.textContent=row[key] == null || row[key]===""?"—":String(row[key]);tr.appendChild(td);});
       const actions=document.createElement("td");
       const review=document.createElement("button");review.className="button button-secondary";review.type="button";review.textContent="Registrar revisión";
@@ -549,7 +550,9 @@
       ["Publicaciones Sager verificadas",String(row.verifiedSagerPosts90??0)],
       ["Colaboraciones",String(row.collaborationsCompleted??0)+" cumplidas · "+String(row.collaborationsOpen??0)+" abiertas"],
       ["Advertencias históricas",String(row.warningCount??0)],
-      ["Última revisión",row.lastReviewDate?String(row.lastReviewDate)+" · "+String(row.lastReviewResult||"Sin resultado"):"Sin revisiones anteriores"]
+      ["Última revisión",row.lastReviewDate?String(row.lastReviewDate)+" · "+String(row.lastReviewResult||"Sin resultado"):"Sin revisiones anteriores"],
+      ["Próxima revisión",row.status!=="Activo"?"No aplica":(row.nextReviewDate||"Fecha pendiente")],
+      ["Estado de revisión",row.status!=="Activo"?"No aplica":(row.reviewDue?"Pendiente":"Al día")]
     ];
     metricRows.forEach(([label,value])=>{const item=document.createElement("div");item.className="detail-item";const l=document.createElement("span");l.textContent=label;const v=document.createElement("strong");v.textContent=value;item.append(l,v);metrics.appendChild(item);});
     body.appendChild(metrics);
