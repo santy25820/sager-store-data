@@ -245,7 +245,7 @@ async function issuePasswordReset(request, env) {
   return json({ success: true, resetUrl: `${base}/restablecer?token=${encodeURIComponent(token)}`, expiresAt });
 }
 
-async function forgotPassword(request, env) {
+async function forgotPassword(request, env, ctx) {
   const generic = {
     success: true,
     message: "Si existe una cuenta activa con ese correo, enviaremos instrucciones para recuperar el acceso."
@@ -281,21 +281,18 @@ async function forgotPassword(request, env) {
   if (!limit || Number(limit.request_count) > 3) return json(generic);
 
   const requestId = crypto.randomUUID();
-  try {
-    await fetch(appsScriptUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "creators.portal.forgot",
-        email,
-        requestId,
-        _sagerAuth: apiSecret
-      }),
-      redirect: "follow"
-    });
-  } catch {
-    // Public response remains generic to avoid account enumeration.
-  }
+  const dispatch = fetch(appsScriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "creators.portal.forgot",
+      email,
+      requestId,
+      _sagerAuth: apiSecret
+    }),
+    redirect: "follow"
+  }).catch(() => undefined);
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(dispatch);
   return json(generic);
 }
 
@@ -433,7 +430,7 @@ async function resetPassword(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "GET" || request.method === "HEAD") {
       const asset = staticAsset(request, url.pathname);
@@ -451,7 +448,7 @@ export default {
     try {
       if (request.method === "POST" && url.pathname === "/internal/invitations") return await issueInvitation(request, env);
       if (request.method === "POST" && url.pathname === "/internal/password-resets") return await issuePasswordReset(request, env);
-      if (request.method === "POST" && url.pathname === "/auth/forgot") return await forgotPassword(request, env);
+      if (request.method === "POST" && url.pathname === "/auth/forgot") return await forgotPassword(request, env, ctx);
       if (request.method === "POST" && url.pathname === "/auth/activate") return await activate(request, env);
       if (request.method === "POST" && url.pathname === "/auth/login") return await login(request, env);
       if (request.method === "GET" && url.pathname === "/auth/me") return await me(request, env);
