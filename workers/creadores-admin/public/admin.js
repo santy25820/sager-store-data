@@ -555,13 +555,13 @@
     body.appendChild(metrics);
     const form=document.createElement("form");const section=document.createElement("section");const sh=document.createElement("h3");sh.textContent="Registro de evaluación";section.appendChild(sh);
     const makeField=(label,type,name,value,options)=>{
-      const wrap=document.createElement("div");wrap.className="form-group";const l=document.createElement("label");l.textContent=label;l.htmlFor="review-"+name;
+      const wrap=document.createElement("div");wrap.className="review-field";const l=document.createElement("label");l.textContent=label;l.htmlFor="review-"+name;
       let control;
       if(type==="textarea"){control=document.createElement("textarea");control.rows=3;}
       else if(type==="select"){control=document.createElement("select");(options||[]).forEach(option=>{const o=document.createElement("option");o.value=option;o.textContent=option;control.appendChild(o);});}
       else {control=document.createElement("input");control.type=type;}
       control.id="review-"+name;control.name=name;control.value=value||"";
-      control.className="form-control";wrap.append(l,control);return {wrap,control};
+      control.className="review-control";wrap.append(l,control);return {wrap,control};
     };
     const today=new Date();const from=new Date(today);from.setDate(from.getDate()-89);
     const start=makeField("Desde (período de 90 días)","date","periodFrom",localIsoDate(from));
