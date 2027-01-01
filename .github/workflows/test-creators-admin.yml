@@ -28,4 +28,4 @@ jobs:
           cp wrangler.toml.example wrangler.toml
           npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sager-creators-admin-dry-run
       - name: Validate creator portal D1 schema
-        run: python -m unittest tests/test_creator_portal_schema.py
+        run: python tests/test_creator_portal_schema.py
