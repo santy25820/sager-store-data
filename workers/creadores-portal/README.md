@@ -32,7 +32,7 @@ Las operaciones internas reciben `X-Sager-Service-Secret`. El secreto debe tener
 
 ## Esquema
 
-Aplicar `migrations/0001_accounts.sql` a una base D1 nueva. `creator_accounts.creator_id` vincula el identificador interno de la pestaña privada `Creadores` con una cuenta. No se deben copiar contraseñas ni tokens a Sheets.
+Aplicar todas las migraciones `migrations/*.sql` en orden a una base D1 nueva. `creator_accounts.creator_id` vincula el identificador interno de la pestaña privada `Creadores` con una cuenta. No se deben copiar contraseñas ni tokens a Sheets.
 
 ## Integración pendiente
 
@@ -42,6 +42,5 @@ Aplicar `migrations/0001_accounts.sql` a una base D1 nueva. `creator_accounts.cr
 - La emisión administrativa de enlaces de recuperación existe en el Worker, pero aún falta integrar el envío del correo y el flujo público de “olvidé mi contraseña” con Apps Script para evitar revelar si un correo existe.
 - El dominio definitivo y los valores D1/secretos deben configurarse cuando se autorice el despliegue.
 
-## Estado
-
+## Configuración adicional de recuperación\n\n- `SAGER_APPS_SCRIPT_URL`: URL HTTPS `/exec` del Apps Script integrado.\n- `SAGER_API_SECRET`: secreto compartido con Apps Script para autenticar la llamada interna del Worker.\n- `SAGER_PORTAL_SERVICE_SECRET`: secreto que Apps Script usa para solicitar al Worker la creación del enlace de recuperación.\n\nLos dos secretos deben ser independientes y tener al menos 32 caracteres. Nunca se incluyen en variables versionadas.\n\n## Estado\n
 El Worker y su configuración de ejemplo son código de rama de pruebas. No hay D1 real, no se han emitido invitaciones, no se han enviado correos ni se ha desplegado. No ejecutar migraciones ni crear recursos reales sin autorización expresa.
