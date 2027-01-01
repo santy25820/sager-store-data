@@ -245,6 +245,61 @@ async function issuePasswordReset(request, env) {
   return json({ success: true, resetUrl: `${base}/restablecer?token=${encodeURIComponent(token)}`, expiresAt });
 }
 
+async function updateInternalAccountStatus(request, env) {
+  if (!(await serviceAuthorized(request, env))) return json({ success: false }, 403);
+  const body = await readJson(request);
+  const creatorId = String(body.creatorId || "");
+  const targetStatus = String(body.status || "");
+  const requestId = String(body.requestId || "");
+  if (!/^[a-f0-9-]{36}$/i.test(creatorId) ||
+      !["active", "suspended"].includes(targetStatus) ||
+      !validRequestId(requestId)) {
+    return json({ success: false, message: "Solicitud de estado no válida." }, 400);
+  }
+
+  const account = await env.DB.prepare(
+    "SELECT status, password_hash FROM creator_accounts WHERE creator_id = ?"
+  ).bind(creatorId).first();
+  if (!account) return json({ success: false, code: "account_not_found" }, 404);
+
+  const now = new Date().toISOString();
+  if (targetStatus === "suspended") {
+    if (account.status === "suspended") {
+      return json({ success: true, status: "suspended", duplicate: true });
+    }
+    await env.DB.batch([
+      env.DB.prepare("UPDATE creator_accounts SET status='suspended' WHERE creator_id=? AND status IN ('invited','active')")
+        .bind(creatorId),
+      env.DB.prepare("UPDATE creator_sessions SET revoked_at=? WHERE creator_id=? AND revoked_at IS NULL")
+        .bind(now, creatorId),
+      env.DB.prepare("UPDATE creator_invitations SET revoked_at=? WHERE creator_id=? AND used_at IS NULL AND revoked_at IS NULL")
+        .bind(now, creatorId),
+      env.DB.prepare("UPDATE creator_password_resets SET revoked_at=? WHERE creator_id=? AND used_at IS NULL AND revoked_at IS NULL")
+        .bind(now, creatorId)
+    ]);
+    await event(env.DB, creatorId, "account_suspended", "admin");
+    return json({ success: true, status: "suspended", duplicate: false });
+  }
+
+  if (account.status === "suspended") {
+    await env.DB.batch([
+      env.DB.prepare("UPDATE creator_accounts SET status=CASE WHEN password_hash IS NULL OR password_hash='' THEN 'invited' ELSE 'active' END WHERE creator_id=? AND status='suspended'")
+        .bind(creatorId),
+      env.DB.prepare("UPDATE creator_sessions SET revoked_at=? WHERE creator_id=? AND revoked_at IS NULL")
+        .bind(now, creatorId),
+      env.DB.prepare("UPDATE creator_invitations SET revoked_at=? WHERE creator_id=? AND used_at IS NULL AND revoked_at IS NULL")
+        .bind(now, creatorId),
+      env.DB.prepare("UPDATE creator_password_resets SET revoked_at=? WHERE creator_id=? AND used_at IS NULL AND revoked_at IS NULL")
+        .bind(now, creatorId)
+    ]);
+    await event(env.DB, creatorId, "account_reactivated", "admin");
+  }
+  const refreshed = await env.DB.prepare(
+    "SELECT status FROM creator_accounts WHERE creator_id = ?"
+  ).bind(creatorId).first();
+  return json({ success: true, status: String(refreshed?.status || ""), duplicate: account.status !== "suspended" });
+}
+
 async function consumePublicRateLimit(db, keyHash, maximum, nowIso, cutoffIso) {
   await db.prepare(`INSERT INTO creator_public_rate_limits
       (email_key, window_started_at, request_count, updated_at)
@@ -608,6 +663,7 @@ export default {
 
     try {
       if (request.method === "POST" && url.pathname === "/internal/invitations") return await issueInvitation(request, env);
+      if (request.method === "POST" && url.pathname === "/internal/accounts/status") return await updateInternalAccountStatus(request, env);
       if (request.method === "POST" && url.pathname === "/internal/password-resets") return await issuePasswordReset(request, env);
       if (request.method === "POST" && url.pathname === "/auth/forgot") return await forgotPassword(request, env, ctx);
       if (request.method === "POST" && url.pathname === "/auth/activate") return await activate(request, env);
