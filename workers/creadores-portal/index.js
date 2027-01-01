@@ -427,6 +427,59 @@ async function portalDashboard(request, env) {
   return json({ success: true, data: result.data });
 }
 
+
+async function portalAppsScriptAction(request, env, action, body = {}) {
+  const account = await currentAccount(request, env);
+  if (!account) return json({ success: false, authenticated: false, message: "Inicia sesión para continuar." }, 401);
+  const apiSecret = String(env.SAGER_PORTAL_APPS_SCRIPT_SECRET || "");
+  const appsScriptUrl = String(env.SAGER_APPS_SCRIPT_URL || "");
+  if (apiSecret.length < 32 ||
+      !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(appsScriptUrl)) {
+    return json({ success: false, message: "El portal todavía no está conectado a sus datos." }, 503);
+  }
+  const response = await fetch(appsScriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, creatorId: account.creator_id, ...body, _sagerAuth: apiSecret }),
+    redirect: "follow"
+  });
+  const raw = await response.text();
+  let result;
+  try { result = JSON.parse(raw || "{}"); } catch {
+    return json({ success: false, message: "No se pudo completar la operación." }, 502);
+  }
+  if (!response.ok || result.success !== true) {
+    const message = typeof result.message === "string" && result.message.length < 240
+      ? result.message : "No se pudo completar la operación.";
+    return json({ success: false, message }, 400);
+  }
+  return json({ success: true, data: result.data || {} });
+}
+
+async function savePortalBankDetails(request, env) {
+  const body = await readJson(request);
+  if (!body.bankDetails || typeof body.bankDetails !== "object" || Array.isArray(body.bankDetails)) {
+    return json({ success: false, message: "Revisa los datos bancarios." }, 400);
+  }
+  return portalAppsScriptAction(request, env, "creators.portal.bank.save", {
+    bankDetails: body.bankDetails
+  });
+}
+
+async function createPortalPayout(request, env) {
+  const body = await readJson(request);
+  if (typeof body.requestId !== "string" || !/^[A-Za-z0-9._:-]{16,100}$/.test(body.requestId)) {
+    return json({ success: false, message: "Identificador de solicitud no válido." }, 400);
+  }
+  return portalAppsScriptAction(request, env, "creators.portal.payout.create", {
+    requestId: body.requestId
+  });
+}
+
+async function portalPayoutHistory(request, env) {
+  return portalAppsScriptAction(request, env, "creators.portal.payout.history");
+}
+
 async function logout(request, env) {
   const token = cookieValue(request);
   if (token) {
@@ -493,6 +546,9 @@ export default {
       if (request.method === "POST" && url.pathname === "/auth/login") return await login(request, env);
       if (request.method === "GET" && url.pathname === "/auth/me") return await me(request, env);
       if (request.method === "GET" && url.pathname === "/api/portal/dashboard") return await portalDashboard(request, env);
+      if (request.method === "POST" && url.pathname === "/api/portal/bank") return await savePortalBankDetails(request, env);
+      if (request.method === "POST" && url.pathname === "/api/portal/payouts") return await createPortalPayout(request, env);
+      if (request.method === "GET" && url.pathname === "/api/portal/payouts") return await portalPayoutHistory(request, env);
       if (request.method === "POST" && url.pathname === "/auth/logout") return await logout(request, env);
       if (request.method === "POST" && url.pathname === "/auth/reset") return await resetPassword(request, env);
       if (request.method === "GET" && url.pathname === "/health") return json({ success: true, service: "creator-portal-auth" });
