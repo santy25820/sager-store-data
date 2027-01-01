@@ -13,9 +13,12 @@ migrations_dir = "migrations"
 # Sustituir por el origen HTTPS real cuando se apruebe el dominio del portal.
 SAGER_PORTAL_ORIGIN = "https://TU-DOMINIO-PORTAL"
 SAGER_PORTAL_BASE_URL = "https://TU-DOMINIO-PORTAL"
+# URL /exec del Apps Script que recibe el flujo de recuperación.
+SAGER_APPS_SCRIPT_URL = "https://script.google.com/macros/s/ID_DEL_DEPLOYMENT/exec"
 
 # Configurar como secret al preparar el entorno real:
 # wrangler secret put SAGER_PORTAL_SERVICE_SECRET
+# wrangler secret put SAGER_API_SECRET
 
 [[rules]]
 type = "Text"
