@@ -54,7 +54,7 @@
             <article class="sager-creators__rule">
               <span class="sager-creators__rule-number">01</span>
               <h3>Requisitos para participar</h3>
-              <p>Las cuentas deben ser públicas, activas y contar con seguidores e interacciones auténticas. Los mínimos iniciales son:</p>
+              <p>Solo necesitas cumplir el mínimo de seguidores en al menos una de tus redes; no es necesario tener todas estas cuentas. La cuenta que presentes debe ser pública, activa y contar con seguidores e interacciones auténticas. Los mínimos son:</p>
               <ul>
                 <li>TikTok: 3.000 seguidores.</li>
                 <li>Instagram: 1.000 seguidores.</li>
@@ -192,7 +192,7 @@
         html: `
           <p class="sager-creators__doc-updated">Programa de Creadores · Sager Store Ecuador</p>
           <h3>1. Aceptación</h3><p>La postulación y participación en el Programa de Creadores implica la aceptación de estas condiciones. La aceptación definitiva en el programa requiere la aprobación expresa de Sager Store. El envío de una postulación no garantiza el ingreso.</p>
-          <h3>2. Requisitos y evaluación</h3><p>El participante debe cumplir los requisitos de seguidores, mantener cuentas públicas y activas y publicar contenido original y auténtico. Sager Store podrá evaluar cada perfil y rechazar solicitudes que no se ajusten al programa.</p>
+          <h3>2. Requisitos y evaluación</h3><p>El participante debe alcanzar el mínimo de seguidores en al menos una de las redes admitidas; no es necesario cumplir los mínimos en todas ellas. La cuenta presentada deberá ser pública y activa, con seguidores e interacciones auténticas, y publicar contenido original. Sager Store podrá evaluar cada perfil y rechazar solicitudes que no se ajusten al programa.</p>
           <h3>3. Código y atribución</h3><p>Cada creador aceptado tendrá un código único. Cada pedido podrá atribuirse a un solo código de creador. El cliente debe introducirlo al realizar la compra; no se admitirán atribuciones posteriores. El código no concede por sí mismo descuentos al comprador.</p>
           <h3>4. Comisiones</h3><p>La comisión es del 1% del subtotal neto de productos después de descuentos promocionales. Se excluyen envío y comisiones de pago. Solo generan comisión los pedidos atribuidos, pagados y no reembolsados, una vez confirmado el pago mediante el procedimiento de Sager Store.</p>
           <h3>5. Solicitudes de pago</h3><p>El saldo mínimo para solicitar un pago es de $10. Las solicitudes se reciben durante el mes y se procesan durante los primeros diez días hábiles del mes siguiente. Los saldos inferiores se acumulan. Las comisiones bancarias efectivamente aplicadas por transferencias a otras entidades podrán descontarse y se informarán al participante.</p>
