@@ -37,6 +37,12 @@ export default {
       if (request.method !== "GET" && request.method !== "POST") {
         return json({ success: false, message: "Método no permitido." }, 405);
       }
+      if (request.method === "POST" && request.headers.get("Origin") !== url.origin) {
+        return json({ success: false, message: "Origen no autorizado." }, 403);
+      }
+      if (request.method === "POST" && !String(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) {
+        return json({ success: false, message: "Tipo de contenido no permitido." }, 415);
+      }
 
       let body = {};
       if (request.method === "POST") {
@@ -95,6 +101,8 @@ export default {
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "no-referrer");
     headers.set("X-Frame-Options", "DENY");
+    headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     return new Response(response.body, { status: response.status, headers });
   }
 };
