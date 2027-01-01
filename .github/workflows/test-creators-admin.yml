@@ -9,7 +9,7 @@ on:
       - ".github/workflows/test-creators-admin.yml"
 
 jobs:
-  syntax:
+  syntax-and-bundle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,8 @@ jobs:
         run: |
           node --check workers/creadores-admin/index.js
           node --check workers/creadores-admin/public/admin.js
+      - name: Validate Wrangler bundle without deploying
+        working-directory: workers/creadores-admin
+        run: |
+          cp wrangler.toml.example wrangler.toml
+          npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sager-creators-admin-dry-run
