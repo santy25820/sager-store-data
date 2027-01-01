@@ -273,6 +273,80 @@
       }
     });
     actions.appendChild(reviewButton);
+
+    const requestSection = document.createElement("section");
+    requestSection.className = "request-info-section";
+    const requestHeading = document.createElement("h3");
+    requestHeading.textContent = "Solicitar información adicional";
+    requestSection.appendChild(requestHeading);
+    const requestHelp = document.createElement("p");
+    requestHelp.className = "detail-about";
+    requestHelp.textContent = row.isMinor
+      ? "El correo se enviará al representante legal registrado en el expediente."
+      : "El correo se enviará a la dirección registrada por el postulante.";
+    requestSection.appendChild(requestHelp);
+
+    const subjectLabel = document.createElement("label");
+    subjectLabel.className = "request-field";
+    subjectLabel.textContent = "Asunto del correo";
+    const subjectInput = document.createElement("input");
+    subjectInput.type = "text";
+    subjectInput.maxLength = 160;
+    subjectInput.value = "Información adicional sobre tu postulación | Sager Store";
+    subjectInput.autocomplete = "off";
+    subjectLabel.appendChild(subjectInput);
+    requestSection.appendChild(subjectLabel);
+
+    const messageLabel = document.createElement("label");
+    messageLabel.className = "request-field";
+    messageLabel.textContent = "Mensaje personalizado";
+    const messageInput = document.createElement("textarea");
+    messageInput.rows = 7;
+    messageInput.maxLength = 5000;
+    messageInput.placeholder = "Explica qué información necesitas y cómo puede enviarla el postulante.";
+    messageLabel.appendChild(messageInput);
+    requestSection.appendChild(messageLabel);
+
+    const requestButton = document.createElement("button");
+    requestButton.type = "button";
+    requestButton.className = "primary-button";
+    requestButton.textContent = "Enviar solicitud de información";
+    requestButton.disabled = !["Pendiente", "En revisión", "Información solicitada"].includes(row.status);
+    requestButton.addEventListener("click", async () => {
+      const subject = subjectInput.value.trim();
+      const message = messageInput.value.trim();
+      if (subject.length < 5 || subject.length > 160) {
+        showAlert("El asunto debe tener entre 5 y 160 caracteres.");
+        subjectInput.focus();
+        return;
+      }
+      if (message.length < 10 || message.length > 5000) {
+        showAlert("El mensaje debe tener entre 10 y 5000 caracteres.");
+        messageInput.focus();
+        return;
+      }
+      if (!window.confirm("¿Enviar este correo personalizado al contacto registrado en el expediente?")) return;
+      requestButton.disabled = true;
+      try {
+        const requestId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "request-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        const result = await api("applications/request-info", {
+          method: "POST",
+          body: { applicationId: row.id, subject, message, requestId }
+        });
+        closeModal();
+        await loadSection("applications");
+        showAlert(result.data?.notificationStatus === "Pendiente de reintento"
+          ? "La solicitud quedó registrada, pero el correo no pudo enviarse. Quedó pendiente de reintento."
+          : "La solicitud de información se registró y el correo fue enviado.");
+      } catch (error) {
+        showAlert(error.message || "No se pudo registrar la solicitud de información.");
+        requestButton.disabled = false;
+      }
+    });
+    requestSection.appendChild(requestButton);
+    actions.appendChild(requestSection);
     body.appendChild(actions);
 
     const historySection = document.createElement("section");
