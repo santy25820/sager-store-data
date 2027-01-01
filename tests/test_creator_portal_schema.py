@@ -3,20 +3,20 @@ import sqlite3
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-MIGRATION = ROOT / "workers/creadores-portal/migrations/0001_accounts.sql"
+MIGRATIONS = sorted((ROOT / "workers/creadores-portal/migrations").glob("*.sql"))
 
 class CreatorPortalSchemaTest(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.execute("PRAGMA foreign_keys = ON")
-        self.db.executescript(MIGRATION.read_text(encoding="utf-8"))
+        for migration in MIGRATIONS:\n            self.db.executescript(migration.read_text(encoding="utf-8"))
 
     def tearDown(self):
         self.db.close()
 
     def test_expected_tables_exist(self):
         names = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        self.assertTrue({"creator_accounts", "creator_invitations", "creator_sessions", "creator_password_resets", "creator_security_events"}.issubset(names))
+        self.assertTrue({"creator_accounts", "creator_invitations", "creator_sessions", "creator_password_resets", "creator_security_events", "creator_public_rate_limits"}.issubset(names))
 
     def test_account_status_is_constrained(self):
         with self.assertRaises(sqlite3.IntegrityError):
