@@ -543,6 +543,11 @@ async function portalAppsScriptAction(request, env, action, body = {}) {
   return json({ success: true, data: result.data || {} });
 }
 
+
+async function portalCollaborations(request, env) {
+  return portalAppsScriptAction(request, env, "creators.portal.collaborations");
+}
+
 async function savePortalBankDetails(request, env) {
   const body = await readJson(request);
   if (!body.bankDetails || typeof body.bankDetails !== "object" || Array.isArray(body.bankDetails)) {
@@ -669,7 +674,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/auth/activate") return await activate(request, env);
       if (request.method === "POST" && url.pathname === "/auth/login") return await login(request, env);
       if (request.method === "GET" && url.pathname === "/auth/me") return await me(request, env);
-      if (request.method === "GET" && url.pathname === "/api/portal/dashboard") return await portalDashboard(request, env);
+      if (request.method === "GET" && url.pathname === "/api/portal/dashboard") return await portalDashboard(request, env);\n      if (request.method === "GET" && url.pathname === "/api/portal/collaborations") return await portalCollaborations(request, env);
       if (request.method === "POST" && url.pathname === "/api/portal/bank") return await savePortalBankDetails(request, env);
       if (request.method === "POST" && url.pathname === "/api/portal/payouts") return await createPortalPayout(request, env);
       if (request.method === "GET" && url.pathname === "/api/portal/payouts") return await portalPayoutHistory(request, env);
