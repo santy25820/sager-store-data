@@ -24,7 +24,7 @@ Nunca guardar valores reales en Git.
 
 ## Estado
 
-La interfaz inicial y la capa de protección de identidad están preparadas. Los endpoints administrativos de Apps Script y el contrato de datos se completarán en la siguiente fase. No desplegar ni habilitar Access en el Worker de postulaciones públicas: este panel utiliza un Worker separado para no bloquear el formulario público.
+La interfaz inicial y la capa de protección de identidad están preparadas. La interfaz se empaqueta como módulos de texto dentro del Worker (sin Static Assets binding): Cloudflare documenta que el router interno de Static Assets no transmite `ctx.access` al Worker de usuario. Así conservamos la identidad autenticada para la validación de correo. No desplegar ni habilitar Access en el Worker de postulaciones públicas: este panel utiliza un Worker separado para no bloquear el formulario público.
 
 ## Despliegue posterior
 
