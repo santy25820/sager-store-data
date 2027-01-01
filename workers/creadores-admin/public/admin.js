@@ -110,7 +110,7 @@
     try {
       const result = await api(section);
       state.sectionRows = Array.isArray(result.data?.items) ? result.data.items : [];
-      if (section === "applications" || section === "notifications" || section === "creators" || section === "payments") {
+      if (section === "applications" || section === "notifications" || section === "creators" || section === "payments" || section === "collaborations") {
         const statuses = [...new Set(state.sectionRows.map(row => row.status).filter(Boolean))].sort();
         statuses.forEach(status => {
           const option = document.createElement("option");
@@ -424,7 +424,7 @@
         const result = await api("collaborations/create", { method: "POST", body: {
           code: code.trim(), productName: productName.trim(), setNumber: setNumber.trim(),
           retailPrice, approvedBudget, note, goalsReviewed: true,
-          requestId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "collab-" + Date.now()
+          requestId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "00000000-0000-4000-8000-" + String(Date.now()).slice(-12).padStart(12,"0")
         }});
         await loadSection("collaborations");
         showAlert(result.data?.duplicate ? "La colaboración ya estaba registrada." : "Colaboración aprobada y registrada.");
