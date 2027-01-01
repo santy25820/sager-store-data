@@ -758,7 +758,7 @@
         button.className = "row-action";
         button.textContent = "Reintentar envío";
         button.addEventListener("click", async () => {
-          if (!window.confirm("¿Reintentar el envío de este correo? Solo se enviará si sigue pendiente y contiene el mensaje original.")) return;
+          if (!window.confirm("¿Reintentar el envío de este correo? Si quedó bloqueado en «Enviando» durante más de 30 minutos, se podrá recuperar. Si el proveedor alcanzó a enviar el correo antes de una interrupción, el reintento podría duplicarlo.")) return;
           button.disabled = true;
           try {
             const result = await api("notifications/retry", {
