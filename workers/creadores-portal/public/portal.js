@@ -226,9 +226,21 @@
           const date = document.createElement("p");
           date.className = "dashboard-note";
           const parsed = new Date(item.requestedAt);
-          date.textContent = "Solicitud: " + (Number.isNaN(parsed.getTime())
-            ? "Fecha no disponible" : new Intl.DateTimeFormat("es-EC", { dateStyle: "medium" }).format(parsed));
+          date.textContent = [
+            "Solicitud: " + (Number.isNaN(parsed.getTime())
+              ? "Fecha no disponible" : new Intl.DateTimeFormat("es-EC", { dateStyle: "medium" }).format(parsed)),
+            item.status === "Pagada" ? "Transferido: " + money(item.transferredAmount) : "",
+            item.status === "Pagada" && Number(item.bankFee) > 0 ? "Comisión bancaria: " + money(item.bankFee) : ""
+          ].filter(Boolean).join(" · ");
           card.append(top, date);
+          if (item.status === "Pagada" && item.hasProof === true) {
+            const proof = document.createElement("a");
+            proof.className = "proof-link";
+            proof.href = "/api/portal/payouts/proof?requestId=" + encodeURIComponent(item.requestId);
+            proof.textContent = "Ver comprobante de transferencia";
+            proof.rel = "noopener noreferrer";
+            card.appendChild(proof);
+          }
           if (item.note) {
             const note = document.createElement("p");
             note.className = "dashboard-note";
