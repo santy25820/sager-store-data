@@ -23,6 +23,7 @@ jobs:
           node --check workers/creadores-admin/index.js
           node --check workers/creadores-admin/public/admin.js
           node --check workers/creadores-portal/index.js
+          node --check workers/creadores-portal/public/portal.js
       - name: Validate Wrangler admin bundle without deploying
         working-directory: workers/creadores-admin
         run: |
