@@ -23,7 +23,7 @@ function json(data, status = 200, extra = {}) {
 function staticAsset(request, pathname) {
   let body;
   let contentType;
-  if (["/", "/login", "/activar", "/restablecer"].includes(pathname)) {
+  if (["/", "/login", "/activar", "/restablecer", "/olvido"].includes(pathname)) {
     body = portalHtml;
     contentType = "text/html; charset=utf-8";
   } else if (pathname === "/portal.css") {
