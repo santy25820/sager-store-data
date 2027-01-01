@@ -181,6 +181,113 @@
     }
   }
 
+
+  async function loadPayouts() {
+    const container = $("payout-history");
+    container.textContent = "Cargando historial…";
+    try {
+      const response = await fetch("/api/portal/payouts", {
+        method: "GET", credentials: "same-origin", cache: "no-store",
+        headers: { "Accept": "application/json" }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true || !result.data) {
+        throw new Error(result.message || "No se pudo cargar el historial.");
+      }
+      const data = result.data;
+      const balance = data.balance || {};
+      $("payout-generated").textContent = money(balance.generated);
+      $("payout-reserved").textContent = money(balance.reserved);
+      $("payout-paid").textContent = money(balance.paid);
+      $("payout-available").textContent = money(balance.available);
+      $("payout-request").disabled = balance.eligible !== true;
+      $("payout-eligibility").textContent = balance.eligible === true
+        ? "Ya puedes solicitar el pago de tu saldo disponible."
+        : "Aún no alcanzas el mínimo de $10 disponibles para solicitar un pago.";
+      container.replaceChildren();
+      if (!Array.isArray(data.requests) || !data.requests.length) {
+        const empty = document.createElement("p");
+        empty.className = "dashboard-note";
+        empty.textContent = "Todavía no tienes solicitudes de pago.";
+        container.append(empty);
+      } else {
+        data.requests.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "payout-item";
+          const top = document.createElement("div");
+          top.className = "payout-item-top";
+          const amount = document.createElement("strong");
+          amount.textContent = money(item.amount);
+          const status = document.createElement("span");
+          status.className = "status-pill";
+          status.textContent = item.status || "En revisión";
+          top.append(amount, status);
+          const date = document.createElement("p");
+          date.className = "dashboard-note";
+          const parsed = new Date(item.requestedAt);
+          date.textContent = "Solicitud: " + (Number.isNaN(parsed.getTime())
+            ? "Fecha no disponible" : new Intl.DateTimeFormat("es-EC", { dateStyle: "medium" }).format(parsed));
+          card.append(top, date);
+          if (item.note) {
+            const note = document.createElement("p");
+            note.className = "dashboard-note";
+            note.textContent = "Nota de Sager Store: " + item.note;
+            card.append(note);
+          }
+          container.append(card);
+        });
+      }
+    } catch (error) {
+      container.textContent = error.message || "No se pudo cargar el historial.";
+    }
+  }
+
+  function initPayoutControls() {
+    $("bank-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = $("bank-submit");
+      button.disabled = true;
+      showMessage("Guardando datos bancarios…");
+      const bankDetails = {
+        holderName: form.elements.holderName.value.trim(),
+        identification: form.elements.identification.value.trim(),
+        bank: form.elements.bank.value.trim(),
+        accountType: form.elements.accountType.value,
+        accountNumber: form.elements.accountNumber.value.trim(),
+        phone: form.elements.phone.value.trim(),
+        holderIsGuardian: form.elements.holderIsGuardian.checked
+      };
+      try {
+        const result = await api("/api/portal/bank", { bankDetails });
+        $("bank-saved").hidden = false;
+        $("bank-saved").textContent = "Datos guardados. Cuenta " + result.data.bank + " terminada en " + result.data.last4 + ".";
+        form.elements.accountNumber.value = "";
+        showMessage("Tus datos bancarios se guardaron de forma privada.", "success");
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("payout-request").addEventListener("click", async () => {
+      const button = $("payout-request");
+      if (button.disabled) return;
+      button.disabled = true;
+      showMessage("Registrando tu solicitud de pago…");
+      try {
+        const requestId = crypto.randomUUID();
+        const result = await api("/api/portal/payouts", { requestId });
+        showMessage("Solicitud recibida por " + money(result.data.amount) + ".", "success");
+        await loadPayouts();
+      } catch (error) {
+        showMessage(error.message, "error");
+        await loadPayouts();
+      }
+    });
+  }
+
   async function loadAccount() {
     try {
       const response = await fetch("/auth/me", {
@@ -198,7 +305,7 @@
       $("page-title").textContent = "Bienvenido";
       $("page-intro").textContent = "Tu acceso al portal está verificado.";
       $("account-email").textContent = result.account?.email || "";
-      await loadDashboard();
+      initPayoutControls();\n      await Promise.all([loadDashboard(), loadPayouts()]);
     } catch {
       selectMode("login");
       showMessage("No se pudo verificar la sesión. Intenta nuevamente.", "error");
