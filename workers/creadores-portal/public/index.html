@@ -28,6 +28,15 @@
         <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
         <button type="submit" id="login-submit">Iniciar sesión</button>
       </form>
+      <p class="auth-links" id="forgot-link"><a href="/olvido">¿Olvidaste tu contraseña?</a></p>
+
+      <form id="forgot-form" hidden>
+        <label for="forgot-email">Correo electrónico registrado</label>
+        <input id="forgot-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <button type="submit" id="forgot-submit">Enviar instrucciones</button>
+        <p class="hint">Si existe una cuenta activa con ese correo, enviaremos un enlace de recuperación.</p>
+        <p class="auth-links"><a href="/login">Volver a iniciar sesión</a></p>
+      </form>
 
       <form id="activate-form" hidden>
         <label for="activate-password">Crear contraseña</label>
