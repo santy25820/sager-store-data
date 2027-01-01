@@ -449,6 +449,15 @@
         actions.appendChild(missing);
       }
 
+      if (row.status === "Transferencia pendiente") {
+        const complete = document.createElement("button");
+        complete.type = "button";
+        complete.className = "row-action creator-activate";
+        complete.textContent = "Registrar transferencia";
+        complete.addEventListener("click", () => completePayout(row, complete));
+        actions.appendChild(complete);
+      }
+
       if (["Solicitud recibida", "Requiere corrección"].includes(row.status)) {
         const transfer = document.createElement("button");
         transfer.type = "button"; transfer.className = "row-action creator-activate";
@@ -478,6 +487,90 @@
     count.className = "result-count";
     count.textContent = "Mostrando " + rows.length + " solicitudes de pago";
     root.appendChild(count);
+  }
+
+  async function completePayout(row, button) {
+    const parseMoney = value => {
+      const normalized = String(value || "").trim().replace(",", ".");
+      if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(normalized)) return NaN;
+      return Math.round(Number(normalized) * 100) / 100;
+    };
+    const transferredRaw = window.prompt(
+      "Importe neto que recibió el creador (USD). La comisión bancaria se registra por separado:",
+      Number(row.amount).toFixed(2)
+    );
+    if (transferredRaw == null) return;
+    const transferredAmount = parseMoney(transferredRaw);
+    if (!Number.isFinite(transferredAmount) || transferredAmount <= 0) {
+      showAlert("El importe transferido no es válido.");
+      return;
+    }
+    const feeRaw = window.prompt(
+      "Comisión bancaria real (USD). Si no hubo comisión, escribe 0:",
+      "0.00"
+    );
+    if (feeRaw == null) return;
+    const bankFee = parseMoney(feeRaw);
+    if (!Number.isFinite(bankFee) || bankFee < 0 ||
+        Math.round((transferredAmount + bankFee) * 100) !== Math.round(Number(row.amount) * 100)) {
+      showAlert("El importe transferido más la comisión bancaria debe sumar exactamente " + money(row.amount) + ".");
+      return;
+    }
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/pdf,image/png,image/jpeg";
+    input.hidden = true;
+    document.body.appendChild(input);
+    const file = await new Promise(resolve => {
+      input.addEventListener("change", () => resolve(input.files && input.files[0] || null), { once: true });
+      input.click();
+    });
+    input.remove();
+    if (!file) return;
+    if (file.size <= 0 || file.size > 1572864) {
+      showAlert("El comprobante debe pesar máximo 1,5 MB.");
+      return;
+    }
+    const allowed = ["application/pdf", "image/png", "image/jpeg"];
+    if (!allowed.includes(file.type)) {
+      showAlert("El comprobante debe ser PDF, PNG o JPG.");
+      return;
+    }
+    if (!window.confirm(
+      "Se registrará el pago como realizado.\n\nSolicitado: " + money(row.amount) +
+      "\nComisión bancaria: " + money(bankFee) +
+      "\nTransferido al creador: " + money(transferredAmount) +
+      "\nComprobante: " + file.name + "\n\n¿Confirmas?"
+    )) return;
+
+    button.disabled = true;
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("No se pudo leer el comprobante."));
+        reader.readAsDataURL(file);
+      });
+      const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+      const result = await api("payments/complete", {
+        method: "POST",
+        body: {
+          requestId: row.requestId,
+          transferredAmount,
+          bankFee,
+          proof: { name: file.name, mimeType: file.type, base64 }
+        }
+      });
+      await loadSection("payments");
+      showAlert(
+        result.data?.notificationStatus === "Enviada"
+          ? "Pago registrado y comprobante enviado al creador."
+          : "Pago registrado. El correo con el comprobante quedó pendiente de reintento."
+      );
+    } catch (error) {
+      button.disabled = false;
+      showAlert(error.message || "No se pudo registrar la transferencia.");
+    }
   }
 
   async function updatePayout(row, status, button) {
