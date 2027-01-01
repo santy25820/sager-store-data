@@ -42,4 +42,9 @@ La compilación de Wrangler se valida mediante `deploy --dry-run`; el flujo no p
 
 La sección `Pagos` consulta `GET /api/admin/payments` y permite revisar importe, creador, estado y datos bancarios completos. La respuesta está protegida por Cloudflare Access, la identidad administrativa se valida en el Worker y Apps Script vuelve a comprobar el secreto y el correo permitido.
 
-La acción `POST /api/admin/payments/update` permite marcar como `Transferencia pendiente`, solicitar corrección o rechazar con observación obligatoria. Las observaciones aparecen en el historial privado del creador. No existe todavía una acción para marcar como pagada: se añadirá junto con la carga de comprobantes a Drive privado y el correo de confirmación.
+La acción `POST /api/admin/payments/update` permite marcar como `Transferencia pendiente`, solicitar corrección o rechazar con observación obligatoria. La acción `POST /api/admin/payments/complete` registra el pago conciliado, carga el comprobante a Drive privado y crea la notificación en el outbox. En solicitudes ya pagadas, repetir la acción sin adjuntar otro archivo recupera únicamente la notificación pendiente; nunca vuelve a ejecutar la transferencia. La interfaz ofrece `Recuperar notificación` cuando el correo aún no figura como enviado.
+
+
+## Recuperación de notificaciones
+
+Los envíos en estado `Enviando` mantienen una reserva de 30 minutos. Si una interrupción deja una reserva vencida, la lista de notificaciones vuelve a habilitar el reintento. El panel advierte que un reintento después de una interrupción podría duplicar el correo si el proveedor alcanzó a enviarlo antes del corte. No se puede garantizar entrega exactamente una vez con un envío de correo y una hoja de cálculo sin transacción compartida.
