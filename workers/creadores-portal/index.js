@@ -548,6 +548,25 @@ async function portalCollaborations(request, env) {
   return portalAppsScriptAction(request, env, "creators.portal.collaborations");
 }
 
+async function portalPublications(request, env) {
+  return portalAppsScriptAction(request, env, "creators.portal.publications.list");
+}
+
+async function submitPortalPublication(request, env) {
+  const body = await readJson(request);
+  if (typeof body.platform !== "string" || typeof body.category !== "string" ||
+      typeof body.url !== "string" || typeof body.publishedAt !== "string" ||
+      typeof body.requestId !== "string" || !/^[A-Za-z0-9._:-]{16,100}$/.test(body.requestId)) {
+    return json({ success: false, message: "Revisa los datos de la publicación." }, 400);
+  }
+  return portalAppsScriptAction(request, env, "creators.portal.publications.submit", {
+    data: {
+      platform: body.platform, category: body.category, url: body.url,
+      publishedAt: body.publishedAt, requestId: body.requestId
+    }
+  });
+}
+
 async function savePortalBankDetails(request, env) {
   const body = await readJson(request);
   if (!body.bankDetails || typeof body.bankDetails !== "object" || Array.isArray(body.bankDetails)) {
@@ -676,6 +695,8 @@ export default {
       if (request.method === "GET" && url.pathname === "/auth/me") return await me(request, env);
       if (request.method === "GET" && url.pathname === "/api/portal/dashboard") return await portalDashboard(request, env);
       if (request.method === "GET" && url.pathname === "/api/portal/collaborations") return await portalCollaborations(request, env);
+      if (request.method === "GET" && url.pathname === "/api/portal/publications") return await portalPublications(request, env);
+      if (request.method === "POST" && url.pathname === "/api/portal/publications") return await submitPortalPublication(request, env);
       if (request.method === "POST" && url.pathname === "/api/portal/bank") return await savePortalBankDetails(request, env);
       if (request.method === "POST" && url.pathname === "/api/portal/payouts") return await createPortalPayout(request, env);
       if (request.method === "GET" && url.pathname === "/api/portal/payouts") return await portalPayoutHistory(request, env);
