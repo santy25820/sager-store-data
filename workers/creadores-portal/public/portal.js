@@ -277,8 +277,9 @@
       button.disabled = true;
       showMessage("Registrando tu solicitud de pago…");
       try {
-        const requestId = crypto.randomUUID();
-        const result = await api("/api/portal/payouts", { requestId });
+        if (!pendingPayoutRequestId) pendingPayoutRequestId = crypto.randomUUID();
+        const result = await api("/api/portal/payouts", { requestId: pendingPayoutRequestId });
+        pendingPayoutRequestId = "";
         showMessage("Solicitud recibida por " + money(result.data.amount) + ".", "success");
         await loadPayouts();
       } catch (error) {
