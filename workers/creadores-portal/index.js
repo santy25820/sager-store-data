@@ -507,7 +507,7 @@ async function portalPayoutProof(request, env) {
     headers: {
       "Content-Type": mime,
       "Content-Length": String(bytes.length),
-      "Content-Disposition": "attachment; filename=\\"" + name + "\\"",
+      "Content-Disposition": "attachment; filename=\"" + name + "\"",
       "Cache-Control": "private, no-store, max-age=0",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer"
