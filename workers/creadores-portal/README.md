@@ -36,10 +36,10 @@ Aplicar `migrations/0001_accounts.sql` a una base D1 nueva. `creator_accounts.cr
 
 ## Integración pendiente
 
-- Apps Script todavía debe invocar los endpoints internos, seleccionar el correo autorizado del expediente (para menores, el del representante legal) y enviar los enlaces mediante el sistema de correo/outbox existente.
+- El puente administrativo ya está incorporado en `CreadoresPortalAdmin.gs`: toma el destinatario del expediente (para menores, el representante legal), solicita el enlace al Worker y lo envía con el servicio de correo de Apps Script. La ruta del panel está conectada, pero aún no se ha configurado ni ejecutado con servicios reales.
 - Las pantallas de activación, login y cambio de contraseña ya están incorporadas y consumen los endpoints de autenticación.
 - La página de sesión verificada es todavía una pantalla de acceso; no muestra datos del programa ni ventas.
-- El flujo público de “olvidé mi contraseña” aún no emite correos: debe integrarse con Apps Script para evitar revelar si un correo existe.
+- La emisión administrativa de enlaces de recuperación existe en el Worker, pero aún falta integrar el envío del correo y el flujo público de “olvidé mi contraseña” con Apps Script para evitar revelar si un correo existe.
 - El dominio definitivo y los valores D1/secretos deben configurarse cuando se autorice el despliegue.
 
 ## Estado
