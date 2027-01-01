@@ -97,8 +97,16 @@
     root.textContent = "";
     if (!items.length) { root.textContent = "No hay tareas pendientes."; return; }
     items.forEach(item => {
-      const row = document.createElement("p");
-      row.textContent = item.label + (item.count != null ? " · " + item.count : "");
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "attention-action";
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      const count = document.createElement("strong");
+      count.textContent = item.count == null ? "—" : String(item.count);
+      row.append(label,count);
+      if (item.section && item.count > 0) row.addEventListener("click", () => navigate(item.section));
+      else row.disabled = true;
       root.appendChild(row);
     });
   }
