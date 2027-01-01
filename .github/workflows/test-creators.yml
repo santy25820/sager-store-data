@@ -1,0 +1,26 @@
+name: Validate Creator Application Code
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "pagina-creadores/**"
+      - "workers/creadores/**"
+      - ".github/workflows/test-creators.yml"
+  push:
+    branches:
+      - "feat/programa-creadores-backend-20270101"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check creator page JavaScript
+        run: node --check pagina-creadores/creadores.js
+      - name: Check creator Worker
+        run: node --check workers/creadores/index.js
