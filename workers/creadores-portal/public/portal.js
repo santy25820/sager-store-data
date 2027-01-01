@@ -7,6 +7,7 @@
   const forms = ["login-form", "forgot-form", "activate-form", "reset-form"];
   let currentMode = "login";
   let pendingPayoutRequestId = "";
+  let pendingPublicationRequestId = "";
 
   function showMessage(text, type = "") {
     const node = $("message");
@@ -257,6 +258,28 @@
     }
   }
 
+  async function loadPublications() {
+    const container=$("creator-publications");
+    container.textContent="Cargando publicaciones…";
+    try{
+      const response=await fetch("/api/portal/publications",{method:"GET",credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||result.success!==true||!Array.isArray(result.data?.items))throw new Error(result.message||"No se pudieron cargar tus publicaciones.");
+      container.replaceChildren();
+      if(!result.data.items.length){const empty=document.createElement("p");empty.className="dashboard-note";empty.textContent="Todavía no has registrado publicaciones.";container.append(empty);return;}
+      result.data.items.forEach(item=>{
+        const card=document.createElement("article");card.className="payout-item";
+        const top=document.createElement("div");top.className="payout-item-top";
+        const title=document.createElement("strong");title.textContent=(item.category==="Sager"?"Contenido de Sager Store":"Contenido general")+" · "+(item.platform||"Red social");
+        const status=document.createElement("span");status.className="status-pill";status.textContent=item.status||"Pendiente de verificación";
+        top.append(title,status);card.append(top);
+        const date=document.createElement("p");date.className="dashboard-note";date.textContent="Publicado: "+(item.publishedAt||"Fecha no disponible");card.append(date);
+        const link=document.createElement("a");link.className="proof-link";link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Abrir mi publicación";card.append(link);
+        container.append(card);
+      });
+    }catch(error){container.textContent=error.message||"No se pudieron cargar tus publicaciones.";}
+  }
+
   async function loadPayouts() {
     const container = $("payout-history");
     container.textContent = "Cargando historial…";
@@ -358,6 +381,23 @@
       }
     });
 
+    $("publication-form").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const form=event.currentTarget,button=$("publication-submit");
+      button.disabled=true;
+      const body={platform:form.elements.platform.value,category:form.elements.category.value,url:form.elements.url.value.trim(),publishedAt:form.elements.publishedAt.value};
+      try{
+        if(!pendingPublicationRequestId)pendingPublicationRequestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"publication-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+        const result=await api("/api/portal/publications",{...body,requestId:pendingPublicationRequestId});
+        pendingPublicationRequestId="";
+        form.reset();
+        $("publication-message").textContent=result.data?.duplicate?"Esta publicación ya estaba registrada.":"Tu publicación fue enviada y quedó pendiente de verificación.";
+        await loadPublications();
+      }catch(error){
+        $("publication-message").textContent=error.message||"No se pudo registrar la publicación.";
+      }finally{button.disabled=false;}
+    });
+
     $("payout-request").addEventListener("click", async () => {
       const button = $("payout-request");
       if (button.disabled) return;
@@ -394,7 +434,7 @@
       $("page-intro").textContent = "Tu acceso al portal está verificado.";
       $("account-email").textContent = result.account?.email || "";
       initPayoutControls();
-      await Promise.all([loadDashboard(), loadPayouts(), loadCollaborations()]);
+      await Promise.all([loadDashboard(), loadPayouts(), loadCollaborations(), loadPublications()]);
     } catch {
       selectMode("login");
       showMessage("No se pudo verificar la sesión. Intenta nuevamente.", "error");
