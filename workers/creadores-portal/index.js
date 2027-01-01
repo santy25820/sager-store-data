@@ -395,6 +395,38 @@ async function me(request, env) {
   return json({ success: true, authenticated: true, account: { email: account.email } });
 }
 
+async function portalDashboard(request, env) {
+  const account = await currentAccount(request, env);
+  if (!account) return json({ success: false, authenticated: false, message: "Inicia sesión para continuar." }, 401);
+
+  const apiSecret = String(env.SAGER_PORTAL_APPS_SCRIPT_SECRET || "");
+  const appsScriptUrl = String(env.SAGER_APPS_SCRIPT_URL || "");
+  if (apiSecret.length < 32 ||
+      !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(appsScriptUrl)) {
+    return json({ success: false, message: "El portal todavía no está conectado a sus datos." }, 503);
+  }
+
+  const response = await fetch(appsScriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "creators.portal.dashboard",
+      creatorId: account.creator_id,
+      _sagerAuth: apiSecret
+    }),
+    redirect: "follow"
+  });
+  const raw = await response.text();
+  let result;
+  try { result = JSON.parse(raw || "{}"); } catch {
+    return json({ success: false, message: "No se pudieron cargar los datos del portal." }, 502);
+  }
+  if (!response.ok || result.success !== true || !result.data) {
+    return json({ success: false, message: "No se pudieron cargar los datos del portal. Contacta a Sager Store si el problema continúa." }, 502);
+  }
+  return json({ success: true, data: result.data });
+}
+
 async function logout(request, env) {
   const token = cookieValue(request);
   if (token) {
@@ -460,6 +492,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/auth/activate") return await activate(request, env);
       if (request.method === "POST" && url.pathname === "/auth/login") return await login(request, env);
       if (request.method === "GET" && url.pathname === "/auth/me") return await me(request, env);
+      if (request.method === "GET" && url.pathname === "/api/portal/dashboard") return await portalDashboard(request, env);
       if (request.method === "POST" && url.pathname === "/auth/logout") return await logout(request, env);
       if (request.method === "POST" && url.pathname === "/auth/reset") return await resetPassword(request, env);
       if (request.method === "GET" && url.pathname === "/health") return json({ success: true, service: "creator-portal-auth" });
