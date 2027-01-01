@@ -216,8 +216,22 @@
       addDetailRow(card,"Plataforma",profile.platform);
       addDetailRow(card,"Usuario",profile.handle);
       addDetailRow(card,"Seguidores",Number(profile.followers || 0).toLocaleString("es-EC"));
-      const link = document.createElement("a"); link.href = profile.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Abrir perfil ↗";
-      card.appendChild(link); socials.appendChild(card);
+      try {
+        const profileUrl = new URL(String(profile.url || ""));
+        if (profileUrl.protocol === "https:" || profileUrl.protocol === "http:") {
+          const link = document.createElement("a");
+          link.href = profileUrl.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Abrir perfil ↗";
+          card.appendChild(link);
+        } else {
+          addDetailRow(card, "Enlace", "URL no válida");
+        }
+      } catch (error) {
+        addDetailRow(card, "Enlace", "URL no válida");
+      }
+      socials.appendChild(card);
     });
     if (!(row.socialProfiles || []).length) addDetailRow(socials,"Perfiles","No registrados");
     body.appendChild(socials);
