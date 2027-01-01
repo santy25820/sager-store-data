@@ -18,14 +18,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check admin Worker and browser JavaScript
+      - name: Check admin and portal Workers
         run: |
           node --check workers/creadores-admin/index.js
           node --check workers/creadores-admin/public/admin.js
-      - name: Validate Wrangler bundle without deploying
+          node --check workers/creadores-portal/index.js
+      - name: Validate Wrangler admin bundle without deploying
         working-directory: workers/creadores-admin
         run: |
           cp wrangler.toml.example wrangler.toml
           npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sager-creators-admin-dry-run
+      - name: Validate Wrangler portal bundle without deploying
+        working-directory: workers/creadores-portal
+        run: |
+          cp wrangler.toml.example wrangler.toml
+          npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sager-creators-portal-dry-run
       - name: Validate creator portal D1 schema
         run: python tests/test_creator_portal_schema.py
