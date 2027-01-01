@@ -504,13 +504,58 @@
     const table=document.createElement("table");table.className="data-table payments-table";
     const columns=[["displayName","Creador"],["code","Código"],["status","Estado"],["sales90","Ventas 90 días"],["commission90","Comisión 90 días"],["salesAllTime","Ventas históricas"],["commissionAllTime","Comisión histórica"],["orders90","Pedidos"],["units90","Unidades"],["collaborationsTotal","Colaboraciones"],["collaborationsCompleted","Cumplidas"],["collaborationsOpen","Abiertas"],["lastSale","Última venta"],["contentReview","Contenido"]];
     const head=document.createElement("tr");columns.forEach(([,label])=>{const th=document.createElement("th");th.textContent=label;head.appendChild(th);});
+    const actionHead=document.createElement("th");actionHead.textContent="Seguimiento";head.appendChild(actionHead);
     const thead=document.createElement("thead");thead.appendChild(head);const tbody=document.createElement("tbody");
     rows.forEach(row=>{const tr=document.createElement("tr");columns.forEach(([key])=>{const td=document.createElement("td");
       if(["sales90","commission90","salesAllTime","commissionAllTime"].includes(key))td.textContent=money(row[key]);
       else if(key==="lastSale"&&row[key]){const d=new Date(row[key]);td.textContent=Number.isNaN(d.getTime())?"—":d.toLocaleDateString("es-EC");}
-      else td.textContent=row[key] == null || row[key]===""?"—":String(row[key]);tr.appendChild(td);});tbody.appendChild(tr);});
+      else td.textContent=row[key] == null || row[key]===""?"—":String(row[key]);tr.appendChild(td);});
+      const actions=document.createElement("td");
+      const review=document.createElement("button");review.className="button button-secondary";review.type="button";review.textContent="Registrar revisión";
+      review.addEventListener("click",()=>recordCreatorFollowup(row,"Revisión trimestral"));
+      const warning=document.createElement("button");warning.className="button button-secondary";warning.type="button";warning.textContent="Registrar advertencia";
+      warning.addEventListener("click",()=>recordCreatorFollowup(row,"Advertencia"));
+      const history=document.createElement("button");history.className="button button-secondary";history.type="button";history.textContent="Ver historial";
+      history.addEventListener("click",()=>showCreatorFollowup(row));
+      actions.append(review,warning,history);tr.appendChild(actions);tbody.appendChild(tr);});
     table.append(thead,tbody);root.appendChild(table);
-    const count=document.createElement("p");count.className="result-count";count.textContent="Mostrando "+rows.length+" creadores. Comisiones mostradas como generadas, no como saldo disponible.";root.appendChild(count);
+    const count=document.createElement("p");count.className="result-count";count.textContent="Mostrando "+rows.length+" creadores. Las revisiones y advertencias son registros manuales; no se aplican sanciones automáticamente.";root.appendChild(count);
+  }
+
+  async function recordCreatorFollowup(row,type) {
+    const notes=prompt(type==="Advertencia"?"Motivo de la advertencia (obligatorio):":"Observaciones de la revisión trimestral:");
+    if(notes===null)return;
+    if(type==="Advertencia"&&!notes.trim()){showAlert("La advertencia necesita un motivo.");return;}
+    const data={creatorId:row.creatorId,type,notes:notes.trim(),requestId:crypto.randomUUID()};
+    if(type==="Revisión trimestral"){
+      data.periodFrom=prompt("Fecha inicial del período (AAAA-MM-DD):","");
+      if(data.periodFrom===null)return;
+      data.periodTo=prompt("Fecha final del período (AAAA-MM-DD):","");
+      if(data.periodTo===null)return;
+      data.generalActivity=prompt("Actividad general / publicaciones semanales:","")||"";
+      data.sagerPosts=Number(prompt("Cantidad de publicaciones Sager del período (0–100):","0"));
+      data.contentQuality=prompt("Calidad y originalidad del contenido:","")||"";
+      data.salesReviewed=Number(row.sales90||0);
+      data.collaborationsReviewed=prompt("Estado de colaboraciones y compromisos:","")||"";
+      data.behavior=prompt("Comportamiento y cumplimiento:","")||"";
+      data.result=prompt("Resultado de revisión (Cumple / Seguimiento / Requiere atención):","Seguimiento")||"Seguimiento";
+    } else {
+      data.warningLevel=prompt("Nivel: Advertencia 1, Advertencia 2 o Tercera incidencia:","Advertencia 1");
+      if(data.warningLevel===null)return;
+      data.result="Advertencia registrada";
+    }
+    try{await api("followup/record",{method:"POST",body:data});showAlert("Seguimiento registrado en el historial privado.");}
+    catch(error){showAlert(error.message);}
+  }
+
+  async function showCreatorFollowup(row) {
+    try{
+      const result=await api("followup");
+      const items=(result.data?.items||[]).filter(item=>item.creatorId===row.creatorId);
+      if(!items.length){showAlert("Este creador todavía no tiene revisiones ni advertencias registradas.");return;}
+      const summary=items.map(item=>[item.createdAt,item.type,item.warningLevel,item.result,item.notes].filter(Boolean).join(" · ")).join("\\n\\n");
+      alert("Historial de "+row.displayName+"\\n\\n"+summary);
+    }catch(error){showAlert(error.message);}
   }
 
   function renderSalesTable(root, rows) {
