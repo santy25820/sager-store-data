@@ -106,9 +106,24 @@ async function serviceAuthorized(request, env) {
 }
 
 async function event(db, creatorId, eventType, actorType = "system", detail = null) {
-  await db.prepare(
-    "INSERT INTO creator_security_events (id, creator_id, event_type, occurred_at, actor_type, detail) VALUES (?, ?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), creatorId || null, eventType, new Date().toISOString(), actorType, detail).run();
+  try {
+    await db.prepare(
+      "INSERT INTO creator_security_events (id, creator_id, event_type, occurred_at, actor_type, detail) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(crypto.randomUUID(), creatorId || null, eventType, new Date().toISOString(), actorType, detail).run();
+  } catch {
+    // Audit logging must never turn a completed authentication action into a failed response.
+  }
+}
+
+function portalBase(env) {
+  const base = String(env.SAGER_PORTAL_BASE_URL || "").replace(/\/$/, "");
+  try {
+    const parsed = new URL(base);
+    if (parsed.protocol !== "https:" || parsed.origin !== env.SAGER_PORTAL_ORIGIN) return null;
+    return base;
+  } catch {
+    return null;
+  }
 }
 
 async function issueInvitation(request, env) {
@@ -121,12 +136,8 @@ async function issueInvitation(request, env) {
   if (!validCreatorId(creatorId) || !validEmail(email) || !validRequestId(requestId)) {
     return json({ success: false, message: "Datos de invitación no válidos." }, 400);
   }
-  const base = String(env.SAGER_PORTAL_BASE_URL || "").replace(/\/$/, "");
-  let parsed;
-  try { parsed = new URL(base); } catch { return json({ success: false, message: "Portal no configurado." }, 503); }
-  if (parsed.protocol !== "https:" || parsed.origin !== env.SAGER_PORTAL_ORIGIN) {
-    return json({ success: false, message: "Configuración del portal no válida." }, 503);
-  }
+  const base = portalBase(env);
+  if (!base) return json({ success: false, message: "Configuración del portal no válida." }, 503);
 
   const db = env.DB;
   const prior = await db.prepare("SELECT id FROM creator_invitations WHERE request_id = ?").bind(requestId).first();
@@ -185,7 +196,8 @@ async function issuePasswordReset(request, env) {
   const prior = await env.DB.prepare("SELECT id FROM creator_password_resets WHERE request_id = ?").bind(requestId).first();
   if (prior) return json({ success: false, message: "La solicitud ya fue procesada." }, 409);
 
-  const base = String(env.SAGER_PORTAL_BASE_URL || "").replace(/\/$/, "");
+  const base = portalBase(env);
+  if (!base) return json({ success: false, message: "Configuración del portal no válida." }, 503);
   const token = randomToken();
   const now = new Date();
   const createdAt = now.toISOString();
