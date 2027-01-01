@@ -566,6 +566,7 @@
     const today=new Date();const from=new Date(today);from.setDate(from.getDate()-89);
     const start=makeField("Desde (período de 90 días)","date","periodFrom",localIsoDate(from));
     const end=makeField("Hasta","date","periodTo",localIsoDate(today));
+    start.control.readOnly=true;end.control.readOnly=true;
     const activity=makeField("Actividad general y publicaciones semanales","textarea","generalActivity","");
     const quality=makeField("Calidad y originalidad del contenido","textarea","contentQuality","");
     const collabs=makeField("Colaboraciones y compromisos","textarea","collaborationsReviewed","");
