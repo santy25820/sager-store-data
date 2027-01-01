@@ -1,0 +1,8 @@
+name = "sager-creadores"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+# Configurar en Cloudflare como secretos/variables:
+# SAGER_APPS_SCRIPT_URL (secret)
+# SAGER_API_SECRET (secret)
+# SAGER_CREATORS_TURNSTILE_SITE_KEY (variable pública)
