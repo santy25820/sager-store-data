@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const token = new URLSearchParams(location.search).get("token") || "";
   const path = location.pathname.replace(/\/$/, "") || "/";
-  const forms = ["login-form", "activate-form", "reset-form"];
+  const forms = ["login-form", "forgot-form", "activate-form", "reset-form"];
   let currentMode = "login";
 
   function showMessage(text, type = "") {
@@ -39,6 +39,7 @@
     forms.forEach(id => { $(id).hidden = id !== mode + "-form"; });
     $("account-panel").hidden = true;
     $("message").hidden = true;
+    $("forgot-link").hidden = mode !== "login";
     if (mode === "activate") {
       $("eyebrow").textContent = "ACTIVACIÓN SEGURA";
       $("page-title").textContent = "Activa tu cuenta";
@@ -47,6 +48,10 @@
       $("eyebrow").textContent = "SEGURIDAD DE LA CUENTA";
       $("page-title").textContent = "Nueva contraseña";
       $("page-intro").textContent = "Elige una contraseña nueva para recuperar el acceso.";
+    } else if (mode === "forgot") {
+      $("eyebrow").textContent = "RECUPERACIÓN SEGURA";
+      $("page-title").textContent = "Recupera tu acceso";
+      $("page-intro").textContent = "Indica el correo registrado en tu cuenta. Te enviaremos instrucciones si existe una cuenta activa.";
     } else {
       $("eyebrow").textContent = "PORTAL PRIVADO";
       $("page-title").textContent = "Iniciar sesión";
@@ -109,6 +114,27 @@
     });
   }
 
+  function initForgot() {
+    selectMode("forgot");
+    $("forgot-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const email = form.elements.email.value.trim();
+      setBusy(form, true);
+      showMessage("Procesando solicitud…");
+      try {
+        const result = await api("/auth/forgot", { email });
+        form.reset();
+        showMessage(result.message || "Si existe una cuenta activa con ese correo, enviaremos instrucciones para recuperar el acceso.", "success");
+      } catch {
+        // Mantener una respuesta neutra incluso ante fallos de red o del servicio.
+        showMessage("Si existe una cuenta activa con ese correo, enviaremos instrucciones para recuperar el acceso.", "success");
+      } finally {
+        setBusy(form, false);
+      }
+    });
+  }
+
   async function loadAccount() {
     try {
       const response = await fetch("/auth/me", {
@@ -157,6 +183,8 @@
       $("reset-form").hidden = true;
       showMessage("El enlace está incompleto. Solicita uno nuevo.", "error");
     } else bindPasswordForm("reset-form", "/auth/reset", "Tu contraseña fue actualizada. Inicia sesión nuevamente.");
+  } else if (path === "/olvido") {
+    initForgot();
   } else if (path === "/login") {
     initLogin();
   } else {
