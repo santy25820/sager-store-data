@@ -230,6 +230,17 @@
       ].forEach(([label, value]) => addDetailRow(overview, label, value));
       body.appendChild(overview);
 
+      const registry = data.registry || {};
+      const operational = document.createElement("section");
+      operational.innerHTML = '<h3>Registro operativo</h3>';
+      [
+        ["Estado operativo", registry.operationalStatus || "Registro pendiente de migración"],
+        ["Estado del portal", registry.portalStatus || "No habilitado"],
+        ["Fecha de registro", registry.registeredAt],
+        ["Última actualización", registry.updatedAt]
+      ].forEach(([label, value]) => addDetailRow(operational, label, value));
+      body.appendChild(operational);
+
       const personal = document.createElement("section");
       personal.innerHTML = '<h3>Información del creador</h3>';
       [["Nombre completo", application.fullName], ["Correo", application.email],
