@@ -200,6 +200,117 @@
   }
 
 
+  async function openCreatorProfile(code) {
+    $("detail-title").textContent = "Ficha del creador";
+    $("detail-subtitle").textContent = code;
+    const body = $("detail-body");
+    body.textContent = "";
+    const loading = document.createElement("p");
+    loading.className = "detail-about";
+    loading.textContent = "Cargando información privada del creador…";
+    body.appendChild(loading);
+    $("application-modal").hidden = false;
+    document.body.classList.add("modal-open");
+
+    try {
+      const result = await api("creators/profile?code=" + encodeURIComponent(code));
+      const data = result.data || {};
+      const creator = data.creator || {};
+      const application = data.application || {};
+      body.textContent = "";
+
+      const overview = document.createElement("section");
+      overview.innerHTML = '<h3>Datos del programa</h3>';
+      [["Código", creator.codigo], ["Nombre visible", creator.nombre],
+        ["Estado del código", creator.status], ["Estado de postulación", "Aceptada"],
+        ["Fecha de aceptación", application.decisionDate || application.acceptedAt],
+        ["Fecha de recepción", application.receivedAt]
+      ].forEach(([label, value]) => addDetailRow(overview, label, value));
+      body.appendChild(overview);
+
+      const personal = document.createElement("section");
+      personal.innerHTML = '<h3>Información del creador</h3>';
+      [["Nombre completo", application.fullName], ["Correo", application.email],
+        ["País", application.country], ["Fecha de nacimiento", application.birthDate],
+        ["Tipo de contenido", application.contentType],
+        ["Frecuencia de publicación", application.postingFrequency]
+      ].forEach(([label, value]) => addDetailRow(personal, label, value));
+      body.appendChild(personal);
+
+      const socials = document.createElement("section");
+      socials.innerHTML = '<h3>Redes sociales registradas</h3>';
+      (application.socialProfiles || []).forEach(profile => {
+        const card = document.createElement("article");
+        card.className = "social-card";
+        addDetailRow(card, "Plataforma", profile.platform);
+        addDetailRow(card, "Usuario", profile.handle);
+        addDetailRow(card, "Seguidores al postular", Number(profile.followers || 0).toLocaleString("es-EC"));
+        try {
+          const url = new URL(String(profile.url || ""));
+          if (url.protocol === "https:" || url.protocol === "http:") {
+            const link = document.createElement("a");
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Abrir perfil ↗";
+            card.appendChild(link);
+          }
+        } catch (error) {}
+        socials.appendChild(card);
+      });
+      if (!(application.socialProfiles || []).length) addDetailRow(socials, "Perfiles", "No registrados");
+      body.appendChild(socials);
+
+      const about = document.createElement("section");
+      about.innerHTML = '<h3>Presentación</h3>';
+      const paragraph = document.createElement("p");
+      paragraph.className = "detail-about";
+      paragraph.textContent = application.about || "—";
+      about.appendChild(paragraph);
+      body.appendChild(about);
+
+      if (application.isMinor) {
+        const guardian = document.createElement("section");
+        guardian.innerHTML = '<h3>Representante legal registrado</h3>';
+        [["Nombre", application.guardianName], ["Correo", application.guardianEmail],
+          ["Relación", application.guardianRelationship]
+        ].forEach(([label, value]) => addDetailRow(guardian, label, value));
+        body.appendChild(guardian);
+      }
+
+      const history = document.createElement("section");
+      history.innerHTML = '<h3>Historial del creador</h3>';
+      const events = Array.isArray(data.history) ? data.history : [];
+      if (!events.length) {
+        const empty = document.createElement("p");
+        empty.className = "detail-about";
+        empty.textContent = "Todavía no hay movimientos registrados.";
+        history.appendChild(empty);
+      } else {
+        events.slice().reverse().forEach(event => {
+          const card = document.createElement("article");
+          card.className = "social-card creator-history-card";
+          addDetailRow(card, "Fecha", event.date);
+          addDetailRow(card, "Movimiento", [event.previousStatus, event.newStatus].filter(Boolean).join(" → ") || "Nota");
+          addDetailRow(card, "Responsable", event.actor);
+          const detail = document.createElement("p");
+          detail.className = "detail-about";
+          detail.textContent = event.detail || "—";
+          card.appendChild(detail);
+          history.appendChild(card);
+        });
+      }
+      body.appendChild(history);
+    } catch (error) {
+      body.textContent = "";
+      const message = document.createElement("p");
+      message.className = "detail-about";
+      message.textContent = error.message || "No se pudo cargar la ficha del creador.";
+      body.appendChild(message);
+      showAlert(message.textContent);
+    }
+  }
+
   async function updateCreator(row, changes, button, successMessage) {
     if (button) button.disabled = true;
     try {
@@ -260,6 +371,13 @@
 
       const actions = document.createElement("td");
       actions.className = "creator-actions";
+      const profile = document.createElement("button");
+      profile.type = "button";
+      profile.className = "row-action";
+      profile.textContent = "Ver ficha";
+      profile.addEventListener("click", () => openCreatorProfile(row.codigo));
+      actions.appendChild(profile);
+
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "row-action";
