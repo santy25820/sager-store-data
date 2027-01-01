@@ -168,8 +168,8 @@
             <h2 id="sager-creators-application-title">Formulario de postulación</h2>
             <p>Comparte tu información y cuéntanos sobre tu comunidad y el contenido que creas.</p>
           </div>
-          <form class="sager-creators__form" id="sager-creators-form" novalidate>
-            <div class="sager-creators__form-note"><strong>Vista previa del formulario.</strong> Las postulaciones todavía no están habilitadas y esta versión no envía ni almacena información.</div>
+          <form class="sager-creators__form" id="sager-creators-form">
+            <div class="sager-creators__form-note" id="sager-creators-form-note"><strong>Vista previa del formulario.</strong> Las postulaciones todavía no están habilitadas.</div>
             <fieldset class="sager-creators__form-group">
               <legend><span>01</span> Tus datos</legend>
               <div class="sager-creators__form-grid">
@@ -222,6 +222,8 @@
               <label class="sager-creators__check"><input type="checkbox" name="acceptPrivacy"> He leído la Política de privacidad y autorizo el tratamiento de mis datos para gestionar esta postulación.</label>
               <label class="sager-creators__check" id="sager-creators-guardian-consent" hidden><input type="checkbox" name="guardianConsent"> Mi representante legal autoriza esta postulación y acepta las condiciones en mi nombre.</label>
             </fieldset>
+            <div id="sager-creators-turnstile" class="sager-creators__turnstile" hidden></div>
+            <p id="sager-creators-submit-status" class="sager-creators__submit-status" role="status" aria-live="polite"></p>
             <button type="submit" class="sager-creators__submit" disabled>Postulaciones próximamente</button>
           </form>
         </section>
