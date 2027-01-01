@@ -8,7 +8,7 @@ on:
       - "workers/creadores-admin/**"
       - "workers/creadores-portal/**"
       - "workers/creadores-portal/migrations/**"
-      - "tests/test_creator_portal_schema.py"
+      - "tests/**"
       - ".github/workflows/test-creators-admin.yml"
 
 jobs:
@@ -35,5 +35,7 @@ jobs:
         run: |
           cp wrangler.toml.example wrangler.toml
           npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sager-creators-portal-dry-run
+      - name: Test admin Worker security boundaries
+        run: node --test tests/*.test.cjs
       - name: Validate creator portal D1 schema
         run: python tests/test_creator_portal_schema.py
