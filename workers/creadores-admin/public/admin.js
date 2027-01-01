@@ -404,6 +404,7 @@
     const toolbar = document.createElement("div");
     toolbar.className = "creator-actions";
     const add = document.createElement("button");
+    let collaborationRequestId = null;
     add.type = "button"; add.className = "primary-button"; add.textContent = "Aprobar colaboración";
     add.addEventListener("click", async () => {
       const code = window.prompt("Código activo del creador:");
@@ -420,12 +421,14 @@
       const note = window.prompt("Observación administrativa (opcional):", "") || "";
       if (!window.confirm("Confirma que revisaste las metas del creador y que esta colaboración adicional está autorizada. El sistema solo permite una colaboración abierta por creador.")) return;
       add.disabled = true;
+      if (!collaborationRequestId) collaborationRequestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "00000000-0000-4000-8000-" + String(Date.now()).slice(-12).padStart(12,"0");
       try {
         const result = await api("collaborations/create", { method: "POST", body: {
           code: code.trim(), productName: productName.trim(), setNumber: setNumber.trim(),
           retailPrice, approvedBudget, note, goalsReviewed: true,
-          requestId: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "00000000-0000-4000-8000-" + String(Date.now()).slice(-12).padStart(12,"0")
+          requestId: collaborationRequestId
         }});
+        collaborationRequestId = null;
         await loadSection("collaborations");
         showAlert(result.data?.duplicate ? "La colaboración ya estaba registrada." : "Colaboración aprobada y registrada.");
       } catch (error) { add.disabled = false; showAlert(error.message); }
