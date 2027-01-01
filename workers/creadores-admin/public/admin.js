@@ -533,12 +533,13 @@
   function openQuarterlyReview(row) {
     const overlay=document.createElement("div");overlay.className="modal-backdrop";
     const modal=document.createElement("div");modal.className="detail-modal";
+    const dismiss=()=>{overlay.remove();document.body.classList.remove("modal-open");};
     const header=document.createElement("div");header.className="detail-header";
     const heading=document.createElement("div");const title=document.createElement("h2");title.textContent="Evaluación trimestral";
     const subtitle=document.createElement("p");subtitle.textContent=row.displayName+" · Código "+row.code;
     heading.append(title,subtitle);
     const close=document.createElement("button");close.type="button";close.className="modal-close";close.textContent="×";close.setAttribute("aria-label","Cerrar");
-    close.addEventListener("click",()=>overlay.remove());header.append(heading,close);
+    close.addEventListener("click",dismiss);header.append(heading,close);
     const body=document.createElement("div");body.className="detail-body";
     const metrics=document.createElement("section");const mh=document.createElement("h3");mh.textContent="Indicadores de los últimos 90 días";metrics.appendChild(mh);
     const metricRows=[
@@ -589,16 +590,15 @@
         result:result.control.value,notes:notes.control.value.trim()};
       try{
         const response=await api("followup/record",{method:"POST",body:data});
-        overlay.remove();
+        dismiss();
         if(response.data?.reason==="period-already-reviewed")showAlert("Ya existe una evaluación para ese creador y período. Consulta su historial para evitar duplicados.");
         else showAlert(response.data?.duplicate?"Esta evaluación ya estaba registrada.":"Evaluación trimestral guardada en el historial privado.");
         await loadSection("performance");
       }catch(error){save.disabled=false;showAlert(error.message);}
     });
     modal.append(header,body,form);overlay.appendChild(modal);
-    overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();});
+    overlay.addEventListener("click",event=>{if(event.target===overlay)dismiss();});
     document.body.appendChild(overlay);document.body.classList.add("modal-open");
-    overlay.addEventListener("remove",()=>document.body.classList.remove("modal-open"));
     close.focus();
   }
 
