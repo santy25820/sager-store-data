@@ -94,3 +94,5 @@
 .payment-bank-details p { margin: 6px 0; overflow-wrap: anywhere; }
 .payments-table td { vertical-align: top; }
 .payments-table .creator-actions { min-width: 220px; }
+
+.nav-item:disabled,.quick-actions button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}.nav-item:disabled:hover,.quick-actions button:disabled:hover{background:transparent;border-color:var(--line);color:inherit;transform:none}
