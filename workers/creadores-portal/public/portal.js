@@ -147,16 +147,21 @@
 
   if (path === "/activar") {
     selectMode("activate");
-    if (!token) showMessage("El enlace está incompleto. Solicita una nueva invitación.", "error");
-    else bindPasswordForm("activate-form", "/auth/activate", "Tu cuenta fue activada. Ya puedes iniciar sesión.");
+    if (!token) {
+      $("activate-form").hidden = true;
+      showMessage("El enlace está incompleto. Solicita una nueva invitación.", "error");
+    } else bindPasswordForm("activate-form", "/auth/activate", "Tu cuenta fue activada. Ya puedes iniciar sesión.");
   } else if (path === "/restablecer") {
     selectMode("reset");
-    if (!token) showMessage("El enlace está incompleto. Solicita uno nuevo.", "error");
-    else bindPasswordForm("reset-form", "/auth/reset", "Tu contraseña fue actualizada. Inicia sesión nuevamente.");
+    if (!token) {
+      $("reset-form").hidden = true;
+      showMessage("El enlace está incompleto. Solicita uno nuevo.", "error");
+    } else bindPasswordForm("reset-form", "/auth/reset", "Tu contraseña fue actualizada. Inicia sesión nuevamente.");
   } else if (path === "/login") {
     initLogin();
   } else {
     $("support-text").hidden = true;
+    initLogin();
     loadAccount();
   }
 })();
