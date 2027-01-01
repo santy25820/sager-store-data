@@ -51,7 +51,7 @@ export default {
       let body = {};
       if (request.method === "POST") {
         const raw = await request.text();
-        if (new TextEncoder().encode(raw).length > 48 * 1024) {
+        if (new TextEncoder().encode(raw).length > 2.2 * 1024 * 1024) {
           return json({ success: false, message: "La solicitud supera el tamaño permitido." }, 413);
         }
         try { body = raw ? JSON.parse(raw) : {}; }
