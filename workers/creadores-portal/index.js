@@ -245,6 +245,60 @@ async function issuePasswordReset(request, env) {
   return json({ success: true, resetUrl: `${base}/restablecer?token=${encodeURIComponent(token)}`, expiresAt });
 }
 
+async function forgotPassword(request, env) {
+  const generic = {
+    success: true,
+    message: "Si existe una cuenta activa con ese correo, enviaremos instrucciones para recuperar el acceso."
+  };
+  const body = await readJson(request);
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!validEmail(email)) return json(generic);
+
+  const apiSecret = String(env.SAGER_API_SECRET || "");
+  const appsScriptUrl = String(env.SAGER_APPS_SCRIPT_URL || "");
+  if (apiSecret.length < 32 || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(appsScriptUrl)) {
+    return json(generic);
+  }
+
+  const emailKey = await sha256(apiSecret + ":" + email);
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const cutoffIso = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
+  await env.DB.prepare(`INSERT INTO creator_public_rate_limits
+      (email_key, window_started_at, request_count, updated_at)
+    VALUES (?, ?, 1, ?)
+    ON CONFLICT(email_key) DO UPDATE SET
+      window_started_at = CASE
+        WHEN creator_public_rate_limits.window_started_at <= ? THEN excluded.window_started_at
+        ELSE creator_public_rate_limits.window_started_at END,
+      request_count = CASE
+        WHEN creator_public_rate_limits.window_started_at <= ? THEN 1
+        ELSE creator_public_rate_limits.request_count + 1 END,
+      updated_at = excluded.updated_at`)
+    .bind(emailKey, nowIso, nowIso, cutoffIso, cutoffIso).run();
+  const limit = await env.DB.prepare("SELECT request_count FROM creator_public_rate_limits WHERE email_key = ?")
+    .bind(emailKey).first();
+  if (!limit || Number(limit.request_count) > 3) return json(generic);
+
+  const requestId = crypto.randomUUID();
+  try {
+    await fetch(appsScriptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "creators.portal.forgot",
+        email,
+        requestId,
+        _sagerAuth: apiSecret
+      }),
+      redirect: "follow"
+    });
+  } catch {
+    // Public response remains generic to avoid account enumeration.
+  }
+  return json(generic);
+}
+
 async function activate(request, env) {
   const body = await readJson(request);
   const token = String(body.token || "");
@@ -397,6 +451,7 @@ export default {
     try {
       if (request.method === "POST" && url.pathname === "/internal/invitations") return await issueInvitation(request, env);
       if (request.method === "POST" && url.pathname === "/internal/password-resets") return await issuePasswordReset(request, env);
+      if (request.method === "POST" && url.pathname === "/auth/forgot") return await forgotPassword(request, env);
       if (request.method === "POST" && url.pathname === "/auth/activate") return await activate(request, env);
       if (request.method === "POST" && url.pathname === "/auth/login") return await login(request, env);
       if (request.method === "GET" && url.pathname === "/auth/me") return await me(request, env);
