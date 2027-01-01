@@ -122,7 +122,13 @@ Ejecutar con una cuenta y datos de prueba, nunca con información bancaria real 
 | Postulación | Repetir el mismo `requestId` | No duplica la solicitud. |
 | Evaluación | Aceptar una solicitud adulta | Código reservado y correo de invitación simulado en modo de pruebas. |
 | Evaluación | Aceptar una solicitud de menor | Invitación dirigida únicamente al correo del representante legal. |
+| Invitación | Intentar invitar con código reservado o suspendido | Rechazado; primero debe estar activo el código. |
 | Invitación | Abrir enlace dos veces | La segunda activación se rechaza; el enlace vence a las 24 horas. |
+| Activación | Completar activación con enlace válido | D1 cambia a activa y el registro privado sincroniza el portal como Activo; reintentos no duplican el historial. |
+| Activación | Fallo temporal al sincronizar Apps Script | La cuenta sigue activada; el siguiente login o consulta de sesión vuelve a intentar sincronizar. |
+| Suspensión | Suspender un código con cuenta activa | D1 bloquea la cuenta, revoca sesiones, invitaciones y restablecimientos pendientes. |
+| Reactivación | Reactivar una cuenta que ya tenía contraseña | El acceso vuelve a activo, pero exige iniciar sesión de nuevo. |
+| Reactivación | Reactivar una cuenta que aún no tenía contraseña | Permanece invitada; se requiere emitir una invitación nueva de un solo uso. |
 | Cuenta | Contraseña inferior a 12 caracteres | Rechazada sin crear sesión. |
 | Cuenta | Ocho intentos fallidos | Bloqueo temporal; respuesta sin revelar si el correo existe. |
 | Sesión | Cerrar sesión y reutilizar cookie | Sesión revocada y acceso rechazado. |
