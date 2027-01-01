@@ -312,6 +312,7 @@
     requestButton.className = "primary-button";
     requestButton.textContent = "Enviar solicitud de información";
     requestButton.disabled = !["Pendiente", "En revisión", "Información solicitada"].includes(row.status);
+    let requestOperationId = null;
     requestButton.addEventListener("click", async () => {
       const subject = subjectInput.value.trim();
       const message = messageInput.value.trim();
@@ -328,18 +329,30 @@
       if (!window.confirm("¿Enviar este correo personalizado al contacto registrado en el expediente?")) return;
       requestButton.disabled = true;
       try {
-        const requestId = (window.crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : "request-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        if (!requestOperationId) {
+          requestOperationId = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : "request-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        }
         const result = await api("applications/request-info", {
           method: "POST",
-          body: { applicationId: row.id, subject, message, requestId }
+          body: { applicationId: row.id, subject, message, requestId: requestOperationId }
         });
+        const notificationStatus = result.data?.notificationStatus || "";
+        const duplicate = result.data?.duplicate === true;
         closeModal();
         await loadSection("applications");
-        showAlert(result.data?.notificationStatus === "Pendiente de reintento"
-          ? "La solicitud quedó registrada, pero el correo no pudo enviarse. Quedó pendiente de reintento."
-          : "La solicitud de información se registró y el correo fue enviado.");
+        if (notificationStatus === "Pendiente de reintento" || notificationStatus === "Pendiente") {
+          showAlert(duplicate
+            ? "Esta solicitud ya estaba registrada. No se volvió a enviar para evitar duplicados; el correo permanece pendiente."
+            : "La solicitud quedó registrada, pero el correo no pudo confirmarse. Permanece pendiente de reintento.");
+        } else if (notificationStatus === "Enviada") {
+          showAlert(duplicate
+            ? "Esta solicitud ya había sido enviada. No se generó un correo duplicado."
+            : "La solicitud de información se registró y el correo fue enviado.");
+        } else {
+          showAlert("La solicitud quedó registrada. Revisa el estado de la notificación antes de volver a contactar al postulante.");
+        }
       } catch (error) {
         showAlert(error.message || "No se pudo registrar la solicitud de información.");
         requestButton.disabled = false;
