@@ -566,9 +566,9 @@
     add.addEventListener("click",async()=>{
       const code=prompt("Código del creador:");
       if(code===null||!code.trim())return;
-      const creators=await api("creators");
+      const creators=await api("performance");
       const creator=(creators.data?.items||[]).find(x=>String(x.code||"").toLowerCase()===code.trim().toLowerCase());
-      if(!creator){showAlert("No se encontró el código del creador.");return;}
+      if(!creator||!creator.creatorId){showAlert("No se encontró el código del creador en el registro de rendimiento.");return;}
       const platform=prompt("Plataforma (TikTok, Instagram, Facebook, YouTube u otra):","");
       if(platform===null||!platform.trim())return;
       const category=prompt("Categoría: General o Sager","General");
@@ -577,7 +577,7 @@
       if(url===null)return;
       const publishedAt=prompt("Fecha de publicación (AAAA-MM-DD):","");
       if(publishedAt===null)return;
-      const requestId=crypto.randomUUID();
+      const requestId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"pub-"+Date.now()+"-"+Math.random().toString(36).slice(2);
       try{
         await api("publications/record",{method:"POST",body:{creatorId:creator.id,type:"",platform:platform.trim(),category:category.trim(),url:url.trim(),publishedAt,requestId}});
         await loadSection("publications");showAlert("Publicación registrada para verificación.");
