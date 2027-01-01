@@ -36,3 +36,10 @@ La interfaz inicial y la capa de protección de identidad están preparadas. La 
 
 
 La compilación de Wrangler se valida mediante `deploy --dry-run`; el flujo no publica el Worker ni requiere credenciales de Cloudflare.
+
+
+## Revisión de solicitudes de pago
+
+La sección `Pagos` consulta `GET /api/admin/payments` y permite revisar importe, creador, estado y datos bancarios completos. La respuesta está protegida por Cloudflare Access, la identidad administrativa se valida en el Worker y Apps Script vuelve a comprobar el secreto y el correo permitido.
+
+La acción `POST /api/admin/payments/update` permite marcar como `Transferencia pendiente`, solicitar corrección o rechazar con observación obligatoria. Las observaciones aparecen en el historial privado del creador. No existe todavía una acción para marcar como pagada: se añadirá junto con la carga de comprobantes a Drive privado y el correo de confirmación.
