@@ -206,12 +206,14 @@
       const requestId = (window.crypto && crypto.randomUUID)
         ? crypto.randomUUID()
         : "creator-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-      await api("creators/update", {
+      const result = await api("creators/update", {
         method: "POST",
         body: { codigo: row.codigo, ...changes, requestId }
       });
       await loadSection("creators");
-      showAlert(successMessage);
+      showAlert(result.data?.historyLogged === false
+        ? successMessage + " La actualización se guardó, pero no se pudo añadir al historial interno."
+        : successMessage);
     } catch (error) {
       if (button) button.disabled = false;
       showAlert(error.message || "No se pudo actualizar el creador.");
