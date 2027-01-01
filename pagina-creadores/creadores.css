@@ -317,3 +317,12 @@ body.sager-creators-modal-open{overflow:hidden}
 .sager-creators__guardian-fields[hidden],.sager-creators__check[hidden]{display:none!important}
 .sager-creators__submit{width:100%;min-height:47px;border:0;border-radius:999px;background:#555;color:#bbb;font-size:13px;font-weight:900;cursor:not-allowed;opacity:.85}
 @media(max-width:600px){.sager-creators__form{padding:18px 14px;border-radius:15px}.sager-creators__form-grid{grid-template-columns:1fr;gap:13px}.sager-creators__field-wide{grid-column:auto}.sager-creators__social-card{padding:13px}.sager-creators__form-group legend{font-size:15px}}
+
+
+/* Estado de envío y verificación del formulario */
+.sager-creators__turnstile{display:flex;justify-content:center;margin:4px 0 14px}
+.sager-creators__turnstile[hidden]{display:none!important}
+.sager-creators__submit-status{min-height:18px;margin:0 0 12px;color:#e4d2ad;text-align:center;font-size:12px;line-height:1.6}
+.sager-creators__submit:disabled{background:#555;color:#bbb;cursor:not-allowed;opacity:.85}
+.sager-creators__submit:not(:disabled){background:var(--sager-creator-accent);color:#171717;cursor:pointer;opacity:1}
+.sager-creators__submit:not(:disabled):hover{filter:brightness(1.06)}
