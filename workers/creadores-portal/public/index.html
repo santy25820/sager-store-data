@@ -110,6 +110,31 @@
             <p class="dashboard-note">Cargando colaboraciones…</p>
           </div>
         </section>
+        <section id="publications-section" class="portal-section">
+          <h3>Mis publicaciones</h3>
+          <p class="dashboard-note">Registra aquí tus publicaciones públicas para que Sager Store pueda revisarlas. Puedes registrar contenido general y publicaciones de Sager. Cada enlace queda pendiente hasta su verificación manual.</p>
+          <form id="publication-form" class="bank-form">
+            <label for="publication-platform">Plataforma</label>
+            <select id="publication-platform" name="platform" required>
+              <option value="">Selecciona una plataforma</option>
+              <option>TikTok</option><option>Instagram</option><option>Facebook</option><option>YouTube</option><option>Otra</option>
+            </select>
+            <label for="publication-category">Tipo de publicación</label>
+            <select id="publication-category" name="category" required>
+              <option value="General">Contenido general</option>
+              <option value="Sager">Contenido de Sager Store</option>
+            </select>
+            <label for="publication-url">Enlace público de la publicación</label>
+            <input id="publication-url" name="url" type="url" inputmode="url" placeholder="https://..." maxlength="2048" required>
+            <label for="publication-date">Fecha de publicación</label>
+            <input id="publication-date" name="publishedAt" type="date" required>
+            <button type="submit" id="publication-submit">Enviar publicación</button>
+          </form>
+          <p id="publication-message" class="dashboard-note" aria-live="polite"></p>
+          <div id="creator-publications" class="payout-history" aria-live="polite">
+            <p class="dashboard-note">Cargando publicaciones…</p>
+          </div>
+        </section>
         <section id="bank-panel" class="portal-section">
           <h3>Datos para recibir pagos</h3>
           <p class="dashboard-note">Puedes registrar cualquier banco; Pichincha y Guayaquil son preferidos. Si eres menor de edad, la cuenta debe pertenecer a tu representante legal. Estos datos solo son visibles para Sager Store.</p>
