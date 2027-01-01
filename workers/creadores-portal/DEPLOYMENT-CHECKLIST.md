@@ -107,3 +107,37 @@ No activar Access en el Worker público de postulaciones ni en el portal de crea
 No hace falta cambiar el diseño ni migrar las cuentas. Cuando Sager Store tenga presupuesto y un dominio propio, se podrá asignar un subdominio al Worker y actualizar `SAGER_PORTAL_ORIGIN`, `SAGER_PORTAL_BASE_URL`, `SAGER_PORTAL_WORKER_URL` y la aplicación Access. La base D1 y las cuentas pueden permanecer intactas.
 
 **No desplegar, aplicar migraciones, crear recursos de Google ni enviar correos hasta recibir autorización expresa para la puesta en marcha.**
+
+
+## 9. Matriz de pruebas funcionales en entorno de ensayo
+
+Ejecutar con una cuenta y datos de prueba, nunca con información bancaria real ni transferencias reales.
+
+| Flujo | Prueba | Resultado esperado |
+|---|---|---|
+| Acceso administrativo | Abrir el panel sin sesión Access | Acceso denegado antes de mostrar la interfaz. |
+| Acceso administrativo | Ingresar con `santy25820@gmail.com` | Panel disponible y API autorizada. |
+| Acceso administrativo | Ingresar con otra identidad | Denegado por Access y por la comprobación del Worker. |
+| Postulación | Enviar una solicitud válida | Se registra como pendiente; la respuesta pública no revela datos internos. |
+| Postulación | Repetir el mismo `requestId` | No duplica la solicitud. |
+| Evaluación | Aceptar una solicitud adulta | Código reservado y correo de invitación simulado en modo de pruebas. |
+| Evaluación | Aceptar una solicitud de menor | Invitación dirigida únicamente al correo del representante legal. |
+| Invitación | Abrir enlace dos veces | La segunda activación se rechaza; el enlace vence a las 24 horas. |
+| Cuenta | Contraseña inferior a 12 caracteres | Rechazada sin crear sesión. |
+| Cuenta | Ocho intentos fallidos | Bloqueo temporal; respuesta sin revelar si el correo existe. |
+| Sesión | Cerrar sesión y reutilizar cookie | Sesión revocada y acceso rechazado. |
+| Recuperación | Solicitar recuperación para correo existente y no existente | Misma respuesta pública; no permite enumerar cuentas. |
+| Recuperación | Reutilizar token o usarlo vencido | Rechazado; el cambio de contraseña revoca sesiones previas. |
+| Dashboard | Consultar métricas con una sesión válida | Solo datos del creador vinculado a esa sesión. |
+| Aislamiento | Modificar el identificador de creador desde el navegador | No permite consultar ni modificar otro creador. |
+| Datos bancarios | Guardar datos de prueba | Se guardan en la hoja privada; el portal no vuelve a mostrar cuenta completa ni identificación. |
+| Solicitud de pago | Solicitar menos de USD 10 disponibles | Rechazada sin crear solicitud. |
+| Solicitud de pago | Repetir una solicitud con la misma clave idempotente | No duplica la solicitud ni reserva saldo dos veces. |
+| Solicitud de pago | Crear una segunda solicitud en el mismo mes | Rechazada según la regla mensual. |
+| Administración de pago | Marcar corrección o rechazo sin observación | Rechazado por validación. |
+| Comprobante | Subir archivo no permitido o mayor a 1,5 MB | Rechazado sin publicar ni compartir el archivo. |
+| Pago confirmado | Simular fallo de correo después de registrar pago | Pago sigue registrado; notificación queda recuperable sin repetir transferencia. |
+| Privacidad | Revisar logs, respuestas y archivos públicos | No aparecen tokens, contraseñas, números de cuenta, documentos ni enlaces de Drive. |
+| Modo de pruebas | Ejecutar acciones que generan correo | No se envía ningún correo real mientras `SAGER_MODO_PRUEBAS = true`. |
+
+Registrar el resultado de cada prueba y corregir cualquier fallo antes de habilitar invitaciones reales. La validación automatizada no sustituye esta matriz funcional.
