@@ -1,3 +1,7 @@
+import indexHtml from "./public/index.html";
+import adminCss from "./public/admin.css";
+import adminJs from "./public/admin.js";
+
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store, max-age=0"
@@ -94,15 +98,30 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return new Response("Método no permitido.", { status: 405 });
     }
-    if (!env.ASSETS) return new Response("Interfaz administrativa no configurada.", { status: 503 });
-    const response = await env.ASSETS.fetch(request);
-    const headers = new Headers(response.headers);
-    headers.set("Cache-Control", "no-store, max-age=0");
-    headers.set("X-Content-Type-Options", "nosniff");
-    headers.set("Referrer-Policy", "no-referrer");
-    headers.set("X-Frame-Options", "DENY");
-    headers.set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
-    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    return new Response(response.body, { status: response.status, headers });
+    const pathname = url.pathname;
+    let asset;
+    let contentType;
+    if (pathname === "/" || pathname === "/index.html") {
+      asset = indexHtml;
+      contentType = "text/html; charset=utf-8";
+    } else if (pathname === "/admin.css") {
+      asset = adminCss;
+      contentType = "text/css; charset=utf-8";
+    } else if (pathname === "/admin.js") {
+      asset = adminJs;
+      contentType = "text/javascript; charset=utf-8";
+    } else {
+      return new Response("No encontrado.", { status: 404 });
+    }
+    const headers = new Headers({
+      "Content-Type": contentType,
+      "Cache-Control": "no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "X-Frame-Options": "DENY",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+    });
+    return new Response(asset, { status: 200, headers });
   }
 };
