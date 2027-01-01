@@ -246,6 +246,7 @@
   $("search-input").addEventListener("input", renderTable);
   $("status-filter").addEventListener("change", renderTable);
   $("detail-close").addEventListener("click", closeModal);
+  $("detail-close-secondary").addEventListener("click", closeModal);
   $("application-modal").addEventListener("click", event => { if (event.target === $("application-modal")) closeModal(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
   loadOverview();
