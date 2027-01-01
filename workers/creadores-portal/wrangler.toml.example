@@ -1,0 +1,18 @@
+name = "sager-creadores-portal"
+main = "index.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "SAGER_CREATOR_PORTAL"
+database_id = "CONFIGURAR_AL_CREAR_D1"
+migrations_dir = "migrations"
+
+[vars]
+# Sustituir por el origen HTTPS real cuando se apruebe el dominio del portal.
+SAGER_PORTAL_ORIGIN = "https://TU-DOMINIO-PORTAL"
+SAGER_PORTAL_BASE_URL = "https://TU-DOMINIO-PORTAL"
+
+# Configurar como secret al preparar el entorno real:
+# wrangler secret put SAGER_PORTAL_SERVICE_SECRET
