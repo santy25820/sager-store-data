@@ -135,6 +135,52 @@
     });
   }
 
+  function money(value) {
+    return new Intl.NumberFormat("es-EC", {
+      style: "currency", currency: "USD", minimumFractionDigits: 2
+    }).format(Number(value || 0));
+  }
+
+  async function loadDashboard() {
+    const loading = $("dashboard-loading");
+    const content = $("dashboard-content");
+    loading.hidden = false;
+    content.hidden = true;
+    try {
+      const response = await fetch("/api/portal/dashboard", {
+        method: "GET", credentials: "same-origin", cache: "no-store",
+        headers: { "Accept": "application/json" }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success !== true || !result.data) {
+        throw new Error(result.message || "No se pudieron cargar tus datos.");
+      }
+      const data = result.data;
+      $("creator-name").textContent = data.displayName || "Creador";
+      $("creator-code").textContent = "CÓDIGO " + String(data.code || "");
+      $("creator-code-status").textContent = data.codeStatus || "Estado pendiente";
+      $("metric-sales-90").textContent = money(data.sales90);
+      $("metric-commission-90").textContent = money(data.commission90);
+      $("metric-orders-90").textContent = new Intl.NumberFormat("es-EC").format(Number(data.orders90 || 0));
+      $("metric-units-90").textContent = new Intl.NumberFormat("es-EC").format(Number(data.units90 || 0));
+      $("metric-sales-all").textContent = money(data.salesAllTime);
+      $("metric-commission-all").textContent = money(data.commissionAllTime);
+      if (data.lastSale) {
+        const date = new Date(data.lastSale);
+        $("last-sale").textContent = Number.isNaN(date.getTime())
+          ? "" : "Última venta atribuida: " + new Intl.DateTimeFormat("es-EC", { dateStyle: "long" }).format(date);
+      } else {
+        $("last-sale").textContent = "Aún no hay ventas atribuidas registradas.";
+      }
+      loading.hidden = true;
+      content.hidden = false;
+      showMessage("Tus datos se han actualizado correctamente.", "success");
+    } catch (error) {
+      loading.textContent = error.message || "No se pudieron cargar tus datos.";
+      showMessage(error.message || "No se pudieron cargar tus datos.", "error");
+    }
+  }
+
   async function loadAccount() {
     try {
       const response = await fetch("/auth/me", {
@@ -152,7 +198,7 @@
       $("page-title").textContent = "Bienvenido";
       $("page-intro").textContent = "Tu acceso al portal está verificado.";
       $("account-email").textContent = result.account?.email || "";
-      showMessage("Has iniciado sesión correctamente.", "success");
+      await loadDashboard();
     } catch {
       selectMode("login");
       showMessage("No se pudo verificar la sesión. Intenta nuevamente.", "error");
