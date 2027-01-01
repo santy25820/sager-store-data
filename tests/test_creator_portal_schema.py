@@ -27,6 +27,13 @@ class CreatorPortalSchemaTest(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("INSERT INTO creator_accounts (id, creator_id, email, email_normalized, status, created_at) VALUES ('b', 'CRE-1', 'b@example.com', 'b@example.com', 'invited', '2027-01-01')")
 
+    def test_public_rate_limit_table_stores_keyed_hash_and_count(self):
+        self.db.execute("INSERT INTO creator_public_rate_limits VALUES ('keyed-hash', '2027-01-01T00:00:00Z', 1, '2027-01-01T00:00:00Z')")
+        row = self.db.execute("SELECT email_key, request_count FROM creator_public_rate_limits").fetchone()
+        self.assertEqual(row, ("keyed-hash", 1))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO creator_public_rate_limits VALUES ('other', '2027-01-01T00:00:00Z', -1, '2027-01-01T00:00:00Z')")
+
     def test_invitation_token_hash_is_unique(self):
         self.db.execute("INSERT INTO creator_accounts (id, creator_id, email, email_normalized, status, created_at) VALUES ('a', 'CRE-1', 'a@example.com', 'a@example.com', 'invited', '2027-01-01')")
         row = ("i1", "CRE-1", "hash-1", "a@example.com", "2027-01-01", "2027-01-02", None, None, "req-1", "admin")
