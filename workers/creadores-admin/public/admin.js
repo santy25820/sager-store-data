@@ -154,6 +154,10 @@
       renderCreatorsTable(root, rows);
       return;
     }
+    if (state.view === "payments") {
+      renderPaymentsTable(root, rows);
+      return;
+    }
     if (state.view !== "applications") {
       root.innerHTML = '<div class="empty-state"><strong>Datos no disponibles</strong><p>Esta sección todavía no tiene una fuente de datos conectada.</p></div>';
       return;
