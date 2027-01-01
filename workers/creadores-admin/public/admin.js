@@ -291,7 +291,7 @@
     const body = $("detail-body"); body.textContent = "";
     const personal = document.createElement("section");
     personal.innerHTML = '<h3>Información personal</h3>';
-    [["Correo",row.email],["País",row.country],["Fecha de nacimiento",row.birthDate],["Estado",row.status],["Tipo de contenido",row.contentType],["Frecuencia de publicación",row.postingFrequency],["Código propuesto",row.preferredCode]].forEach(([label,value])=>addDetailRow(personal,label,value));
+    [["Correo",row.email],["País",row.country],["Fecha de nacimiento",row.birthDate],["Estado",row.status],["Tipo de contenido",row.contentType],["Frecuencia de publicación",row.postingFrequency],["Código propuesto",row.preferredCode],["Código asignado",row.assignedCode],["Fecha de decisión",row.decisionDate],["Fecha para volver a postular",row.reapplyDate]].forEach(([label,value])=>addDetailRow(personal,label,value));
     body.appendChild(personal);
 
     const socials = document.createElement("section");
@@ -459,6 +459,93 @@
     });
     requestSection.appendChild(requestButton);
     actions.appendChild(requestSection);
+
+    const decisionEligible = ["Pendiente", "En revisión", "Información solicitada"].includes(row.status);
+    if (decisionEligible) {
+      const decisionSection = document.createElement("section");
+      decisionSection.className = "request-info-section";
+      const decisionHeading = document.createElement("h3");
+      decisionHeading.textContent = "Decisión de postulación";
+      decisionSection.appendChild(decisionHeading);
+      const decisionHelp = document.createElement("p");
+      decisionHelp.className = "detail-about";
+      decisionHelp.textContent = row.isMinor
+        ? "La comunicación de aceptación o rechazo se enviará al representante legal registrado."
+        : "La comunicación se enviará al correo registrado por el postulante.";
+      decisionSection.appendChild(decisionHelp);
+
+      const acceptButton = document.createElement("button");
+      acceptButton.type = "button";
+      acceptButton.className = "primary-button";
+      acceptButton.textContent = "Aceptar postulación";
+      let acceptRequestId = null;
+      acceptButton.addEventListener("click", async () => {
+        const suggested = String(row.preferredCode || row.fullName || "CREADOR")
+          .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+          .toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24);
+        const assignedCode = window.prompt("Código único que se reservará para este creador:", suggested);
+        if (assignedCode == null) return;
+        const subject = window.prompt("Asunto del correo de aceptación:", "¡Tu postulación fue aceptada! | Sager Store");
+        if (subject == null) return;
+        const message = window.prompt("Mensaje personalizado para el postulante:", "Nos complace informarte que tu perfil fue seleccionado para formar parte del Programa de Creadores de Sager Store.\n\nHemos reservado tu código personal. Te enviaremos las instrucciones de activación cuando el portal de creadores esté habilitado.");
+        if (message == null) return;
+        if (!window.confirm("¿Confirmas la aceptación y el envío del correo? El código quedará reservado, pero todavía no estará activo para atribuir ventas.")) return;
+        acceptButton.disabled = true;
+        try {
+          if (!acceptRequestId) acceptRequestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "accept-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+          const result = await api("applications/accept", { method: "POST", body: {
+            applicationId: row.id, assignedCode, subject, message, requestId: acceptRequestId
+          }});
+          const status = result.data?.notificationStatus || "";
+          closeModal();
+          await loadSection("applications");
+          showAlert(status === "Enviada"
+            ? "Postulación aceptada y código reservado. El correo fue enviado."
+            : "Postulación aceptada y código reservado. El correo quedó pendiente de reintento.");
+        } catch (error) {
+          showAlert(error.message || "No se pudo aceptar la postulación.");
+          acceptButton.disabled = false;
+        }
+      });
+      decisionSection.appendChild(acceptButton);
+
+      const rejectButton = document.createElement("button");
+      rejectButton.type = "button";
+      rejectButton.className = "button button-quiet";
+      rejectButton.textContent = "Rechazar postulación";
+      let rejectRequestId = null;
+      rejectButton.addEventListener("click", async () => {
+        const rejectionType = window.prompt("Tipo de rechazo: escribe ordinario (puede volver a postular en 3 meses) o grave (sin nueva postulación):", "ordinario");
+        if (rejectionType == null) return;
+        const reason = window.prompt("Motivo interno obligatorio (no se enviará al postulante):");
+        if (reason == null) return;
+        const subject = window.prompt("Asunto del correo de rechazo:", "Resultado de tu postulación | Sager Store");
+        if (subject == null) return;
+        const message = window.prompt("Mensaje personalizado para el postulante:", "Gracias por tu interés en formar parte del Programa de Creadores de Sager Store. Después de revisar tu perfil, en esta ocasión no podremos aceptar tu postulación. Agradecemos el tiempo que dedicaste a presentar tu candidatura.");
+        if (message == null) return;
+        if (!window.confirm("¿Confirmas el rechazo? El motivo será privado y solo se guardará en el expediente administrativo.")) return;
+        rejectButton.disabled = true;
+        try {
+          if (!rejectRequestId) rejectRequestId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "reject-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+          const result = await api("applications/reject", { method: "POST", body: {
+            applicationId: row.id, rejectionType: rejectionType.trim().toLowerCase(),
+            reason, subject, message, requestId: rejectRequestId
+          }});
+          const status = result.data?.notificationStatus || "";
+          closeModal();
+          await loadSection("applications");
+          showAlert(status === "Enviada"
+            ? "Postulación rechazada y decisión registrada. El correo fue enviado."
+            : "Postulación rechazada y decisión registrada. El correo quedó pendiente de reintento.");
+        } catch (error) {
+          showAlert(error.message || "No se pudo rechazar la postulación.");
+          rejectButton.disabled = false;
+        }
+      });
+      decisionSection.appendChild(rejectButton);
+      actions.appendChild(decisionSection);
+    }
+
     body.appendChild(actions);
 
     const historySection = document.createElement("section");
