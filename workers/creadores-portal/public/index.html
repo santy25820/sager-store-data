@@ -57,9 +57,51 @@
       </form>
 
       <section id="account-panel" hidden>
-        <p class="success-mark">Acceso verificado</p>
+        <p class="success-mark">SESIÓN ACTIVA</p>
         <p id="account-email" class="account-email"></p>
-        <p class="intro">Tu cuenta está autenticada. El contenido del portal se habilitará cuando finalice la conexión de las funciones del programa.</p>
+        <div id="dashboard-loading" class="dashboard-loading">Cargando tus datos…</div>
+        <div id="dashboard-content" hidden>
+          <div class="creator-heading">
+            <div>
+              <h2 id="creator-name">Creador</h2>
+              <p id="creator-code" class="creator-code"></p>
+            </div>
+            <span id="creator-code-status" class="status-pill"></span>
+          </div>
+          <h3>Resumen de los últimos 90 días</h3>
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>Ventas atribuidas</span>
+              <strong id="metric-sales-90">$0,00</strong>
+            </article>
+            <article class="metric-card">
+              <span>Comisión generada</span>
+              <strong id="metric-commission-90">$0,00</strong>
+            </article>
+            <article class="metric-card">
+              <span>Pedidos confirmados</span>
+              <strong id="metric-orders-90">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Unidades atribuidas</span>
+              <strong id="metric-units-90">0</strong>
+            </article>
+          </div>
+          <h3>Acumulado histórico</h3>
+          <div class="metric-grid two">
+            <article class="metric-card">
+              <span>Ventas netas atribuidas</span>
+              <strong id="metric-sales-all">$0,00</strong>
+            </article>
+            <article class="metric-card">
+              <span>Comisiones generadas</span>
+              <strong id="metric-commission-all">$0,00</strong>
+            </article>
+          </div>
+          <p id="last-sale" class="dashboard-note"></p>
+          <p class="dashboard-note">Las cifras se calculan únicamente con pedidos cuyo pago fue confirmado y registrado. Las comisiones mostradas son acumuladas generadas; todavía no representan un saldo disponible para retiro.</p>
+          <p class="dashboard-note">El historial de pagos, las solicitudes de cobro y las colaboraciones se incorporarán en las siguientes etapas.</p>
+        </div>
         <button type="button" class="secondary" id="logout-button">Cerrar sesión</button>
       </section>
 
