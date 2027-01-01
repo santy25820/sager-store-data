@@ -5,7 +5,8 @@
   const token = new URLSearchParams(location.search).get("token") || "";
   const path = location.pathname.replace(/\/$/, "") || "/";
   const forms = ["login-form", "forgot-form", "activate-form", "reset-form"];
-  let currentMode = "login";\n  let pendingPayoutRequestId = "";
+  let currentMode = "login";
+  let pendingPayoutRequestId = "";
 
   function showMessage(text, type = "") {
     const node = $("message");
@@ -306,7 +307,8 @@
       $("page-title").textContent = "Bienvenido";
       $("page-intro").textContent = "Tu acceso al portal está verificado.";
       $("account-email").textContent = result.account?.email || "";
-      initPayoutControls();\n      await Promise.all([loadDashboard(), loadPayouts()]);
+      initPayoutControls();
+      await Promise.all([loadDashboard(), loadPayouts()]);
     } catch {
       selectMode("login");
       showMessage("No se pudo verificar la sesión. Intenta nuevamente.", "error");
