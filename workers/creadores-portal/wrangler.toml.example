@@ -16,3 +16,8 @@ SAGER_PORTAL_BASE_URL = "https://TU-DOMINIO-PORTAL"
 
 # Configurar como secret al preparar el entorno real:
 # wrangler secret put SAGER_PORTAL_SERVICE_SECRET
+
+[[rules]]
+type = "Text"
+globs = ["**/public/*.css", "**/public/*.js"]
+fallthrough = true
