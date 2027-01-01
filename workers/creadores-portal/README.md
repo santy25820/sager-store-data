@@ -38,8 +38,8 @@ Aplicar todas las migraciones `migrations/*.sql` en orden a una base D1 nueva. `
 
 - El puente administrativo ya está incorporado en `CreadoresPortalAdmin.gs`: toma el destinatario del expediente (para menores, el representante legal), solicita el enlace al Worker y lo envía con el servicio de correo de Apps Script. La ruta del panel está conectada, pero aún no se ha configurado ni ejecutado con servicios reales.
 - Las pantallas de activación, login y cambio de contraseña ya están incorporadas y consumen los endpoints de autenticación.
-- La página de sesión verificada es todavía una pantalla de acceso; no muestra datos del programa ni ventas.
-- La emisión administrativa de enlaces de recuperación existe en el Worker, pero aún falta integrar el envío del correo y el flujo público de “olvidé mi contraseña” con Apps Script para evitar revelar si un correo existe.
+- La página de sesión verificada muestra métricas personales, datos bancarios privados, saldo disponible e historial de solicitudes.
+- La recuperación pública de contraseña está conectada con Apps Script y mantiene una respuesta genérica para no revelar si existe una cuenta.
 - El dominio definitivo y los valores D1/secretos deben configurarse cuando se autorice el despliegue.
 
 ## Configuración adicional de recuperación\n\n- `SAGER_APPS_SCRIPT_URL`: URL HTTPS `/exec` del Apps Script integrado.\n- `SAGER_PORTAL_APPS_SCRIPT_SECRET`: secreto compartido con Apps Script para autenticar la llamada interna del Worker.\n- `SAGER_PORTAL_SERVICE_SECRET`: secreto que Apps Script usa para solicitar al Worker la creación del enlace de recuperación.\n\nLos dos secretos (`SAGER_PORTAL_APPS_SCRIPT_SECRET` y `SAGER_PORTAL_SERVICE_SECRET`) deben ser independientes y tener al menos 32 caracteres. Nunca se incluyen en variables versionadas.\n\n## Estado\n
@@ -52,4 +52,19 @@ La ruta autenticada `GET /api/portal/dashboard` obtiene la identidad desde la co
 
 La pantalla muestra ventas netas atribuidas, comisiones generadas, pedidos y unidades de los últimos 90 días, junto con acumulados históricos. La fuente es `Registro financiero` y solo contiene líneas incorporadas después del correo de confirmación de pago. No se devuelven datos de clientes y la consulta no modifica hojas.
 
-Las comisiones se etiquetan como generadas, no como disponibles para retiro. Las solicitudes de pago, estados de transferencia, comprobantes, recompensas y colaboraciones todavía no están conectados.
+Las comisiones generadas se separan del saldo disponible. El portal permite registrar datos bancarios privados y crear una solicitud por mes cuando el saldo disponible alcanza USD 10. El Worker deriva el `creatorId` desde la sesión, y Apps Script aplica bloqueo de concurrencia e idempotencia. El historial muestra solicitudes y estados sin revelar identificación ni número de cuenta.
+
+
+## Solicitudes de pago del creador
+
+| Método | Ruta | Uso |
+|---|---|---|
+| POST | `/api/portal/bank` | Guarda datos bancarios desde una sesión autenticada. |
+| GET | `/api/portal/payouts` | Consulta saldo y solicitudes del creador autenticado. |
+| POST | `/api/portal/payouts` | Crea una solicitud mensual con identificador idempotente. |
+
+El Worker obtiene el identificador de creador desde la sesión D1 y no acepta un identificador enviado por el navegador. Apps Script verifica el secreto servidor-servidor, valida la postulación y el requisito de representante legal para menores, y guarda los datos bancarios únicamente en el libro privado de creadores. Los números de cuenta y documentos no se devuelven al navegador.
+
+La reserva de saldo se ejecuta bajo `ScriptLock` durante la lectura, verificación de saldo y escritura de la solicitud. Las solicitudes rechazadas liberan el saldo; las recibidas, pendientes de transferencia y que requieren corrección permanecen reservadas. El portal mantiene la clave de idempotencia durante reintentos de red.
+
+La administración de transferencias, adjuntos de comprobantes en Drive privado y reintentos de notificación siguen pendientes. Estos endpoints y pantallas están en la rama de pruebas; no hay D1, hojas ni servicios reales configurados o modificados.
