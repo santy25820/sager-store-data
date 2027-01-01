@@ -124,3 +124,7 @@ footer { margin-top: auto; padding-top: 30px; color: #777; font-size: 11px; }
   .page-shell { padding-top: 30px; }
   .auth-card { padding: 25px 21px; }
 }
+
+.auth-links { margin: 10px 0 0; text-align: center; font-size: 12px; }
+.auth-links a { color: var(--gold); text-decoration: none; }
+.auth-links a:hover { text-decoration: underline; }
