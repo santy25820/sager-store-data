@@ -96,3 +96,5 @@
 .payments-table .creator-actions { min-width: 220px; }
 
 .nav-item:disabled,.quick-actions button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}.nav-item:disabled:hover,.quick-actions button:disabled:hover{background:transparent;border-color:var(--line);color:inherit;transform:none}
+
+.review-field{display:grid;gap:7px;margin:13px 0}.review-field label{font-size:11px;color:#c9cbd0}.review-control{width:100%;box-sizing:border-box;background:#202227;color:#f0f0f2;border:1px solid #44464d;border-radius:7px;padding:10px 11px;font:inherit;font-size:12px}.review-control:focus{outline:2px solid #a9792c;outline-offset:1px}.review-field textarea{min-height:68px;resize:vertical}.detail-footer{gap:16px;flex-wrap:wrap}.detail-footer span{max-width:520px;line-height:1.5}.detail-footer .primary-button{flex-shrink:0}
