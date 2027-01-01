@@ -245,7 +245,7 @@
       ].forEach(([label, value]) => addDetailRow(operational, label, value));
       body.appendChild(operational);
 
-      if (registry.creatorId && registry.portalStatus !== "Activo") {
+      if (registry.creatorId && creator.active === true && registry.portalStatus !== "Activo") {
         const inviteAction = document.createElement("section");
         inviteAction.className = "creator-portal-invite";
         const inviteButton = document.createElement("button");
