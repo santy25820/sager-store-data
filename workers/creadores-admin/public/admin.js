@@ -110,7 +110,7 @@
     try {
       const result = await api(section);
       state.sectionRows = Array.isArray(result.data?.items) ? result.data.items : [];
-      if (section === "applications") {
+      if (section === "applications" || section === "notifications") {
         const statuses = [...new Set(state.sectionRows.map(row => row.status).filter(Boolean))].sort();
         statuses.forEach(status => {
           const option = document.createElement("option");
@@ -144,6 +144,10 @@
     root.textContent = "";
     if (!rows.length) {
       root.innerHTML = '<div class="empty-state"><strong>No hay registros para mostrar</strong><p>Prueba cambiando los filtros o revisa nuevamente más tarde.</p></div>';
+      return;
+    }
+    if (state.view === "notifications") {
+      renderNotificationsTable(root, rows);
       return;
     }
     if (state.view !== "applications") {
@@ -188,6 +192,87 @@
     const count = document.createElement("p");
     count.className = "result-count";
     count.textContent = "Mostrando " + rows.length + " de " + state.sectionRows.length + " postulaciones";
+    root.appendChild(count);
+  }
+
+
+  function renderNotificationsTable(root, rows) {
+    const table = document.createElement("table");
+    table.className = "data-table notification-table";
+    const columns = [
+      ["createdAt", "Creada"], ["type", "Tipo"], ["recipient", "Destinatario"],
+      ["subject", "Asunto"], ["status", "Estado"], ["attempts", "Intentos"],
+      ["lastAttempt", "Último intento"], ["error", "Último error"]
+    ];
+    const thead = document.createElement("thead");
+    const header = document.createElement("tr");
+    columns.forEach(([, label]) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      header.appendChild(th);
+    });
+    const actionHead = document.createElement("th");
+    actionHead.textContent = "Acción";
+    header.appendChild(actionHead);
+    thead.appendChild(header);
+    const tbody = document.createElement("tbody");
+
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      columns.forEach(([key]) => {
+        const td = document.createElement("td");
+        td.textContent = row[key] == null || row[key] === "" ? "—" : String(row[key]);
+        if (key === "status") {
+          const badge = document.createElement("span");
+          badge.className = "status-pill " + (
+            row.status === "Enviada" ? "notification-sent" :
+            row.status === "Enviando" ? "notification-sending" : "pending"
+          );
+          badge.textContent = row.status || "—";
+          td.textContent = "";
+          td.appendChild(badge);
+        }
+        tr.appendChild(td);
+      });
+      const action = document.createElement("td");
+      if (row.canRetry) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "row-action";
+        button.textContent = "Reintentar envío";
+        button.addEventListener("click", async () => {
+          if (!window.confirm("¿Reintentar el envío de este correo? Solo se enviará si sigue pendiente y contiene el mensaje original.")) return;
+          button.disabled = true;
+          try {
+            const result = await api("notifications/retry", {
+              method: "POST",
+              body: { notificationId: row.id }
+            });
+            await loadSection("notifications");
+            showAlert(result.data?.status === "Enviada"
+              ? (result.data?.duplicate ? "El correo ya figuraba como enviado; no se duplicó." : "El correo se envió correctamente.")
+              : "El envío no se completó. La notificación permanece pendiente de reintento.");
+          } catch (error) {
+            button.disabled = false;
+            showAlert(error.message || "No se pudo reintentar el envío.");
+          }
+        });
+        action.appendChild(button);
+      } else {
+        const note = document.createElement("span");
+        note.className = "notification-action-note";
+        note.textContent = row.status === "Enviada" ? "Sin acción" :
+          row.status === "Enviando" ? "Envío en curso" : "Contenido no disponible";
+        action.appendChild(note);
+      }
+      tr.appendChild(action);
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    root.appendChild(table);
+    const count = document.createElement("p");
+    count.className = "result-count";
+    count.textContent = "Mostrando " + rows.length + " de " + state.sectionRows.length + " notificaciones";
     root.appendChild(count);
   }
 
