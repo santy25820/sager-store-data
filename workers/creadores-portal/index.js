@@ -245,6 +245,24 @@ async function issuePasswordReset(request, env) {
   return json({ success: true, resetUrl: `${base}/restablecer?token=${encodeURIComponent(token)}`, expiresAt });
 }
 
+async function consumePublicRateLimit(db, keyHash, maximum, nowIso, cutoffIso) {
+  await db.prepare(`INSERT INTO creator_public_rate_limits
+      (email_key, window_started_at, request_count, updated_at)
+    VALUES (?, ?, 1, ?)
+    ON CONFLICT(email_key) DO UPDATE SET
+      window_started_at = CASE
+        WHEN creator_public_rate_limits.window_started_at <= ? THEN excluded.window_started_at
+        ELSE creator_public_rate_limits.window_started_at END,
+      request_count = CASE
+        WHEN creator_public_rate_limits.window_started_at <= ? THEN 1
+        ELSE creator_public_rate_limits.request_count + 1 END,
+      updated_at = excluded.updated_at`)
+    .bind(keyHash, nowIso, nowIso, cutoffIso, cutoffIso).run();
+  const row = await db.prepare("SELECT request_count FROM creator_public_rate_limits WHERE email_key = ?")
+    .bind(keyHash).first();
+  return !!row && Number(row.request_count) <= maximum;
+}
+
 async function forgotPassword(request, env, ctx) {
   const generic = {
     success: true,
@@ -260,25 +278,15 @@ async function forgotPassword(request, env, ctx) {
     return json(generic);
   }
 
-  const emailKey = await sha256(apiSecret + ":" + email);
   const now = new Date();
   const nowIso = now.toISOString();
   const cutoffIso = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
-  await env.DB.prepare(`INSERT INTO creator_public_rate_limits
-      (email_key, window_started_at, request_count, updated_at)
-    VALUES (?, ?, 1, ?)
-    ON CONFLICT(email_key) DO UPDATE SET
-      window_started_at = CASE
-        WHEN creator_public_rate_limits.window_started_at <= ? THEN excluded.window_started_at
-        ELSE creator_public_rate_limits.window_started_at END,
-      request_count = CASE
-        WHEN creator_public_rate_limits.window_started_at <= ? THEN 1
-        ELSE creator_public_rate_limits.request_count + 1 END,
-      updated_at = excluded.updated_at`)
-    .bind(emailKey, nowIso, nowIso, cutoffIso, cutoffIso).run();
-  const limit = await env.DB.prepare("SELECT request_count FROM creator_public_rate_limits WHERE email_key = ?")
-    .bind(emailKey).first();
-  if (!limit || Number(limit.request_count) > 3) return json(generic);
+  const emailKey = "email:" + await sha256(apiSecret + ":email:" + email);
+  const ip = String(request.headers.get("CF-Connecting-IP") || "unknown");
+  const ipKey = "ip:" + await sha256(apiSecret + ":ip:" + ip);
+  const emailAllowed = await consumePublicRateLimit(env.DB, emailKey, 3, nowIso, cutoffIso);
+  const ipAllowed = await consumePublicRateLimit(env.DB, ipKey, 20, nowIso, cutoffIso);
+  if (!emailAllowed || !ipAllowed) return json(generic);
 
   const requestId = crypto.randomUUID();
   const dispatch = fetch(appsScriptUrl, {
