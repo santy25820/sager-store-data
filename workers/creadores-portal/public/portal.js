@@ -5,7 +5,7 @@
   const token = new URLSearchParams(location.search).get("token") || "";
   const path = location.pathname.replace(/\/$/, "") || "/";
   const forms = ["login-form", "forgot-form", "activate-form", "reset-form"];
-  let currentMode = "login";
+  let currentMode = "login";\n  let pendingPayoutRequestId = "";
 
   function showMessage(text, type = "") {
     const node = $("message");
