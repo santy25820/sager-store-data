@@ -241,6 +241,26 @@
       ].forEach(([label, value]) => addDetailRow(operational, label, value));
       body.appendChild(operational);
 
+      if (registry.creatorId && registry.portalStatus !== "Activo") {
+        const inviteAction = document.createElement("section");
+        inviteAction.className = "creator-portal-invite";
+        const inviteButton = document.createElement("button");
+        inviteButton.type = "button";
+        inviteButton.className = "row-action creator-activate";
+        inviteButton.textContent = ["Invitación enviada", "Correo simulado - no enviado"].includes(registry.portalStatus)
+          ? "Reenviar invitación al portal" : "Enviar invitación al portal";
+        inviteButton.addEventListener("click", async () => {
+          if (!window.confirm("Se generará un enlace personal de activación y se enviará al correo autorizado del expediente. ¿Continuar?")) return;
+          await inviteCreatorPortal(registry.creatorId, creator.codigo, inviteButton);
+        });
+        inviteAction.appendChild(inviteButton);
+        const hint = document.createElement("p");
+        hint.className = "detail-about";
+        hint.textContent = "El enlace vence en 24 horas. Para menores, se envía al correo del representante legal.";
+        inviteAction.appendChild(hint);
+        body.appendChild(inviteAction);
+      }
+
       const personal = document.createElement("section");
       personal.innerHTML = '<h3>Información del creador</h3>';
       [["Nombre completo", application.fullName], ["Correo", application.email],
@@ -321,6 +341,28 @@
       message.textContent = error.message || "No se pudo cargar la ficha del creador.";
       body.appendChild(message);
       showAlert(message.textContent);
+    }
+  }
+
+  async function inviteCreatorPortal(creatorId, code, button) {
+    if (button) button.disabled = true;
+    try {
+      const requestId = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "portal-invite-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const result = await api("creators/invite-portal", {
+        method: "POST",
+        body: { creatorId, requestId }
+      });
+      if (result.emailSent === false) {
+        showAlert("La invitación se generó en modo de prueba, pero el correo no se envió.");
+      } else {
+        showAlert("La invitación de acceso al portal fue enviada al correo autorizado.");
+      }
+      await openCreatorProfile(code);
+    } catch (error) {
+      if (button) button.disabled = false;
+      showAlert(error.message || "No se pudo enviar la invitación al portal.");
     }
   }
 
