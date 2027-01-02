@@ -12,3 +12,5 @@ fallthrough = true
 [vars]
 # Email administrativo autorizado. Debe coincidir con la política de Cloudflare Access.
 SAGER_ADMIN_EMAIL = "TU_CORREO_ADMINISTRADOR"
+# URL /exec del Web App de Apps Script integrado con el programa.
+SAGER_APPS_SCRIPT_URL = "https://script.google.com/macros/s/ID_DEL_DEPLOYMENT/exec"
