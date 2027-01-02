@@ -9,7 +9,7 @@ Worker independiente para recibir postulaciones y comunicarse con el Web App de 
 
 ## Variables de entorno
 
-Configurar en Cloudflare, sin escribir valores secretos en el repositorio:
+Configurar en Cloudflare, sin escribir valores secretos en el repositorio. El archivo `wrangler.toml.example` contiene los nombres de las dos variables no secretas; el secreto se carga por separado.
 
 - \`SAGER_APPS_SCRIPT_URL\`: URL de implementación del Web App de Apps Script.
 - \`SAGER_API_SECRET\`: el mismo secreto privado compartido con Apps Script.
@@ -19,7 +19,7 @@ El secreto de Turnstile se guarda exclusivamente en las Script Properties de App
 
 ## Conexión con la página
 
-La interfaz solo activa el formulario cuando existe una URL HTTPS configurada en la variable pública `window.SAGER_CREATORS_API_URL`. Después de desplegar y probar el Worker, definir esa variable antes de cargar `pagina-creadores/creadores.js`, por ejemplo en el bloque de configuración del loader. No insertar secretos en la página.
+La interfaz solo activa el formulario cuando existe una URL HTTPS configurada en la variable `window.SAGER_CREATORS_API_URL`. Después de desplegar y probar el Worker, definirla en la página de Sager Store antes de cargar `pagina-creadores/creadores.js`. No activar esta variable pública hasta terminar las pruebas integrales y no insertar secretos en la página.
 
 ## Despliegue
 
