@@ -74,7 +74,7 @@ Procedimiento de publicación del Web App:
 3. Copiar la URL terminada en `/exec` y usarla como `SAGER_APPS_SCRIPT_URL` en los tres Workers: postulaciones, portal y panel administrativo.
 4. Si se publica una versión nueva, actualizar la implementación del Web App y confirmar que los tres Workers siguen apuntando a la URL correcta.
 
-Cuando se autorice la preparación de los recursos privados, ejecutar una sola vez `configurarProgramaCreadoresSager_()` en el proyecto Apps Script de pruebas. Esta función crea la carpeta privada y el libro con sus hojas; no se deben crear manualmente ni compartir.
+Cuando se autorice la preparación de los recursos privados, ejecutar `configurarProgramaCreadoresSager_()` en el proyecto Apps Script de pruebas. La función crea la carpeta privada y el libro con sus hojas, guarda cada ID a medida que se crea y puede reanudarse si la ejecución se interrumpe; no se deben crear manualmente ni compartir. Si encuentra un ID de libro existente sin el ID de su carpeta, se detiene para revisión manual en lugar de mover o adivinar el destino de un recurso existente.
 
 Propiedades que deben quedar configuradas:
 
