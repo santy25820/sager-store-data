@@ -60,6 +60,20 @@ Cargar los secretos mediante el panel de Cloudflare o `wrangler secret put`. En 
 
 ## 5. Configuración de Apps Script
 
+Antes de desplegar, confirmar la configuración del Web App en el manifiesto `appsscript.json`:
+
+- **Ejecutar como:** el usuario que realiza el despliegue (`USER_DEPLOYING`).
+- **Quién tiene acceso:** cualquier usuario, incluido anónimo (`ANYONE_ANONYMOUS`).
+
+Este acceso público es necesario para que los Workers puedan llamar al endpoint `/exec` sin una sesión de Google. No significa que las operaciones queden abiertas: cada solicitud operativa debe superar la validación de secreto servidor-servidor; el panel además valida el correo administrativo permitido. No cambiar el acceso a usuarios de Google autenticados, porque los Workers no podrían completar estas llamadas.
+
+Procedimiento de publicación del Web App:
+
+1. En Apps Script, usar **Implementar → Nueva implementación → Aplicación web**.
+2. Seleccionar las dos opciones anteriores y desplegar desde el proyecto de pruebas, no desde el proyecto de producción.
+3. Copiar la URL terminada en `/exec` y usarla como `SAGER_APPS_SCRIPT_URL` en los tres Workers: postulaciones, portal y panel administrativo.
+4. Si se publica una versión nueva, actualizar la implementación del Web App y confirmar que los tres Workers siguen apuntando a la URL correcta.
+
 Cuando se autorice la preparación de los recursos privados, ejecutar una sola vez `configurarProgramaCreadoresSager_()` en el proyecto Apps Script de pruebas. Esta función crea la carpeta privada y el libro con sus hojas; no se deben crear manualmente ni compartir.
 
 Propiedades que deben quedar configuradas:
