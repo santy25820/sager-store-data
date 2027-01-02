@@ -6,6 +6,7 @@ on:
       - "feat/creators-admin-panel-20270101"
     paths:
       - "workers/creadores-admin/**"
+      - "workers/creadores/**"
       - "workers/creadores-portal/**"
       - "workers/creadores-portal/migrations/**"
       - "tests/**"
@@ -21,10 +22,16 @@ jobs:
           node-version: 22
       - name: Check admin and portal Workers
         run: |
+          node --check workers/creadores/index.js
           node --check workers/creadores-admin/index.js
           node --check workers/creadores-admin/public/admin.js
           node --check workers/creadores-portal/index.js
           node --check workers/creadores-portal/public/portal.js
+      - name: Validate public application Worker bundle without deploying
+        working-directory: workers/creadores
+        run: |
+          cp wrangler.toml.example wrangler.toml
+          npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sager-creators-intake-dry-run
       - name: Validate Wrangler admin bundle without deploying
         working-directory: workers/creadores-admin
         run: |
