@@ -90,11 +90,22 @@ La variable de correo remitente que utiliza el proyecto debe conservar su config
 
 Mantener `SAGER_MODO_PRUEBAS = true`. En esta fase, los correos se simulan y no se envían.
 
+### Worker público de postulaciones
+
+El Worker `sager-creadores` debe permanecer independiente y con `workers_dev = true`. Configurar:
+
+- Variable `SAGER_APPS_SCRIPT_URL`: la misma URL `/exec` del Web App.
+- Secret `SAGER_API_SECRET`: el mismo secreto general que Apps Script valida en `SAGER_API_SECRET`.
+- Variable `SAGER_CREATORS_TURNSTILE_SITE_KEY`: clave pública del sitio Turnstile.
+- Script Property `SAGER_CREATORS_TURNSTILE_SECRET`: clave secreta correspondiente; nunca se expone al navegador.
+
+El Worker acepta únicamente el origen fijo `https://sagerstore.mitiendanube.com`. Después de probar el endpoint directamente en staging, la página de Sager Store deberá recibir `window.SAGER_CREATORS_API_URL` con la URL HTTPS asignada al Worker. No activar esa variable en la página pública hasta completar y aprobar la matriz de pruebas. No proteger este Worker con Cloudflare Access, porque debe recibir postulaciones públicas.
+
 ## 6. Panel administrativo separado
 
 Desplegar el Worker `sager-creadores-admin` con `workers_dev = true`. Configurar:
 - Variable `SAGER_ADMIN_EMAIL = santy25820@gmail.com`.
-- Variable o secreto `SAGER_APPS_SCRIPT_URL`: URL `/exec` del Web App de Apps Script.
+- Variable `SAGER_APPS_SCRIPT_URL`: URL `/exec` del Web App de Apps Script.
 - Secret `SAGER_API_SECRET`: el mismo valor que Apps Script valida en su propiedad `SAGER_API_SECRET`.
 - Cloudflare Access como aplicación que proteja **todo el hostname** del panel.
 - Política Allow con una única identidad: `santy25820@gmail.com`.
