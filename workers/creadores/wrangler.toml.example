@@ -3,7 +3,11 @@ main = "index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# Configurar en Cloudflare como secretos/variables:
-# SAGER_APPS_SCRIPT_URL (secret)
-# SAGER_API_SECRET (secret)
-# SAGER_CREATORS_TURNSTILE_SITE_KEY (variable pública)
+[vars]
+# URL /exec del Web App de Apps Script. No es un secreto.
+SAGER_APPS_SCRIPT_URL = "https://script.google.com/macros/s/ID_DEL_DEPLOYMENT/exec"
+# Clave pública de Turnstile; la clave secreta permanece en Apps Script.
+SAGER_CREATORS_TURNSTILE_SITE_KEY = "CONFIGURAR_SITE_KEY"
+
+# Configurar como secret independiente en Cloudflare:
+# wrangler secret put SAGER_API_SECRET
