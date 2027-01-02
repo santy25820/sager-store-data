@@ -17,7 +17,7 @@ Cloudflare documenta Access directamente en Workers, incluidos los hostnames `wo
 ## Variables y secretos
 
 - Variable `SAGER_ADMIN_EMAIL`: correo único autorizado.
-- Secret `SAGER_APPS_SCRIPT_URL`: URL del Web App de Apps Script.
+- Variable `SAGER_APPS_SCRIPT_URL`: URL `/exec` del Web App de Apps Script.
 - Secret `SAGER_API_SECRET`: secreto servidor-servidor compartido con Apps Script.
 
 Nunca guardar valores reales en Git.
