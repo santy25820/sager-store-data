@@ -42,7 +42,16 @@ Aplicar todas las migraciones `migrations/*.sql` en orden a una base D1 nueva. `
 - La recuperación pública de contraseña está conectada con Apps Script y mantiene una respuesta genérica para no revelar si existe una cuenta.
 - El dominio definitivo y los valores D1/secretos deben configurarse cuando se autorice el despliegue.
 
-## Configuración adicional de recuperación\n\n- `SAGER_APPS_SCRIPT_URL`: URL HTTPS `/exec` del Apps Script integrado.\n- `SAGER_PORTAL_APPS_SCRIPT_SECRET`: secreto compartido con Apps Script para autenticar la llamada interna del Worker.\n- `SAGER_PORTAL_SERVICE_SECRET`: secreto que Apps Script usa para solicitar al Worker la creación del enlace de recuperación.\n\nLos dos secretos (`SAGER_PORTAL_APPS_SCRIPT_SECRET` y `SAGER_PORTAL_SERVICE_SECRET`) deben ser independientes y tener al menos 32 caracteres. Nunca se incluyen en variables versionadas.\n\n## Estado\n
+## Configuración adicional de recuperación
+
+- `SAGER_APPS_SCRIPT_URL`: URL HTTPS `/exec` del Apps Script integrado.
+- `SAGER_PORTAL_APPS_SCRIPT_SECRET`: secreto compartido con Apps Script para autenticar la llamada interna del Worker.
+- `SAGER_PORTAL_SERVICE_SECRET`: secreto que Apps Script usa para solicitar al Worker la creación del enlace de recuperación.
+
+Los dos secretos (`SAGER_PORTAL_APPS_SCRIPT_SECRET` y `SAGER_PORTAL_SERVICE_SECRET`) deben ser independientes y tener al menos 32 caracteres. Nunca se incluyen en variables versionadas.
+
+## Estado
+
 El Worker y su configuración de ejemplo son código de rama de pruebas. No hay D1 real, no se han emitido invitaciones, no se han enviado correos ni se ha desplegado. No ejecutar migraciones ni crear recursos reales sin autorización expresa.
 
 
@@ -60,7 +69,8 @@ Las comisiones generadas se separan del saldo disponible. El portal permite regi
 | Método | Ruta | Uso |
 |---|---|---|
 | POST | `/api/portal/bank` | Guarda datos bancarios desde una sesión autenticada. |
-| GET | `/api/portal/payouts` | Consulta saldo y solicitudes del creador autenticado. |\n| GET | `/api/portal/payouts/proof?requestId=...` | Descarga el comprobante de una solicitud pagada propia, con sesión válida. |
+| GET | `/api/portal/payouts` | Consulta saldo y solicitudes del creador autenticado. |
+| GET | `/api/portal/payouts/proof?requestId=...` | Descarga el comprobante de una solicitud pagada propia, con sesión válida. |
 | POST | `/api/portal/payouts` | Crea una solicitud mensual con identificador idempotente. |
 
 El Worker obtiene el identificador de creador desde la sesión D1 y no acepta un identificador enviado por el navegador. Apps Script verifica el secreto servidor-servidor, valida la postulación y el requisito de representante legal para menores, y guarda los datos bancarios únicamente en el libro privado de creadores. Los números de cuenta y documentos no se devuelven al navegador.
