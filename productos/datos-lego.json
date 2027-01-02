@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T02:28:59.893Z",
+  "updatedAt": "2027-01-02T15:32:27.444Z",
   "store": "Sager Store Ecuador",
   "productCount": 792,
   "lastRun": {
-    "attempted": 0,
-    "updated": 0,
+    "attempted": 1,
+    "updated": 1,
     "maxLookups": 300
   },
   "products": {
@@ -15290,9 +15290,18 @@
       "theme": "LEGO® Star Wars™",
       "pieces": 885,
       "age": "9+",
-      "instructions": [],
-      "status": "pending_instructions",
-      "checkedAt": "2026-12-19T07:27:31.796Z",
+      "instructions": [
+        {
+          "title": "Instrucciones de construcción",
+          "sequence": 1,
+          "total": 1,
+          "pdfUrl": "https://assets.prod.dbix.i.lego.com/pdf/75426/6715436.pdf",
+          "coverImage": "https://imageresizer.prod.dbix.i.lego.com/legocdn/live/cdn/cs/catalog/assets/blt5c299db9c9d39e1a/1/75426_Box1_v29.png",
+          "fileSize": null
+        }
+      ],
+      "status": "ok",
+      "checkedAt": "2027-01-02T15:32:27.443Z",
       "source": "LEGO",
       "productUrl": "https://sagerstore.mitiendanube.com/productos/75426-smart-play-halcon-milenario-uq80n/"
     },
